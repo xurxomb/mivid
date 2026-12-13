@@ -472,7 +472,7 @@
             <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
             <a class="pill fa" href="${esc(faUrl(m))}" target="_blank" rel="noopener" title="Buscar en FilmAffinity"><b>FA</b>FilmAffinity</a>
             ${show ? '' : `<button class="pill${x.seen ? ' on' : ''}" data-act="seen" data-seen="${x.seen ? 1 : 0}">${ico('check')}${x.seen ? 'Vista' : 'Marcar como vista'}</button>`}
-            <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" data-act="fav" data-guid="${esc(x.guid)}" data-title="${esc(m.title)}" data-type="${esc(m.type)}" data-year="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
+            <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(m.title)}" data-ftype="${esc(m.type)}" data-fyear="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
             <button class="pill${nope ? ' on' : ''}" data-act="nope" data-guid="${esc(x.guid)}">${ico('nope')}No me interesa</button>
           </div>
           ${m.summary ? `<p class="summary">${esc(m.summary)}</p>` : ''}
@@ -585,6 +585,7 @@
       const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur]');
       if (!t) return;
       const d = t.dataset;
+      if (d.act) return act(t, d);
       if (d.view) return setView(d.view);
       if (d.sid && d.rk) { e.preventDefault(); return openItem(d.sid, d.rk); }
       if (d.favtype) { S.favType = d.favtype; return renderFav(); }
@@ -605,6 +606,8 @@
         store.set('f', S.f);
         return setView(v);
       }
+    });
+    async function act(t, d) {
       switch (d.act) {
         case 'login':
           try { t.classList.add('busy'); await P.login(); toast('Plex conectado'); connect(); }
@@ -620,7 +623,7 @@
           t.classList.add('busy');
           try {
             await P.setWatch(g, on);
-            if (on) FAV.set(g, { guid: g, title: d.title, type: d.type, year: Number(d.year) || null });
+            if (on) FAV.set(g, { guid: g, title: d.ftitle, type: d.ftype, year: Number(d.fyear) || null });
             else FAV.delete(g);
             store.set('favs', [...FAV.values()]);
             t.classList.toggle('on', on);
@@ -657,7 +660,7 @@
         }
         default: break;
       }
-    });
+    }
     $('#searchBtn').addEventListener('click', openSearch);
     $('#refresh').addEventListener('click', () => { if (P.connected()) { GENRES.clear(); DECADES.clear(); connect(true); } });
     document.addEventListener('input', (e) => { if (e.target.id === 'q') { clearTimeout(sT); sT = setTimeout(() => doSearch(e.target.value), 320); } });
