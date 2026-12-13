@@ -60,7 +60,7 @@
       part: show ? vleaf > 0 && vleaf < leaf : (m.viewOffset || 0) > 0 && !(m.viewCount > 0),
       prog: show ? (leaf ? vleaf / leaf : 0) : (m.viewOffset && m.duration ? m.viewOffset / m.duration : 0),
       k4: (m.Media || []).some((x) => x.videoResolution === '4k') || /4k/i.test(m.librarySectionTitle || ''),
-      gp: m.grandparentRatingKey, gpTitle: m.grandparentTitle, gpThumb: m.grandparentThumb, epi: m.type === 'episode' ? `T${m.parentIndex} · E${m.index}` : '',
+      gp: m.grandparentRatingKey, gpTitle: m.grandparentTitle, gpThumb: m.grandparentThumb, epi: m.type === 'episode' ? (m.parentIndex != null && m.index != null ? `T${m.parentIndex} · E${m.index}` : m.title || '') : '',
     };
   }
   // la misma película en varias bibliotecas (p. ej. General y 4K) se junta en una
@@ -80,7 +80,7 @@
   async function fetchList(sid, path, size = 40, start = 0) {
     const r = await P.api(sid, `${path}${path.includes('?') ? '&' : '?'}X-Plex-Container-Start=${start}&X-Plex-Container-Size=${size}`);
     const mc = r.MediaContainer || {};
-    return { items: (mc.Metadata || []).map((m) => it(m, sid)), total: mc.totalSize ?? mc.size ?? 0 };
+    return { items: (mc.Metadata || []).filter((m) => !HIDE_SECTIONS.test(m.librarySectionTitle || '')).map((m) => it(m, sid)), total: mc.totalSize ?? mc.size ?? 0 };
   }
   async function across(path, size = 40, servers = live()) {
     const rs = await Promise.all(servers.map((s) => fetchList(s.id, path, size).catch(() => ({ items: [] }))));
@@ -265,10 +265,10 @@
       Promise.all(live().map((s) => P.api(s.id, '/library/all?type=2&lastViewedAt>>=1&X-Plex-Container-Start=0&X-Plex-Container-Size=0').then((r) => r.MediaContainer?.totalSize || 0).catch(() => 0))),
     ]);
     const max = Math.max(1, ...[...mv, ...sh].map((s) => s.size));
-    const libs = [...mv, ...sh].map((s) => `<div class="lib"><span>${esc(s.title)}${live().length > 1 ? ` · ${esc(s.server)}` : ''}</span><b>${num(s.size)}</b><i><em style="width:${Math.max(2, Math.round(s.size / max * 100))}%"></em></i></div>`).join('');
+    const multi = new Set([...mv, ...sh].map((s) => s.sid)).size > 1;
+    const libs = [...mv, ...sh].map((s) => `<div class="lib"><span>${esc(s.title)}${multi ? ` · ${esc(s.server)}` : ''}</span><b>${num(s.size)}</b><i><em style="width:${Math.max(2, Math.round(s.size / max * 100))}%"></em></i></div>`).join('');
     return `<div class="big">${num(tot(mv))}<span class="u">películas</span></div>
-      <div class="minis"><div class="mini"><small>Series</small><b>${num(tot(sh))}</b></div><div class="mini"><small>Has visto</small><b>${num(seenM.reduce((a, b) => a + b, 0))}<span class="u">películas</span></b></div></div>
-      <div class="sub">${num(startedS.reduce((a, b) => a + b, 0))} series empezadas · ${mv.length + sh.length} bibliotecas</div>
+      <div class="minis"><div class="mini"><small>Series</small><b>${num(tot(sh))}</b></div><div class="mini"><small>Películas vistas</small><b>${num(seenM.reduce((a, b) => a + b, 0))}</b></div><div class="mini"><small>Series empezadas</small><b>${num(startedS.reduce((a, b) => a + b, 0))}</b></div></div>
       <div class="libs">${libs}</div>`;
   }
 

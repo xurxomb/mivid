@@ -99,7 +99,7 @@
     try { res = await req('https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=1', { token }); }
     catch (e) { if (e.status === 401) { logout(); throw new Error('La sesión de Plex ha caducado: vuelve a conectar'); } throw e; }
     // los servidores sin películas ni series (p. ej. el tuyo, que solo tiene las grabaciones del DVR) no se esperan
-    const novid = new Set(get('novid') || []);
+    const nv = get('novid'); const novid = new Set(nv && Date.now() - nv.at < 864e5 ? nv.ids : []);   // se revisa una vez al día
     const list = res.filter((r) => /server/.test(r.provides || '') && !novid.has(r.clientIdentifier));
     const found = await Promise.all(list.map(async (s) => {
       const uri = await pickConn(s);
@@ -129,7 +129,7 @@
   const HIDE = /grabaci|dvr|recording/i;
   async function sections() {
     const out = [];
-    const novid = new Set(get('novid') || []);
+    const novid = new Set();
     await Promise.all((await loadServers()).filter((s) => s.uri).map(async (s) => {
       const r = await api(s.id, '/library/sections').catch(() => null);
       const dirs = (r?.MediaContainer?.Directory || []).filter((d) => (d.type === 'movie' || d.type === 'show') && !HIDE.test(d.title));
@@ -139,7 +139,7 @@
         out.push({ sid: s.id, server: s.name, owned: s.owned, key: d.key, title: d.title, type: d.type, size: c?.MediaContainer?.totalSize ?? 0 });
       }));
     }));
-    set('novid', [...novid]);
+    set('novid', { ids: [...novid], at: Date.now() });
     return out.sort((a, b) => (a.type > b.type ? 1 : a.type < b.type ? -1 : b.size - a.size));
   }
 
