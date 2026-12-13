@@ -1,0 +1,154 @@
+/* ==========================================================
+   MiVid · acceso a Plex
+   ----------------------------------------------------------
+   · Inicio de sesión con el flujo oficial de Plex (PIN). El token se guarda
+     solo en este navegador (localStorage) y únicamente se envía a Plex.
+   · Usa todos los servidores a los que tienes acceso (propios y compartidos)
+     y todas sus bibliotecas de películas y series.
+   · Nada del catálogo se sube a GitHub: todo se pide en vivo a Plex.
+   ========================================================== */
+(() => {
+  'use strict';
+
+  const K = 'mivid.plex.';
+  const get = (k) => { try { return JSON.parse(localStorage.getItem(K + k)); } catch { return null; } };
+  const set = (k, v) => { try { v == null ? localStorage.removeItem(K + k) : localStorage.setItem(K + k, JSON.stringify(v)); } catch { /* */ } };
+
+  let cid = get('cid');
+  if (!cid) { cid = 'mivid-' + (crypto.randomUUID?.() || Math.random().toString(36).slice(2)); set('cid', cid); }
+  const HDR = { Accept: 'application/json', 'X-Plex-Product': 'MiVid', 'X-Plex-Client-Identifier': cid, 'X-Plex-Device-Name': 'MiVid', 'X-Plex-Language': 'es' };
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function req(url, { method = 'GET', token, timeout = 25000 } = {}) {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), timeout);
+    try {
+      const r = await fetch(url, { method, signal: c.signal, headers: token ? { ...HDR, 'X-Plex-Token': token } : HDR });
+      if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+      const txt = await r.text();
+      return txt ? JSON.parse(txt) : {};
+    } catch (e) {
+      if (e.name === 'AbortError') throw Object.assign(new Error('Plex no responde (tiempo de espera agotado)'), { timeout: true });
+      throw e;
+    } finally { clearTimeout(t); }
+  }
+
+  // ---------- sesión ----------
+  const connected = () => !!get('token');
+  async function waitPin(pin, w) {
+    for (let i = 0; i < 150; i++) {       // ~5 min
+      await sleep(2000);
+      const p = await req(`https://plex.tv/api/v2/pins/${pin.id}`).catch(() => null);
+      if (p?.authToken) { set('token', p.authToken); set('pin', null); try { w?.close(); } catch { /* */ } return true; }
+      if (w && w.closed && i > 5) break;
+    }
+    set('pin', null);
+    throw new Error('No se completó el inicio de sesión');
+  }
+  async function login() {
+    // La ventana se abre ya (dentro del toque) para que el navegador no la bloquee
+    const w = window.open('about:blank', 'plexauth', 'width=520,height=720');
+    const pin = await req('https://plex.tv/api/v2/pins?strong=true', { method: 'POST' });
+    const params = { clientID: cid, code: pin.code, 'context[device][product]': 'MiVid' };
+    if (!w) {
+      // sin ventana (p. ej. app de la pantalla de inicio): vamos y volvemos
+      set('pin', { id: pin.id, at: Date.now() });
+      params.forwardUrl = location.href.split('#')[0];
+      location.href = 'https://app.plex.tv/auth#?' + new URLSearchParams(params);
+      return new Promise(() => {});
+    }
+    w.location.href = 'https://app.plex.tv/auth#?' + new URLSearchParams(params);
+    return waitPin(pin, w);
+  }
+  // al volver de app.plex.tv en la misma pestaña
+  async function resumeLogin() {
+    const p = get('pin');
+    if (!p || Date.now() - p.at > 10 * 60e3) { set('pin', null); return false; }
+    const r = await req(`https://plex.tv/api/v2/pins/${p.id}`).catch(() => null);
+    set('pin', null);
+    if (r?.authToken) { set('token', r.authToken); return true; }
+    return false;
+  }
+  function logout() { ['token', 'conns', 'pin'].forEach((k) => set(k, null)); servers = null; }
+
+  // ---------- servidores ----------
+  // { id, name, owned, token, uri }  — se elige la conexión que responde, empezando por la última que funcionó
+  let servers = null;
+  async function pickConn(s) {
+    const saved = (get('conns') || {})[s.clientIdentifier];
+    const conns = [...(s.connections || [])].sort((a, b) =>
+      (b.uri === saved) - (a.uri === saved) || (b.local - a.local) || (a.relay - b.relay));
+    // primero la guardada; luego todas a la vez y gana la primera que conteste
+    if (saved && conns[0]?.uri === saved) {
+      try { await req(saved + '/identity', { token: s.accessToken, timeout: 4000 }); return saved; } catch { /* sigue */ }
+    }
+    return new Promise((resolve) => {
+      let left = conns.length; if (!left) resolve(null);
+      for (const c of conns) {
+        req(c.uri + '/identity', { token: s.accessToken, timeout: c.relay ? 15000 : 8000 })
+          .then(() => resolve(c.uri)).catch(() => { if (--left === 0) resolve(null); });
+      }
+    });
+  }
+  async function loadServers(force = false) {
+    if (servers && !force) return servers;
+    const token = get('token'); if (!token) throw new Error('Conecta primero con Plex');
+    let res;
+    try { res = await req('https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=1', { token }); }
+    catch (e) { if (e.status === 401) { logout(); throw new Error('La sesión de Plex ha caducado: vuelve a conectar'); } throw e; }
+    const list = res.filter((r) => /server/.test(r.provides || ''));
+    const found = await Promise.all(list.map(async (s) => {
+      const uri = await pickConn(s);
+      return uri ? { id: s.clientIdentifier, name: s.name, owned: !!s.owned, token: s.accessToken, uri } : { id: s.clientIdentifier, name: s.name, owned: !!s.owned, off: true };
+    }));
+    const conns = get('conns') || {};
+    for (const s of found) if (s.uri) conns[s.id] = s.uri;
+    set('conns', conns);
+    servers = found;
+    return servers;
+  }
+  const byId = (id) => (servers || []).find((s) => s.id === id);
+
+  // petición a un servidor; si cambia la red (wifi ↔ 5G) se busca otra conexión y se reintenta una vez
+  async function api(sid, path, opts = {}) {
+    const s = byId(sid); if (!s || !s.uri) throw new Error('Servidor no disponible');
+    try { return await req(s.uri + path, { token: s.token, ...opts }); } catch (e) {
+      if (e.status && e.status !== 0) throw e;
+      const fresh = (await loadServers(true)).find((x) => x.id === sid);
+      if (!fresh || !fresh.uri) throw e;
+      return req(fresh.uri + path, { token: fresh.token, ...opts });
+    }
+  }
+
+  // bibliotecas de películas y series de todos los servidores
+  async function sections() {
+    const out = [];
+    await Promise.all((await loadServers()).filter((s) => s.uri).map(async (s) => {
+      const r = await api(s.id, '/library/sections').catch(() => null);
+      const dirs = (r?.MediaContainer?.Directory || []).filter((d) => d.type === 'movie' || d.type === 'show');
+      await Promise.all(dirs.map(async (d) => {
+        const c = await api(s.id, `/library/sections/${d.key}/all?X-Plex-Container-Start=0&X-Plex-Container-Size=0`).catch(() => null);
+        out.push({ sid: s.id, server: s.name, owned: s.owned, key: d.key, title: d.title, type: d.type, size: c?.MediaContainer?.totalSize ?? 0 });
+      }));
+    }));
+    return out.sort((a, b) => (a.type > b.type ? 1 : a.type < b.type ? -1 : b.size - a.size));
+  }
+
+  // listas de Plex Discover (tendencias, lo más añadido a «para ver»…)
+  async function discover(hub, size = 60) {
+    const r = await req(`https://discover.provider.plex.tv/hubs/sections/home/${hub}?X-Plex-Container-Size=${size}`, { token: get('token') });
+    return (r.MediaContainer?.Metadata || []).map((m) => ({ guid: m.guid, title: m.title, year: m.year, type: m.type }));
+  }
+
+  // imágenes redimensionadas por el propio servidor
+  function img(sid, path, w = 300, h = 450) {
+    const s = byId(sid); if (!s || !s.uri || !path) return '';
+    return `${s.uri}/photo/:/transcode?${new URLSearchParams({ width: w, height: h, minSize: 1, upscale: 1, url: path, 'X-Plex-Token': s.token })}`;
+  }
+  // abrir en la app o la web de Plex
+  const plexUrl = (sid, rk) => `https://app.plex.tv/desktop/#!/server/${sid}/details?key=${encodeURIComponent('/library/metadata/' + rk)}`;
+
+  // marcar como vista / no vista (solo cambia TU estado en ese servidor)
+  const scrobble = (sid, rk, seen) => api(sid, `/:/${seen ? 'scrobble' : 'unscrobble'}?identifier=com.plexapp.plugins.library&key=${rk}`);
+
+  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, img, plexUrl, scrobble };
+})();
