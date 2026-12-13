@@ -6,9 +6,9 @@ jobs:
     steps:
       - run: |
           UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
-          for u in https://www.imdb.com/chart/moviemeter/ https://www.imdb.com/chart/tvmeter/ https://letterboxd.com/films/ajax/popular/this/week/ https://www.rottentomatoes.com/browse/movies_at_home/sort:popular https://www.filmaffinity.com/es/rankings.php ; do
-            code=$(curl -s -o /tmp/o.html -w "%{http_code}" -A "$UA" -H 'Accept-Language: es-ES,es;q=0.9' "$u"); echo "== $u $code $(wc -c </tmp/o.html)"
-            grep -o 'tt[0-9]\{7,8\}' /tmp/o.html | sort -u | wc -l
-            grep -o 'data-film-slug="[^"]*"' /tmp/o.html | head -3
-            grep -o '"title":"[^"]*"' /tmp/o.html | head -3
-          done
+          echo "== JustWatch"
+          curl -s -A "$UA" -H 'content-type: application/json' https://apis.justwatch.com/graphql -d '{"operationName":"GetPopularTitles","variables":{"country":"ES","language":"es","first":5,"filter":{"objectTypes":["MOVIE"]}},"query":"query GetPopularTitles($country: Country!, $first: Int!, $filter: TitleFilter, $language: Language!) { popularTitles(country: $country, first: $first, filter: $filter) { edges { node { objectType content(country: $country, language: $language) { title originalReleaseYear externalIds { imdbId tmdbId } } } } } }"}' | head -c 1200; echo
+          echo "== FA rankings links"
+          curl -s -A "$UA" https://www.filmaffinity.com/es/rankings.php | grep -o 'href="[^"]*"[^>]*>[^<]\{3,60\}<' | grep -i 'rank\|top\|popular\|list' | head -25
+          echo "== RT"
+          curl -s -A "$UA" https://www.rottentomatoes.com/browse/movies_at_home/sort:popular | grep -o 'data-qa="discovery-media-list-item-title"[^>]*>[^<]*<' | head -5
