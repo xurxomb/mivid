@@ -1,0 +1,30 @@
+// Lo más popular en España según JustWatch (movies y series), con sus ids de IMDb y TMDB.
+// Se ejecuta en GitHub Actions una vez al día y deja data/popular.json para MiVid.
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+
+const Q = 'query GetPopularTitles($country: Country!, $first: Int!, $filter: TitleFilter, $language: Language!) { popularTitles(country: $country, first: $first, filter: $filter) { edges { node { content(country: $country, language: $language) { title originalReleaseYear externalIds { imdbId tmdbId } } } } } }';
+
+async function popular(type, first) {
+  const r = await fetch('https://apis.justwatch.com/graphql', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 (MiVid; +https://xurxomb.github.io/mivid/)' },
+    body: JSON.stringify({ operationName: 'GetPopularTitles', query: Q, variables: { country: 'ES', language: 'es', first, filter: { objectTypes: [type] } } }),
+  });
+  if (!r.ok) throw new Error(`JustWatch ${type}: HTTP ${r.status}`);
+  const j = await r.json();
+  return (j.data?.popularTitles?.edges || []).map((e, i) => {
+    const c = e.node?.content || {};
+    return { rank: i + 1, title: c.title, year: c.originalReleaseYear, imdb: c.externalIds?.imdbId || null, tmdb: c.externalIds?.tmdbId || null };
+  }).filter((x) => x.imdb || x.tmdb);
+}
+
+const out = { source: 'JustWatch · España', updated: new Date().toISOString(), movie: await popular('MOVIE', 80), show: await popular('SHOW', 60) };
+if (!out.movie.length || !out.show.length) throw new Error('JustWatch devolvió una lista vacía');
+const file = 'data/popular.json';
+const prev = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+if (prev && JSON.stringify(prev.movie) === JSON.stringify(out.movie) && JSON.stringify(prev.show) === JSON.stringify(out.show)) {
+  console.log('Sin cambios');
+} else {
+  writeFileSync(file, JSON.stringify(out, null, 1) + '\n');
+  console.log(`OK: ${out.movie.length} películas, ${out.show.length} series`);
+}

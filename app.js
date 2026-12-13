@@ -240,6 +240,11 @@
   async function jwPopular(type, first = 60) {
     const k = `jw.${type}`, c = store.get(k, null);
     if (c && Date.now() - c.at < 6 * 36e5) return c.list;
+    // la lista la deja cada mañana GitHub Actions en data/popular.json (JustWatch no deja preguntarle desde otra web)
+    try {
+      const d = await fetch(`data/popular.json?d=${new Date().toISOString().slice(0, 13)}`).then((x) => (x.ok ? x.json() : null));
+      if (d?.[type]?.length) { store.set(k, { at: Date.now(), list: d[type] }); return d[type]; }
+    } catch { /* sigue: preguntamos a JustWatch directamente */ }
     const r = await fetch('https://apis.justwatch.com/graphql', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ operationName: 'GetPopularTitles', query: JW_Q, variables: { country: 'ES', language: 'es', first, filter: { objectTypes: [type === 'show' ? 'SHOW' : 'MOVIE'] } } }),
