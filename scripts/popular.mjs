@@ -1,6 +1,7 @@
 // Lo más popular en España según JustWatch (movies y series), con sus ids de IMDb y TMDB.
 // Se ejecuta en GitHub Actions una vez al día y deja data/popular.json para MiVid.
-import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
+mkdirSync('data', { recursive: true });
 
 const Q = 'query GetPopularTitles($country: Country!, $first: Int!, $filter: TitleFilter, $language: Language!) { popularTitles(country: $country, first: $first, filter: $filter) { edges { node { content(country: $country, language: $language) { title originalReleaseYear externalIds { imdbId tmdbId } } } } } }';
 
