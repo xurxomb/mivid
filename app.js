@@ -438,6 +438,52 @@
     el.hidden = false; document.documentElement.style.overflow = 'hidden';
   }
   function closeSheet() { const el = $('#sheet'); el.hidden = true; el.innerHTML = ''; sheetFor = null; document.documentElement.style.overflow = ''; }
+
+  // Deslizar la ficha hacia abajo para cerrarla (cuando ya está arriba del todo).
+  // Mientras se arrastra no hay rebote nativo: lo que se mueve es la ficha entera.
+  function sheetSwipe() {
+    let y0 = null, x0 = 0, t0 = 0, dy = 0, active = false, panel = null;
+    const reset = () => { if (!panel) return; panel.style.transition = ''; panel.style.transform = ''; const sc = $('#sheet .scrim'); if (sc) sc.style.opacity = ''; };
+    document.addEventListener('touchstart', (e) => {
+      panel = e.target.closest('#sheet .panel');
+      if (!panel || e.touches.length > 1 || panel.scrollTop > 0 || e.target.closest('.rail, input')) { y0 = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = performance.now(); dy = 0; active = false;
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (y0 == null || !panel) return;
+      const d = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (!active) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(d)) { y0 = null; return; }
+        if (d < -4 || panel.scrollTop > 0) { y0 = null; return; }   // hacia arriba: se lee la ficha normal
+        if (d < 8) return;
+        active = true; panel.style.transition = 'none';
+      }
+      if (e.cancelable) e.preventDefault();
+      dy = Math.max(0, d - 8);
+      panel.style.transform = `translateY(${dy}px)`;
+      const sc = $('#sheet .scrim'); if (sc) sc.style.opacity = String(Math.max(0.15, 1 - dy / 500));
+    }, { passive: false });
+    const end = () => {
+      if (y0 == null) return;
+      y0 = null;
+      if (!active || !panel) return;
+      active = false;
+      const fast = dy / Math.max(1, performance.now() - t0) > 0.6;
+      if (dy > 120 || (fast && dy > 40)) {
+        panel.style.transition = 'transform .25s ease-in';
+        panel.style.transform = 'translateY(110%)';
+        const sc = $('#sheet .scrim'); if (sc) { sc.style.transition = 'opacity .25s'; sc.style.opacity = '0'; }
+        setTimeout(closeSheet, 230);
+      } else {
+        panel.style.transition = 'transform .35s cubic-bezier(.2, .9, .25, 1.1)';
+        panel.style.transform = '';
+        const sc = $('#sheet .scrim'); if (sc) sc.style.opacity = '';
+        setTimeout(reset, 360);
+      }
+    };
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', end, { passive: true });
+  }
   // FilmAffinity no tiene API: abrimos su buscador con el título (en español, como en la biblioteca)
   const faUrl = (m) => `https://www.filmaffinity.com/es/search.php?${new URLSearchParams({ stext: m.title, stype: 'title' })}`;
   async function openItem(sid, rk) {
@@ -672,6 +718,7 @@
 
   async function boot() {
     bind();
+    sheetSwipe();
     $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.view === S.view));
     if (await P.resumeLogin().catch(() => false)) toast('Plex conectado');
     if (!P.connected()) return renderLogin();
