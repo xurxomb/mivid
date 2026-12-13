@@ -380,6 +380,8 @@
     el.hidden = false; document.documentElement.style.overflow = 'hidden';
   }
   function closeSheet() { const el = $('#sheet'); el.hidden = true; el.innerHTML = ''; sheetFor = null; document.documentElement.style.overflow = ''; }
+  // FilmAffinity no tiene API: abrimos su buscador con el título (en español, como en la biblioteca)
+  const faUrl = (m) => `https://www.filmaffinity.com/es/search.php?${new URLSearchParams({ stext: m.title, stype: 'title' })}`;
   async function openItem(sid, rk) {
     sheetFor = `${sid}|${rk}`;
     openSheet('<div class="hero"><div class="skel" style="min-height:240px"></div><div><p class="empty">Cargando…</p></div></div>');
@@ -410,6 +412,7 @@
         <div class="dbody">
           <div class="acts">
             <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
+            <a class="pill fa" href="${esc(faUrl(m))}" target="_blank" rel="noopener" title="Buscar en FilmAffinity"><b>FA</b>FilmAffinity</a>
             ${show ? '' : `<button class="pill${x.seen ? ' on' : ''}" data-act="seen" data-seen="${x.seen ? 1 : 0}">${ico('check')}${x.seen ? 'Vista' : 'Marcar como vista'}</button>`}
             <button class="pill${nope ? ' on' : ''}" data-act="nope" data-guid="${esc(x.guid)}">${ico('nope')}No me interesa</button>
           </div>

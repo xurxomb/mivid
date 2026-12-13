@@ -230,6 +230,7 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .meta .badge.r { color: var(--lime-2); }
 .dbody { padding: 0 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 a.pill, a.chip { text-decoration: none; color: inherit; }
+.pill.fa b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: #1d4ea5; color: #fff; font: 800 10.5px/1 var(--font); letter-spacing: -.02em; }
 a.pill.lime, a.chip.on { color: #1a0d05; }
 .acts { display: flex; gap: 10px; flex-wrap: wrap; }
 .pill.on { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); }
