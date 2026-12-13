@@ -202,7 +202,8 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .chip svg { width: 15px; height: 15px; }
 .frow { display: flex; gap: 10px; align-items: center; }
 .frow > b { flex: none; width: 74px; color: var(--t3); font: 600 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.frow .chips { flex: 1; }
+.frow .chips { flex: 1; min-width: 0; }
+.filters { overflow: hidden; }
 .count { color: var(--t2); font: 13px var(--mono); }
 .list-tile { min-height: 0; }
 .sentinel { height: 1px; }
@@ -226,7 +227,9 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .meta .badge { height: 30px; }
 .meta .badge.r { color: var(--lime-2); }
-.dbody { padding: 0 28px; display: grid; gap: 22px; }
+.dbody { padding: 0 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+a.pill, a.chip { text-decoration: none; color: inherit; }
+a.pill.lime, a.chip.on { color: #1a0d05; }
 .acts { display: flex; gap: 10px; flex-wrap: wrap; }
 .pill.on { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); }
 .summary { margin: 0; color: rgba(255, 255, 255, .82); font-size: 16px; line-height: 1.55; max-width: 72ch; }

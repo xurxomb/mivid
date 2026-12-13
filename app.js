@@ -316,7 +316,10 @@
     if (f.genre) q.push(`genre=${f.genre}`);
     if (f.year) q.push(`year=${f.year}`); else if (f.decade) q.push(`decade=${f.decade}`);
     if (f.good) q.push('audienceRating>>=7');
-    if (f.sort === 'audienceRating:desc') q.push('audienceRating<<=9.4'); // fuera notas infladas por cuatro votos
+    if (f.sort === 'audienceRating:desc') {
+      q.push('audienceRating<<=9.4');                       // fuera notas infladas por cuatro votos
+      if (!f.year && !f.decade) q.push(`year<<=${YEAR - 1}`); // y los estrenos de este año, que aún no tienen nota fiable
+    }
     if (f.short && type === 'movie') q.push('duration<<=6300000');
     return `/library/sections/${sec.key}/all?${q.join('&')}`;
   }
