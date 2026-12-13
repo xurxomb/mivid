@@ -192,8 +192,9 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .surprise .opts { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ---------- explorar ---------- */
-.filters { display: grid; gap: 12px; min-height: 0; }
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 1px; margin: -1px; }
+.filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
+.filters > *, .frow { min-width: 0; }
+.chips { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none; padding: 1px; margin: -1px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; height: 36px; padding: 0 15px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, .08); color: var(--t2); font-weight: 600; font-size: 13.5px; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; transition: background .2s, color .2s; }
 .chip:hover { background: rgba(255, 255, 255, .14); color: var(--t1); }
