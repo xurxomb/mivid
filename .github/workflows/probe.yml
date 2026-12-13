@@ -1,0 +1,14 @@
+name: probe
+on: { push: { branches: [probe] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+          for u in https://www.imdb.com/chart/moviemeter/ https://www.imdb.com/chart/tvmeter/ https://letterboxd.com/films/ajax/popular/this/week/ https://www.rottentomatoes.com/browse/movies_at_home/sort:popular https://www.filmaffinity.com/es/rankings.php ; do
+            code=$(curl -s -o /tmp/o.html -w "%{http_code}" -A "$UA" -H 'Accept-Language: es-ES,es;q=0.9' "$u"); echo "== $u $code $(wc -c </tmp/o.html)"
+            grep -o 'tt[0-9]\{7,8\}' /tmp/o.html | sort -u | wc -l
+            grep -o 'data-film-slug="[^"]*"' /tmp/o.html | head -3
+            grep -o '"title":"[^"]*"' /tmp/o.html | head -3
+          done
