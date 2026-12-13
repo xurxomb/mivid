@@ -156,7 +156,7 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .prog { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 4px; border-radius: 99px; background: rgba(0, 0, 0, .5); overflow: hidden; }
 .prog b { display: block; height: 100%; background: var(--lime); }
 .card.nope .poster { opacity: .35; }
-.rank { position: absolute; left: -2px; bottom: -14px; font: 700 64px/1 var(--display); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 225, 200, .55); text-shadow: 0 6px 20px rgba(0, 0, 0, .6); pointer-events: none; }
+.rank { position: absolute; z-index: 2; left: -2px; bottom: 34px; font: 700 64px/1 var(--display); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 225, 200, .55); text-shadow: 0 6px 20px rgba(0, 0, 0, .6); pointer-events: none; }
 .rail.ranked { grid-auto-columns: 158px; }
 .rail.ranked .poster { margin-left: 26px; }
 .rail.ranked .ct, .rail.ranked .cm { margin-left: 26px; }
@@ -266,6 +266,9 @@ a.pill.lime, a.chip.on { color: #1a0d05; }
 @media (max-width: 640px) {
   .top { padding: calc(18px + var(--safe-t)) 16px 14px; }
   .ttl h1 { font-size: 38px; }
+  .ttl { min-width: 0; }
+  .top { flex-wrap: nowrap; gap: 10px; }
+  .tools { gap: 8px; }
   .rbtn.big { width: 46px; height: 46px; }
   .macpill { min-height: 46px; } .macpill img { width: 34px; height: 34px; }
   .macpill #srvName { display: none; } .macpill { padding-right: 14px; }
