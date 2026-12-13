@@ -156,7 +156,7 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .prog { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 4px; border-radius: 99px; background: rgba(0, 0, 0, .5); overflow: hidden; }
 .prog b { display: block; height: 100%; background: var(--lime); }
 .card.nope .poster { opacity: .35; }
-.rank { position: absolute; z-index: 2; left: -2px; bottom: 34px; font: 700 64px/1 var(--display); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 225, 200, .55); text-shadow: 0 6px 20px rgba(0, 0, 0, .6); pointer-events: none; }
+.rank { position: absolute; z-index: 2; left: -2px; bottom: 34px; font: 700 64px/1 var(--display); letter-spacing: -.06em; color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .6), 0 6px 22px rgba(0, 0, 0, .85); pointer-events: none; }
 .rail.ranked { grid-auto-columns: 158px; }
 .rail.ranked .poster { margin-left: 26px; }
 .rail.ranked .ct, .rail.ranked .cm { margin-left: 26px; }
