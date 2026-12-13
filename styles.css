@@ -164,6 +164,7 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .rank { position: absolute; z-index: 2; left: -2px; bottom: 34px; font: 700 64px/1 var(--display); letter-spacing: -.06em; color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .6), 0 6px 22px rgba(0, 0, 0, .85); pointer-events: none; }
 .rail.ranked { grid-auto-columns: 158px; }
 .rank.two { font-size: 46px; letter-spacing: -.08em; }
+.rail.ranked .rank { bottom: auto; top: calc((158px - 26px) * 1.5 - 58px); }
 .rail.ranked .poster { margin-left: 26px; }
 .rail.ranked .ct, .rail.ranked .cm { margin-left: 26px; }
 
@@ -296,6 +297,8 @@ a.pill.lime, a.chip.on { color: #1a0d05; }
   .rail.ranked { grid-auto-columns: 136px; }
   .rail.ranked .poster, .rail.ranked .ct, .rail.ranked .cm { margin-left: 22px; }
   .rank { font-size: 56px; }
+  .rank.two { font-size: 40px; }
+  .rail.ranked .rank { top: calc((136px - 22px) * 1.5 - 50px); }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
   .card .ct { font-size: 13px; } .card .cm { font-size: 11.5px; gap: 6px; }
   .poster { border-radius: 12px; }
