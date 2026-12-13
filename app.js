@@ -136,9 +136,9 @@
     const title = x.type === 'episode' ? x.gpTitle : x.title;
     const meta = x.type === 'episode' ? `<span>${esc(x.epi)}</span>` : `${x.year ? `<span>${x.year}</span>` : ''}${x.ar ? `<span class="r">${coma(x.ar)}</span>` : ''}`;
     const open = x.type === 'episode' && x.gp ? x.gp : x.rk;
-    return `<button class="card${S.nope.has(x.guid) ? ' nope' : ''}" data-guid="${esc(x.guid)}" data-sid="${esc(x.sid)}" data-rk="${esc(open)}" title="${esc(title)}">${rank ? `<span class="rank">${rank}</span>` : ''}${poster(x)}<span class="ct">${esc(title)}</span><span class="cm">${meta}</span></button>`;
+    return `<button class="card${S.nope.has(x.guid) ? ' nope' : ''}" data-guid="${esc(x.guid)}" data-sid="${esc(x.sid)}" data-rk="${esc(open)}" title="${esc(title)}">${rank ? `<span class="rank${rank > 9 ? ' two' : ''}">${rank}</span>` : ''}${poster(x)}<span class="ct">${esc(title)}</span><span class="cm">${meta}</span></button>`;
   }
-  const rail = (list, ranked) => list.length ? `<div class="rail${ranked ? ' ranked' : ''}">${list.map((x, i) => card(x, ranked ? i + 1 : 0)).join('')}</div>` : '<p class="empty">Nada por aquí todavía.</p>';
+  const rail = (list, ranked) => list.length ? `<div class="rail${ranked ? ' ranked' : ''}">${list.map((x, i) => card(x, ranked ? (x.rank || i + 1) : 0)).join('')}</div>` : '<p class="empty">Nada por aquí todavía.</p>';
   const skRail = () => `<div class="skrail">${'<i></i>'.repeat(9)}</div>`;
   const tile = (id, cls, title, sub, btn, body) => `<article class="tile ${cls}" id="${id}"><div class="th"><h3>${title}${sub ? `<small>${sub}</small>` : ''}</h3>${btn || ''}</div>${body}</article>`;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
@@ -154,7 +154,8 @@
     app.innerHTML = `<section class="bento">
       ${tile('t-deck', 'w4 rowt', 'Seguir viendo', 'Lo que tienes empezado', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-fav', 'w4 rowt', 'Tus favoritos', 'Tu lista «Para ver» de Plex', '<button class="more" data-view="fav">Ver todos</button>', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-trend', 'w4 rowt', 'Tendencias en Plex', 'Lo más visto esta semana que está en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-popm', 'w4 rowt', 'Películas más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-pops', 'w4 rowt', 'Series más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-foryou', 'w4 rowt', 'Para ti', 'Parecidas a lo último que has visto y aún sin ver', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-stats', 'w2 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
       ${tile('t-sur', 'w2 surprise', 'Sorpréndeme', 'Una película sin ver con buena nota, al azar', '', '<div class="body" style="display:contents"></div>')}
@@ -183,10 +184,14 @@
       fill('t-fav', avail.length ? rail(avail.slice(0, 30)) : '<p class="empty">Ninguno de tus favoritos está todavía en tus bibliotecas.</p>',
         `${avail.length} en tus bibliotecas${missing.length ? ` · ${missing.length} aún no están` : ''}`);
     });
-    run('t-trend', async () => {
-      const list = await trending('trending-plex', 20);
-      if (!ok()) return; fill('t-trend', rail(list, true));
-    });
+    for (const [id, type] of [['t-popm', 'movie'], ['t-pops', 'show']]) {
+      run(id, async () => {
+        const list = await popular(type, 30);
+        if (!ok()) return;
+        if (!list.length) return fill(id, '<p class="empty">Ninguna de las más populares está ahora en tus bibliotecas.</p>');
+        fill(id, rail(list, true));
+      });
+    }
     run('t-watch', async () => {
       const list = await trending('top_watchlisted', 24);
       if (!ok()) return; if (!list.length) return hideTile('t-watch');
@@ -227,6 +232,36 @@
       list.sort((a, b) => b.added - a.added);
       if (ok()) fill('t-added', rail(fresh(list, 30)));
     });
+  }
+
+  // Lo más popular en España según JustWatch (lo que más se consulta esta semana), cruzado con tus bibliotecas.
+  // JustWatch da los ids de IMDb/TMDB; Plex los traduce a su identificador y con él se busca en tus servidores.
+  const JW_Q = 'query GetPopularTitles($country: Country!, $first: Int!, $filter: TitleFilter, $language: Language!) { popularTitles(country: $country, first: $first, filter: $filter) { edges { node { content(country: $country, language: $language) { title originalReleaseYear externalIds { imdbId tmdbId } } } } } }';
+  async function jwPopular(type, first = 60) {
+    const k = `jw.${type}`, c = store.get(k, null);
+    if (c && Date.now() - c.at < 6 * 36e5) return c.list;
+    const r = await fetch('https://apis.justwatch.com/graphql', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ operationName: 'GetPopularTitles', query: JW_Q, variables: { country: 'ES', language: 'es', first, filter: { objectTypes: [type === 'show' ? 'SHOW' : 'MOVIE'] } } }),
+    }).then((x) => { if (!x.ok) throw new Error(`JustWatch ${x.status}`); return x.json(); });
+    const list = (r.data?.popularTitles?.edges || []).map((e, i) => {
+      const c2 = e.node?.content || {};
+      return { rank: i + 1, title: c2.title, year: c2.originalReleaseYear, imdb: c2.externalIds?.imdbId, tmdb: c2.externalIds?.tmdbId };
+    });
+    if (list.length) store.set(k, { at: Date.now(), list });
+    return list;
+  }
+  async function popular(type, n) {
+    const list = await jwPopular(type, 60);
+    const guids = new Array(list.length);
+    let i = 0;
+    await Promise.all(Array.from({ length: 8 }, async () => { while (i < list.length) { const k = i++; guids[k] = await P.plexGuid(list[k], type).catch(() => null); } }));
+    const want = [...new Set(guids.filter(Boolean))];
+    if (!want.length) return [];
+    const found = await across(`/library/all?guid=${encodeURIComponent(want.join(','))}`, 200);
+    const byG = new Map(found.map((x) => [x.guid, x]));
+    return list.map((x, k) => { const f = byG.get(guids[k]); return f && f.type === type ? { ...f, rank: x.rank } : null; })
+      .filter(Boolean).filter((x) => !S.nope.has(x.guid)).slice(0, n);
   }
 
   // tendencias de Plex Discover que existen en tus bibliotecas, en su orden

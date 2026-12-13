@@ -163,6 +163,7 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .card.nope .poster { opacity: .35; }
 .rank { position: absolute; z-index: 2; left: -2px; bottom: 34px; font: 700 64px/1 var(--display); letter-spacing: -.06em; color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .6), 0 6px 22px rgba(0, 0, 0, .85); pointer-events: none; }
 .rail.ranked { grid-auto-columns: 158px; }
+.rank.two { font-size: 46px; letter-spacing: -.08em; }
 .rail.ranked .poster { margin-left: 26px; }
 .rail.ranked .ct, .rail.ranked .cm { margin-left: 26px; }
 

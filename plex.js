@@ -162,6 +162,22 @@
   }
   const setWatch = (guid, on) => req(`https://discover.provider.plex.tv/actions/${on ? 'addToWatchlist' : 'removeFromWatchlist'}?ratingKey=${encodeURIComponent(String(guid).split('/').pop())}`, { method: 'PUT', token: get('token') });
 
+  // De un id de IMDb o TMDB al identificador de Plex (se guarda: no cambia nunca)
+  async function plexGuid(ext, type) {
+    const map = get('gmap') || {};
+    const key = ext.imdb || `tmdb:${ext.tmdb}`;
+    if (key in map) return map[key];
+    const ids = [ext.imdb && `imdb://${ext.imdb}`, ext.tmdb && `tmdb://${ext.tmdb}`].filter(Boolean);
+    let g = null;
+    for (const id of ids) {
+      const r = await req(`https://discover.provider.plex.tv/library/metadata/matches?type=${type === 'show' ? 2 : 1}&guid=${encodeURIComponent(id)}`, { token: get('token'), timeout: 12000 }).catch(() => null);
+      g = r?.MediaContainer?.Metadata?.[0]?.guid || null;
+      if (g) break;
+    }
+    const m2 = get('gmap') || {}; m2[key] = g; set('gmap', m2);
+    return g;
+  }
+
   // imágenes redimensionadas por el propio servidor
   function img(sid, path, w = 300, h = 450) {
     const s = byId(sid); if (!s || !s.uri || !path) return '';
@@ -173,5 +189,5 @@
   // marcar como vista / no vista (solo cambia TU estado en ese servidor)
   const scrobble = (sid, rk, seen) => api(sid, `/:/${seen ? 'scrobble' : 'unscrobble'}?identifier=com.plexapp.plugins.library&key=${rk}`);
 
-  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, watchlist, setWatch, img, plexUrl, scrobble };
+  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, plexGuid, watchlist, setWatch, img, plexUrl, scrobble };
 })();
