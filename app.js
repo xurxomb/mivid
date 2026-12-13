@@ -41,6 +41,8 @@
     sur: store.get('sur', null),          // género para «Sorpréndeme»
   };
   let SECS = [];
+  let FAV = new Map((store.get('favs', []) || []).map((x) => [x.guid, x]));   // tu lista «Para ver» de Plex
+  let favLoaded = false;
   const GENRES = new Map(), DECADES = new Map();
 
   // ---------- utilidades de Plex ----------
@@ -117,6 +119,7 @@
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     plex: '<path d="M8 4h4.5l5 8-5 8H8l5-8z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>',
   };
   const ico = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
@@ -126,6 +129,7 @@
     return `<span class="poster">${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="ph">${esc(x.type === 'episode' ? x.gpTitle : x.title)}</span>`
       + `${x.seen ? `<span class="flag seen">${ico('check')}Vista</span>` : x.part ? '<span class="flag part">A medias</span>' : ''}`
       + `${x.k4 ? '<span class="flag k4">4K</span>' : ''}`
+      + `${FAV.has(x.guid) ? `<span class="flag fav">${ico('heart')}</span>` : ''}`
       + `${x.part && x.prog ? `<span class="prog"><b style="width:${Math.round(x.prog * 100)}%"></b></span>` : ''}</span>`;
   }
   function card(x, rank) {
@@ -149,6 +153,7 @@
     const more = (go) => `<button class="more" data-go="${go}">Ver más</button>`;
     app.innerHTML = `<section class="bento">
       ${tile('t-deck', 'w4 rowt', 'Seguir viendo', 'Lo que tienes empezado', '', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-fav', 'w4 rowt', 'Tus favoritos', 'Tu lista «Para ver» de Plex', '<button class="more" data-view="fav">Ver todos</button>', `<div class="body">${skRail()}</div>`)}
       ${tile('t-trend', 'w4 rowt', 'Tendencias en Plex', 'Lo más visto esta semana que está en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-foryou', 'w4 rowt', 'Para ti', 'Parecidas a lo último que has visto y aún sin ver', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-stats', 'w2 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
@@ -170,6 +175,13 @@
       const list = rs.flatMap((r) => r.items).sort((a, b) => b.lv - a.lv);
       if (!ok()) return; if (!list.length) return hideTile('t-deck');
       fill('t-deck', rail(list));
+    });
+    run('t-fav', async () => {
+      const { avail, missing } = await favorites();
+      if (!ok()) return;
+      if (!avail.length && !missing.length) return hideTile('t-fav');
+      fill('t-fav', avail.length ? rail(avail.slice(0, 30)) : '<p class="empty">Ninguno de tus favoritos está todavía en tus bibliotecas.</p>',
+        `${avail.length} en tus bibliotecas${missing.length ? ` · ${missing.length} aún no están` : ''}`);
     });
     run('t-trend', async () => {
       const list = await trending('trending-plex', 20);
@@ -225,6 +237,52 @@
     const found = await across(`/library/all?guid=${encodeURIComponent(guids.join(','))}`, 300);
     const byG = new Map(found.map((x) => [x.guid, x]));
     return d.map((x) => byG.get(x.guid)).filter(Boolean).filter((x) => !S.nope.has(x.guid)).slice(0, n);
+  }
+
+  // favoritos: tu lista de Plex, cruzada con tus bibliotecas (en el orden de la lista)
+  async function loadFavs(force = false) {
+    if (favLoaded && !force) return FAV;
+    const list = await P.watchlist();
+    FAV = new Map(list.map((x) => [x.guid, x]));
+    store.set('favs', list);
+    favLoaded = true;
+    return FAV;
+  }
+  async function favorites() {
+    await loadFavs();
+    const list = [...FAV.values()];
+    if (!list.length) return { avail: [], missing: [] };
+    const found = [];
+    for (let i = 0; i < list.length; i += 60) {
+      const guids = list.slice(i, i + 60).map((x) => x.guid);
+      found.push(...await across(`/library/all?guid=${encodeURIComponent(guids.join(','))}`, 200));
+    }
+    const byG = new Map(uniq(found).map((x) => [x.guid, x]));
+    return { avail: list.map((x) => byG.get(x.guid)).filter(Boolean), missing: list.filter((x) => !byG.has(x.guid)) };
+  }
+  let favGen = 0;
+  async function renderFav() {
+    const gen = ++favGen;
+    const app = $('#app');
+    const ft = S.favType || 'all';
+    app.innerHTML = `<section class="tile filters"><div class="chips">${[['all', 'Todo'], ['movie', 'Películas'], ['show', 'Series']].map(([k, l]) => `<button class="chip${ft === k ? ' on' : ''}" data-favtype="${k}">${l}</button>`).join('')}<button class="chip${S.favUnw ? ' on' : ''}" data-favunw="1">Sin ver</button></div></section>
+      <section class="tile list-tile"><div class="th"><h3>En tus bibliotecas<small id="favCount">Cargando…</small></h3></div><div class="grid" id="favGrid"></div></section>
+      <section class="tile list-tile" id="favMissT" hidden><div class="th"><h3>Aún no están en tus bibliotecas<small>Siguen en tu lista de Plex: te avisarán cuando lleguen</small></h3></div><div class="grid" id="favMiss"></div></section>`;
+    app.classList.remove('anim');
+    try {
+      await loadFavs(true);
+      const { avail, missing } = await favorites();
+      if (gen !== favGen || S.view !== 'fav') return;
+      const okT = (x) => ft === 'all' || x.type === ft;
+      const a = avail.filter(okT).filter((x) => !S.favUnw || !x.seen);
+      const m = missing.filter(okT);
+      $('#favGrid').innerHTML = a.length ? a.map((x) => card(x)).join('') : '<p class="empty">Nada por aquí con este filtro.</p>';
+      $('#favCount').textContent = `${a.length} ${a.length === 1 ? 'título' : 'títulos'}${S.favUnw ? ' sin ver' : ''}`;
+      if (m.length) {
+        $('#favMissT').hidden = false;
+        $('#favMiss').innerHTML = m.map((x) => `<a class="card" href="https://watch.plex.tv/${x.type === 'show' ? 'show' : 'movie'}/${encodeURIComponent(x.slug || '')}" target="_blank" rel="noopener"><span class="poster">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="ph">${esc(x.title)}</span><span class="flag fav">${ico('heart')}</span></span><span class="ct">${esc(x.title)}</span><span class="cm">${x.year ? `<span>${x.year}</span>` : ''}<span>${x.type === 'show' ? 'Serie' : 'Película'}</span></span></a>`).join('');
+      }
+    } catch (e) { $('#favCount').textContent = `No se pudo cargar: ${e.message}`; }
   }
 
   // «Para ti»: juntamos las similares de lo último que has visto y puntuamos por coincidencias
@@ -414,6 +472,7 @@
             <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
             <a class="pill fa" href="${esc(faUrl(m))}" target="_blank" rel="noopener" title="Buscar en FilmAffinity"><b>FA</b>FilmAffinity</a>
             ${show ? '' : `<button class="pill${x.seen ? ' on' : ''}" data-act="seen" data-seen="${x.seen ? 1 : 0}">${ico('check')}${x.seen ? 'Vista' : 'Marcar como vista'}</button>`}
+            <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" data-act="fav" data-guid="${esc(x.guid)}" data-title="${esc(m.title)}" data-type="${esc(m.type)}" data-year="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
             <button class="pill${nope ? ' on' : ''}" data-act="nope" data-guid="${esc(x.guid)}">${ico('nope')}No me interesa</button>
           </div>
           ${m.summary ? `<p class="summary">${esc(m.summary)}</p>` : ''}
@@ -471,7 +530,7 @@
   }
   function render() {
     if (!SECS.length) return;
-    if (S.view === 'inicio') renderHome(); else renderExplore(S.view);
+    if (S.view === 'inicio') renderHome(); else if (S.view === 'fav') renderFav(); else renderExplore(S.view);
   }
   function renderLogin(msg = '') {
     document.body.classList.add('out');
@@ -513,6 +572,7 @@
       const sig = (l) => l.map((x) => `${x.sid}|${x.key}|${x.title}`).sort().join(',');
       const changed = sig(secs) !== sig(SECS);
       SECS = secs; store.set('secs', secs);
+      loadFavs(true).catch(() => {});
       updateHead();
       if (changed || force) render();
     } catch (e) {
@@ -522,11 +582,13 @@
 
   function bind() {
     document.addEventListener('click', async (e) => {
-      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur]');
+      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur]');
       if (!t) return;
       const d = t.dataset;
       if (d.view) return setView(d.view);
       if (d.sid && d.rk) { e.preventDefault(); return openItem(d.sid, d.rk); }
+      if (d.favtype) { S.favType = d.favtype; return renderFav(); }
+      if (d.favunw) { S.favUnw = !S.favUnw; return renderFav(); }
       if (d.sur != null) { S.sur = d.sur || null; store.set('sur', S.sur); return surprise(); }
       const type = S.view;
       const refilter = () => { store.set('f', S.f); renderExplore(type); };
@@ -552,6 +614,23 @@
         case 'retry': connect(true); break;
         case 'close': closeSheet(); break;
         case 'sur': surprise(); break;
+        case 'fav': {
+          const g = d.guid; if (!g || !g.startsWith('plex://')) { toast('Esta no se puede añadir: Plex no la reconoce'); break; }
+          const on = !FAV.has(g);
+          t.classList.add('busy');
+          try {
+            await P.setWatch(g, on);
+            if (on) FAV.set(g, { guid: g, title: d.title, type: d.type, year: Number(d.year) || null });
+            else FAV.delete(g);
+            store.set('favs', [...FAV.values()]);
+            t.classList.toggle('on', on);
+            t.innerHTML = `${ico('heart')}${on ? 'En favoritos' : 'Añadir a favoritos'}`;
+            $$('.card').forEach((c) => { if (c.dataset.guid !== g) return; c.querySelector('.flag.fav')?.remove(); if (on) c.querySelector('.poster')?.insertAdjacentHTML('beforeend', `<span class="flag fav">${ico('heart')}</span>`); });
+            toast(on ? 'Añadida a favoritos (también en tu lista de Plex)' : 'Quitada de favoritos');
+          } catch (err) { toast(`No se pudo: ${err.message}`); }
+          finally { t.classList.remove('busy'); }
+          break;
+        }
         case 'nope': {
           const g = d.guid;
           if (S.nope.has(g)) S.nope.delete(g); else S.nope.add(g);

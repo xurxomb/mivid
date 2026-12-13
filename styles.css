@@ -153,6 +153,11 @@ body.out .tools, body.out .nav, body.out .foot .link { display: none; }
 .flag.seen { color: var(--ok); }
 .flag.part { color: var(--warn); }
 .flag.k4 { left: auto; right: 8px; color: #fff; }
+.flag.fav { top: auto; bottom: 8px; left: auto; right: 8px; width: 28px; height: 28px; padding: 0; justify-content: center; color: var(--lime); }
+.flag.fav svg { width: 15px; height: 15px; fill: currentColor; }
+.pill.heart.on { background: color-mix(in srgb, var(--lime) 22%, transparent); color: var(--lime); }
+.pill.heart.on svg { fill: currentColor; }
+.seg button[data-view="fav"].on svg { fill: currentColor; }
 .prog { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 4px; border-radius: 99px; background: rgba(0, 0, 0, .5); overflow: hidden; }
 .prog b { display: block; height: 100%; background: var(--lime); }
 .card.nope .poster { opacity: .35; }
@@ -275,7 +280,8 @@ a.pill.lime, a.chip.on { color: #1a0d05; }
   .macpill { min-height: 46px; } .macpill img { width: 34px; height: 34px; }
   .macpill #srvName { display: none; } .macpill { padding-right: 14px; }
   .nav { padding: 0 12px; margin-bottom: 12px; }
-  .seg { width: 100%; } .seg button { flex: 1; justify-content: center; padding: 0 10px; }
+  .seg { width: 100%; } .seg button { flex: 1; justify-content: center; padding: 0 8px; gap: 6px; font-size: 14px; }
+  .seg button[data-view="fav"] { flex: 0 0 52px; } .seg button[data-view="fav"] .lbl { display: none; }
   .app { padding: 0 12px; gap: 12px; }
   .bento { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .tile { padding: 18px; border-radius: 24px; min-height: 0; }

@@ -149,6 +149,19 @@
     return (r.MediaContainer?.Metadata || []).map((m) => ({ guid: m.guid, title: m.title, year: m.year, type: m.type }));
   }
 
+  // Favoritos = tu lista «Para ver» de Plex (la misma que en la app de Plex y el Apple TV)
+  async function watchlist() {
+    const out = [];
+    for (let start = 0; start < 2000; start += 100) {
+      const r = await req(`https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Start=${start}&X-Plex-Container-Size=100&includeFields=title,type,year,ratingKey,guid,thumb,slug`, { token: get('token') });
+      const ms = r.MediaContainer?.Metadata || [];
+      out.push(...ms.map((m) => ({ guid: m.guid, id: m.ratingKey, title: m.title, year: m.year, type: m.type, slug: m.slug, thumb: (m.thumb || '').replace('/t/p/original/', '/t/p/w342/') })));
+      if (ms.length < 100) break;
+    }
+    return out;
+  }
+  const setWatch = (guid, on) => req(`https://discover.provider.plex.tv/actions/${on ? 'addToWatchlist' : 'removeFromWatchlist'}?ratingKey=${encodeURIComponent(String(guid).split('/').pop())}`, { method: 'PUT', token: get('token') });
+
   // imágenes redimensionadas por el propio servidor
   function img(sid, path, w = 300, h = 450) {
     const s = byId(sid); if (!s || !s.uri || !path) return '';
@@ -160,5 +173,5 @@
   // marcar como vista / no vista (solo cambia TU estado en ese servidor)
   const scrobble = (sid, rk, seen) => api(sid, `/:/${seen ? 'scrobble' : 'unscrobble'}?identifier=com.plexapp.plugins.library&key=${rk}`);
 
-  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, img, plexUrl, scrobble };
+  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, watchlist, setWatch, img, plexUrl, scrobble };
 })();
