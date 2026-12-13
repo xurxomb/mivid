@@ -489,19 +489,28 @@
     const t = (type) => visibleSecs(type).reduce((n, s) => n + s.size, 0);
     $('#sub').innerHTML = `<b>${num(t('movie'))}</b> películas · <b>${num(t('show'))}</b> series`;
   }
+  // Con lo guardado de la última vez se pinta al instante; luego se comprueba todo contra Plex
   async function connect(force = false) {
     document.body.classList.remove('out');
-    $('#sub').textContent = 'Conectando con Plex…';
-    $('#app').innerHTML = `<section class="bento"><div class="skel w4" style="min-height:300px"></div><div class="skel w2"></div><div class="skel w2"></div></section>`;
+    const cached = force ? null : store.get('secs', null);
+    if (cached?.length && P.servers().length === 0) await P.loadServers(false).catch(() => {});
+    if (cached?.length && P.servers().length) { SECS = cached; updateHead(); render(); }
+    else {
+      $('#sub').textContent = 'Conectando con Plex…';
+      $('#app').innerHTML = `<section class="bento"><div class="skel w4" style="min-height:300px"></div><div class="skel w2"></div><div class="skel w2"></div></section>`;
+    }
     $('#refresh').classList.add('spin');
     try {
-      await P.loadServers(force);
-      SECS = await P.sections();
-      if (!SECS.length) throw new Error('No encuentro bibliotecas de películas o series en tus servidores');
+      await P.loadServers(true);
+      const secs = await P.sections();
+      if (!secs.length) throw new Error('No encuentro bibliotecas de películas o series en tus servidores');
+      const sig = (l) => l.map((x) => `${x.sid}|${x.key}|${x.title}`).sort().join(',');
+      const changed = sig(secs) !== sig(SECS);
+      SECS = secs; store.set('secs', secs);
       updateHead();
-      render();
+      if (changed || force) render();
     } catch (e) {
-      if (!P.connected()) renderLogin(e.message); else renderError(e);
+      if (!P.connected()) renderLogin(e.message); else if (!SECS.length) renderError(e); else toast(e.message);
     } finally { $('#refresh').classList.remove('spin'); }
   }
 
@@ -533,7 +542,7 @@
           try { t.classList.add('busy'); await P.login(); toast('Plex conectado'); connect(); }
           catch (err) { renderLogin(err.message); }
           break;
-        case 'logout': P.logout(); SECS = []; closeSheet(); renderLogin(); toast('Plex desconectado'); break;
+        case 'logout': P.logout(); SECS = []; store.set('secs', null); closeSheet(); renderLogin(); toast('Plex desconectado'); break;
         case 'retry': connect(true); break;
         case 'close': closeSheet(); break;
         case 'sur': surprise(); break;
