@@ -946,13 +946,7 @@
     $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.view === S.view));
     if (await P.resumeLogin().catch(() => false)) toast('Plex conectado');
     if (!P.connected()) return renderLogin();
-    const deHub = location.hash.match(/^#ficha=(.+)$/);   // enlace directo a una ficha (desde MiHUB)
     connect();
-    if (deHub) {
-      history.replaceState(null, '', location.pathname + location.search);
-      const [sid, rk] = decodeURIComponent(deHub[1]).split('|');
-      if (sid && /^\d+$/.test(rk || '')) P.loadServers().then(() => openItem(sid, rk)).catch(() => {});
-    }
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   boot();
