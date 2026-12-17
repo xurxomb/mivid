@@ -9,7 +9,11 @@
 
    Metacritic (Metascore de la crítica) a través de OMDb, con su clave gratis como secreto OMDB_KEY:
    GET /mc?i=<id de IMDb, p. ej. tt0111161>   (o, si la película no lo tiene: /mc?t=<título original>&y=<año>)
-   → { ms: 82, url: "https://www.metacritic.com/search/…" } · { none: true } si no tiene · { limit: true } */
+   → { ms: 82, url: "https://www.metacritic.com/search/…" } · { none: true } si no tiene · { limit: true }
+
+   Trakt (nota del público, sobre todo para series), con el Client ID de una app de Trakt como secreto TRAKT_ID:
+   GET /tk?i=<id de IMDb>  (o &tmdb=<id> / &tvdb=<id> si no hay de IMDb) &k=<show|movie>
+   → { r: 8.9, v: 12345, url: "https://trakt.tv/shows/breaking-bad" } · { none: true } */
 
 const HOST = 'filmaffinity-unofficial.p.rapidapi.com';
 const ORIGINS = ['https://xurxomb.github.io'];
@@ -20,6 +24,35 @@ const KEEP_NONE = 60 * 60 * 24 * 10;      // no encontrada: 10 días antes de vo
 const put = (env, k, v, o) => env.FA.put(k, v, o).catch(() => {});
 
 // Metascore por el id de IMDb (exacto: sin adivinar por el título)
+async function trakt(env, p, send) {
+  if (!env.TRAKT_ID) return send({ error: 'falta el secreto TRAKT_ID en el Worker' });
+  const k = p.get('k') === 'movie' ? 'movie' : 'show';
+  const ids = [['imdb', p.get('i'), /^tt\d{5,10}$/], ['tmdb', p.get('tmdb'), /^\d{1,9}$/], ['tvdb', p.get('tvdb'), /^\d{1,9}$/]]
+    .filter(([, v, re]) => v && re.test(v));
+  if (!ids.length) return send({ error: 'falta un id de IMDb, TMDB o TVDB' });
+  const key = `tk:${k}:${ids[0][0]}:${ids[0][1]}`;
+  const hit = await env.FA.get(key, 'json').catch(() => null);
+  if (hit) return send(hit, { 'Cache-Control': 'public, max-age=86400' });
+  const H = { 'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': env.TRAKT_ID, 'User-Agent': 'MiVID/1.0' };
+  let out = { none: true };
+  for (const [src, id] of ids) {
+    const r = await fetch(`https://api.trakt.tv/search/${src}/${encodeURIComponent(id)}?type=${k}&extended=full`, { headers: H });
+    if (r.status === 401 || r.status === 403) return send({ error: `Trakt rechaza el Client ID (${r.status})` });
+    if (r.status === 429) return send({ limit: true });
+    if (!r.ok) throw new Error(`Trakt ${r.status}`);
+    const x = ((await r.json()) || []).find((e) => e.type === k)?.[k];
+    if (x && x.ids) {
+      out = x.votes > 0 && x.rating > 0
+        ? { r: Math.round(x.rating * 10) / 10, v: x.votes, url: `https://trakt.tv/${k}s/${x.ids.slug || x.ids.trakt}` }
+        : { none: true, url: `https://trakt.tv/${k}s/${x.ids.slug || x.ids.trakt}` };
+      break;
+    }
+  }
+  // la nota de una serie en emisión se mueve: se guarda una semana (sin nota, 3 días)
+  await put(env, key, JSON.stringify(out), { expirationTtl: out.r ? 60 * 60 * 24 * 7 : 60 * 60 * 24 * 3 });
+  return send(out, { 'Cache-Control': 'public, max-age=86400' });
+}
+
 async function metacritic(env, p, send) {
   if (!env.OMDB_KEY) return send({ error: 'falta el secreto OMDB_KEY en el Worker' });
   const i = (p.get('i') || '').trim(), t = (p.get('t') || '').trim().slice(0, 200), y = Number(p.get('y')) || 0;
@@ -106,9 +139,10 @@ async function handle(req, env) {
 
     const p = new URL(req.url).searchParams;
     // comprobación de la configuración, sin enseñar nada secreto
-    if (p.has('diag')) return send({ clave: !!env.RAPIDAPI_KEY, omdb: !!env.OMDB_KEY, almacen: !!env.FA, hoy: env.FA ? Number(await env.FA.get(`n:${new Date().toISOString().slice(0, 10)}`)) || 0 : null });
+    if (p.has('diag')) return send({ clave: !!env.RAPIDAPI_KEY, omdb: !!env.OMDB_KEY, trakt: !!env.TRAKT_ID, almacen: !!env.FA, hoy: env.FA ? Number(await env.FA.get(`n:${new Date().toISOString().slice(0, 10)}`)) || 0 : null });
     if (!env.FA) return send({ error: 'falta enlazar el almacén KV con el nombre FA' });
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/mc') return metacritic(env, p, send);
+    if (new URL(req.url).pathname.replace(/\/+$/, '') === '/tk') return trakt(env, p, send);
     if (!env.RAPIDAPI_KEY) return send({ error: 'falta el secreto RAPIDAPI_KEY en el Worker' });
     if (!env.FA) return send({ error: 'falta enlazar el almacén KV con el nombre FA' });
     const q = { t: (p.get('t') || '').slice(0, 200), o: (p.get('o') || '').slice(0, 200), y: Number(p.get('y')) || 0, k: p.get('k') === 'show' ? 'show' : 'movie' };

@@ -701,6 +701,31 @@
   const FA_API = '';
   // Metacritic (Metascore de la crítica) por el id de IMDb, a través del mismo Worker (que lleva la clave de OMDb)
   const MC_API = 'https://mivid-fa.xurxomoba.workers.dev/mc';
+  // Trakt: nota del público para las series, por su id de IMDb (o TMDB/TVDB), a través del mismo Worker
+  const TK_API = 'https://mivid-fa.xurxomoba.workers.dev/tk';
+  async function tkNote(m, key) {
+    if (!TK_API || m.type !== 'show') return;
+    const ids = {};
+    for (const g of [...(m.Guid || []).map((x) => x.id), m.guid]) {
+      const r = /^(?:com\.plexapp\.agents\.)?(imdb|tmdb|themoviedb|tvdb|thetvdb):\/\/(tt\d+|\d+)/.exec(g || '');
+      if (r) ids[{ themoviedb: 'tmdb', thetvdb: 'tvdb' }[r[1]] || r[1]] ??= r[2];
+    }
+    if (!ids.imdb && !ids.tmdb && !ids.tvdb) return;
+    const q = new URLSearchParams({ k: 'show' });
+    if (ids.imdb) q.set('i', ids.imdb); if (ids.tmdb) q.set('tmdb', ids.tmdb); if (ids.tvdb) q.set('tvdb', ids.tvdb);
+    const ck = `tk:${ids.imdb || ids.tmdb || ids.tvdb}`;
+    let d = store.get(ck, null);
+    if (!d || Date.now() - d.at > (d.none ? 3 : 7) * 864e5) {
+      try { d = await (await fetch(`${TK_API}?${q}`)).json(); } catch { return; }
+      if (!d || d.limit || d.error) return;
+      d.at = Date.now(); store.set(ck, d);
+    }
+    if (sheetFor !== key || !d.r || !$('#sheet .notas')) return;
+    const b = `<a class="badge tk" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Trakt · ${n1(d.r)} de 10 · ${num(d.v)} votos">★ ${n1(d.r)} Trakt</a>`;
+    const imdbB = $('#sheet .notas .badge.r');
+    if (imdbB) imdbB.insertAdjacentHTML('afterend', b); else $('#sheet .notas').insertAdjacentHTML('afterbegin', b);
+    metaFit();
+  }
   async function mcNote(m, key) {
     // id de IMDb: en Guid (agente nuevo de Plex) o en el propio guid (agente antiguo, com.plexapp.agents.imdb://tt…)
     const imdb = [...(m.Guid || []).map((g) => g.id), m.guid].map((g) => /imdb:\/\/(tt\d+)/.exec(g || '')).find(Boolean)?.[1];
@@ -824,6 +849,7 @@
       requestAnimationFrame(() => { const p = $('#sheet .summary.clamp'); if (p && p.scrollHeight <= p.clientHeight + 2) { p.classList.remove('clamp'); if (p.nextElementSibling?.classList.contains('more')) p.nextElementSibling.remove(); } });
       faNote(m, `${sid}|${rk}`);
       mcNote(m, `${sid}|${rk}`);
+      tkNote(m, `${sid}|${rk}`);
       // similares
       fetchList(sid, `/library/metadata/${rk}/similar`, 30).then((s) => {
         if (sheetFor !== `${sid}|${rk}`) return;
