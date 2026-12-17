@@ -950,9 +950,121 @@
     });
   }
 
+  // ---------- arrastrar hacia abajo para recargar (como en MiFUT) ----------
+  // De la isla (o del borde superior si no hay) sale una gota que se estira; al soltar se separa en un
+  // círculo con el indicador de carga y la aplicación se recarga entera, con la última versión.
+  function pullToRefresh() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const ind = document.createElement('div');
+    ind.className = 'ptr'; ind.setAttribute('aria-hidden', 'true');
+    const ticks = Array.from({ length: 8 }, (_, i) => `<line x1="0" y1="-7.5" x2="0" y2="-4" transform="rotate(${i * 45})" opacity="${(0.25 + 0.75 * (i / 7)).toFixed(2)}"/>`).join('');
+    ind.innerHTML = `<svg xmlns="${NS}"><g class="blob"><path/><path/></g><g class="spinner"><g class="ticks">${ticks}</g></g></svg>`;
+    document.body.appendChild(ind);
+    const svg = $('svg', ind), spin = $('.spinner', ind);
+    const root = document.documentElement;
+    const R = 17, H = 220;
+    let W = innerWidth, AY = 0;
+    const measure = () => {
+      W = innerWidth; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const pr = document.createElement('div');
+      pr.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
+      document.body.appendChild(pr); const st = pr.getBoundingClientRect().height; pr.remove();
+      const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      AY = standalone && st >= 50 ? st - 11 : standalone && st > 20 ? st - 14 : 0;
+    };
+    measure(); addEventListener('resize', measure);
+    const [pCircle, pNeck] = [...ind.querySelectorAll('.blob path')];
+    const shape = (cy, r, neck) => {
+      const cx = W / 2, top = AY - 1.5;
+      pCircle.setAttribute('d', `M${cx - r},${cy} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0 Z`);
+      if (neck > 0.3 && cy - r * 0.4 > top) {
+        const nw = neck, fil = 5 + nw * 0.9;
+        const yb = Math.max(top + fil, cy - r * 0.55);
+        pNeck.setAttribute('d', `M${cx - nw - fil},${top} Q${cx - nw},${top} ${cx - nw},${Math.min(top + fil, yb)}
+          C${cx - nw},${(top + yb) / 2} ${cx - r * 0.8},${yb - 2} ${cx - r * 0.86},${yb + 2}
+          L${cx - r * 0.6},${cy} L${cx + r * 0.6},${cy} L${cx + r * 0.86},${yb + 2}
+          C${cx + r * 0.8},${yb - 2} ${cx + nw},${(top + yb) / 2} ${cx + nw},${Math.min(top + fil, yb)}
+          Q${cx + nw},${top} ${cx + nw + fil},${top} Z`);
+      } else pNeck.setAttribute('d', '');
+      spin.setAttribute('transform', `translate(${cx},${cy})`);
+    };
+    const S_MAX = 82, S_TRIG = 64, HOLD_S = 2 * R + 12;
+    const geo = (s) => {
+      const cy = AY - R + s;
+      const gap = cy - R - AY;
+      const neck = gap <= 0 ? R * 0.8 : Math.max(2.6, R * 0.8 - gap * 0.4);
+      const r = R * (0.72 + 0.28 * Math.min(1, s / (2 * R)));
+      return [cy, r, neck];
+    };
+    let y0 = null, x0 = 0, off = 0, sNow = 0, active = false, busy = false;
+    const setContent = (v, anim) => {
+      root.classList.toggle('ptr-anim', !!anim);
+      if (v > 0) root.classList.add('ptr-on');
+      root.style.setProperty('--ptr', v.toFixed(1) + 'px');
+    };
+    const tween = (from, to, ms, fn, ease = (k) => 1 - Math.pow(1 - k, 3)) => new Promise((res) => {
+      const st = performance.now();
+      const tick = (now) => { const k = Math.min((now - st) / ms, 1); fn(from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(tick); else res(); };
+      requestAnimationFrame(tick);
+    });
+    const back = (k) => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
+    const draw = (s) => { sNow = s; const [cy, r, n] = geo(s); shape(cy, r, n); ind.style.opacity = s > 1 ? '1' : '0'; };
+    async function refresh() {
+      busy = true;
+      if (navigator.vibrate) navigator.vibrate(10);
+      const p1 = tween(sNow, HOLD_S, 420, (s) => { const [cy] = geo(s); shape(cy, R, 0); sNow = s; }, back);
+      setContent(24, true);
+      ind.classList.add('loading');
+      await p1;
+      // recarga completa: antes se pide al service worker que mire si hay versión nueva de la app
+      const upd = navigator.serviceWorker?.getRegistration?.().then((r) => r && r.update()).catch(() => {});
+      await Promise.all([new Promise((r) => setTimeout(r, 650)), Promise.race([upd, new Promise((r) => setTimeout(r, 2500))])]);
+      location.reload();
+    }
+    addEventListener('touchstart', (e) => {
+      if (busy || e.touches.length > 1 || !$('#sheet').hidden || window.scrollY > 2) { y0 = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; off = 0; active = false;
+    }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (y0 == null) return;
+      const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (!active) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > dy) { y0 = null; return; } // gesto horizontal (carruseles): no es recargar
+        if (dy < -4) { y0 = null; return; }
+        if (dy < 8) return;
+        if (window.scrollY > 2) { y0 = null; return; }
+        active = true; root.classList.remove('ptr-anim');
+      }
+      if (e.cancelable) e.preventDefault();
+      const d = Math.max(0, dy - 8);
+      off = d < 90 ? d : 90 + (d - 90) * 0.4;
+      const s = Math.min(S_MAX, off * 0.78);
+      const armed = s >= S_TRIG;
+      if (armed && !ind.classList.contains('armed') && navigator.vibrate) navigator.vibrate(6);
+      ind.classList.toggle('armed', armed);
+      draw(s);
+      setContent(Math.min(off * 0.45, 60));
+    }, { passive: false });
+    const end = () => {
+      if (y0 == null) return;
+      y0 = null;
+      if (!active) return;
+      active = false;
+      const armed = ind.classList.contains('armed');
+      ind.classList.remove('armed');
+      if (armed) { refresh(); return; }
+      busy = true;
+      setContent(0, true);
+      tween(sNow, 0, 320, draw).then(() => { ind.style.opacity = '0'; root.classList.remove('ptr-anim', 'ptr-on'); busy = false; });
+    };
+    addEventListener('touchend', end, { passive: true });
+    addEventListener('touchcancel', end, { passive: true });
+  }
+
   async function boot() {
     bind();
     sheetSwipe();
+    pullToRefresh();
     $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.view === S.view));
     if (await P.resumeLogin().catch(() => false)) toast('Plex conectado');
     if (!P.connected()) return renderLogin();
