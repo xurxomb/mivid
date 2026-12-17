@@ -693,6 +693,9 @@
   }
   // FilmAffinity no tiene API: abrimos su buscador con el título (en español, como en la biblioteca)
   // y, si está puesto el intermediario (Cloudflare Worker con la API no oficial de RapidAPI), se pide su nota
+  // abierta desde la pantalla de inicio del iPhone: un enlace sin pestaña nueva se abre en el navegador de iOS
+  // por encima de la app (con «OK» para volver), en vez de saltar a Safari
+  const IOS_APP = !!navigator.standalone;
   const FA_API = '';
   const FA_KEEP = 30 * 864e5, FA_KEEP_NONE = 10 * 864e5;
   async function faNote(m, key) {
@@ -774,7 +777,7 @@
         <div class="dbody">
           <div class="acts">
             <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
-            <a class="pill fa" href="${esc(faUrl(m))}" target="_blank" rel="noopener" title="Buscar en FilmAffinity"><b>FA</b>FilmAffinity</a>
+            <a class="pill fa" href="${esc(faUrl(m))}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Buscar en FilmAffinity"><b>FA</b>FilmAffinity</a>
             ${show ? '' : `<button class="pill${x.seen ? ' on' : ''}" data-act="seen" data-guid="${esc(x.guid)}" data-title="${esc(m.title)}" data-seen="${x.seen ? 1 : 0}">${ico('check')}${x.seen ? 'Vista' : 'Marcar como vista'}</button>`}
             <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(m.title)}" data-ftype="${esc(m.type)}" data-fyear="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
             <button class="pill${nope ? ' on' : ''}" data-act="nope" data-guid="${esc(x.guid)}">${ico('nope')}No me interesa</button>
