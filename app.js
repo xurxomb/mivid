@@ -184,8 +184,9 @@
     const app = $('#app');
     const more = (go) => `<button class="more" data-go="${go}">Ver más</button>`;
     app.innerHTML = `<section class="bento">
-      ${tile('t-deck', 'w4 rowt', 'Seguir viendo', 'Lo que tienes empezado', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-fav', 'w4 rowt', 'Tus favoritos', 'Tu lista «Para ver» de Plex', '<button class="more" data-view="fav">Ver todos</button>', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-added', 'w4 rowt', 'Recién añadidas', 'Lo último que ha llegado a las bibliotecas', more('movie|addedAt:desc'), `<div class="body">${skRail()}</div>`)}
+      ${tile('t-deck', 'w4 rowt', 'Seguir viendo', 'Lo que tienes empezado', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-popm', 'w4 rowt', 'Películas más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-pops', 'w4 rowt', 'Series más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-foryou', 'w4 rowt', 'Para ti', 'Según lo que has visto, tus favoritos y lo que descartas', '', `<div class="body">${skRail()}</div>`)}
@@ -196,7 +197,6 @@
       ${tile('t-gems', 'w4 rowt', 'Joyas sin ver', 'Películas con 7,8 o más en IMDb, una selección distinta cada vez', more('movie|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más de nota y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-bec2', 'w4 rowt', 'Porque viste…', '', '', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-added', 'w4 rowt', 'Recién añadidas', 'Lo último que ha llegado a las bibliotecas', more('movie|addedAt:desc'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-stats', 'w4 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
     </section>`;
     app.classList.add('anim');
