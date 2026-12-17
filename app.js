@@ -792,7 +792,7 @@
         ['País', tags('Country', 3)], ['Estudio', m.studio || ''], ['Estreno', m.originallyAvailableAt ? new Date(m.originallyAvailableAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : ''],
       ].filter(([, v]) => v).map(([k, v]) => `<div><small>${k}</small><span>${esc(v)}</span></div>`).join('');
       $('#sheet .panel').innerHTML = `<button class="rbtn close" data-act="close" aria-label="Cerrar">${ico('x')}</button>
-        <div class="hero"><div class="bg" style="${art ? `background-image:url('${esc(art)}')` : ''}"></div>${poster(x)}<div><h2>${esc(m.title)}</h2>${m.tagline ? `<p class="tagline">${esc(m.tagline)}</p>` : ''}${meta}</div></div>
+        <div class="hero"><div class="bg" style="${art ? `background-image:url('${esc(art)}')` : ''}"></div><button class="pzoom" data-act="zoom" data-big="${esc(P.img(sid, x.type === 'episode' ? (x.gpThumb || x.thumb) : x.thumb, 1000, 1500))}" aria-label="Ver el póster en grande">${poster(x)}</button><div><h2>${esc(m.title)}</h2>${m.tagline ? `<p class="tagline">${esc(m.tagline)}</p>` : ''}${meta}</div></div>
         <div class="dbody">
           <div class="acts">
             <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
@@ -982,7 +982,8 @@
         case 'logout': P.logout(); SECS = []; store.set('secs', null); closeSheet(); renderLogin(); toast('Plex desconectado'); break;
         case 'retry': connect(true); break;
         case 'close': closeSheet(); break;
-        case 'person': {
+        case 'zoom': openZoom(t); break;
+    case 'person': {
           const sid = (sheetFor || '').split('|')[0]; if (!sid) return;
           openPerson({ sid, id: d.pid, kind: d.kind, name: d.name, tk: d.tk, thumb: d.thumb, from: d.from });
           break;
@@ -1056,6 +1057,84 @@
       else if (e.key === '/' && $('#sheet').hidden && !/input|textarea/i.test(document.activeElement?.tagName || '') && P.connected()) { e.preventDefault(); openSearch(); }
     });
   }
+
+  // ---------- póster en grande ----------
+  // Sale desde el póster de la ficha; se cierra tocando, con Esc o arrastrándolo hacia un lado, arriba o abajo.
+  function openZoom(btn) {
+    const small = btn.querySelector('img.ok');
+    if (!small || $('#zoom')) return;
+    const from = small.getBoundingClientRect();
+    const z = document.createElement('div');
+    z.id = 'zoom';
+    z.innerHTML = `<div class="zbg"></div><img alt="" draggable="false" src="${esc(small.currentSrc || small.src)}">`;
+    document.body.append(z);
+    const im = z.querySelector('img'), bg = z.querySelector('.zbg');
+    // tamaño final: lo más grande que quepa con proporción 2:3
+    const W = innerWidth, H = innerHeight;
+    const w = Math.min(W * 0.92, (H * 0.86) * 2 / 3), h = w * 3 / 2;
+    const tx = (W - w) / 2, ty = (H - h) / 2;
+    Object.assign(im.style, { width: w + 'px', height: h + 'px', left: tx + 'px', top: ty + 'px' });
+    im.style.transition = 'none';
+    im.style.transform = `translate(${from.left + from.width / 2 - W / 2}px, ${from.top + from.height / 2 - H / 2}px) scale(${from.width / w})`;
+    small.style.visibility = 'hidden';
+    requestAnimationFrame(() => requestAnimationFrame(() => { z.classList.add('on'); im.style.transition = ''; im.style.transform = ''; }));
+    // la versión grande, cuando llegue
+    if (btn.dataset.big) { const hi = new Image(); hi.onload = () => { if (im.isConnected) im.src = hi.src; }; hi.src = btn.dataset.big; }
+
+    let x0 = null, y0 = 0, t0 = 0, dx = 0, dy = 0, moved = false, done = false;
+    const close = (fly) => {
+      if (done) return; done = true;
+      document.removeEventListener('keydown', onKey, true);
+      z.classList.remove('on'); z.classList.add('off');
+      if (fly) {
+        im.style.transition = 'transform .28s ease-in, opacity .28s';
+        im.style.transform = `translate(${fly[0]}px, ${fly[1]}px) rotate(${fly[0] / 40}deg)`;
+        im.style.opacity = '0';
+      } else {
+        const r = small.isConnected ? small.getBoundingClientRect() : null;
+        im.style.transition = 'transform .3s cubic-bezier(.3, .7, .3, 1), opacity .3s';
+        im.style.transform = r ? `translate(${r.left + r.width / 2 - W / 2}px, ${r.top + r.height / 2 - H / 2}px) scale(${r.width / w})` : 'scale(.8)';
+        if (!r) im.style.opacity = '0';
+      }
+      setTimeout(() => { small.style.visibility = ''; z.remove(); }, 300);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    z.addEventListener('click', () => { if (!moved) close(); });
+    z.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = performance.now(); dx = dy = 0; moved = false;
+    }, { passive: true });
+    z.addEventListener('touchmove', (e) => {
+      if (x0 == null) return;
+      if (e.cancelable) e.preventDefault();
+      dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+      const d = Math.hypot(dx, dy);
+      if (d > 6) moved = true;
+      im.style.transition = 'none'; bg.style.transition = 'none';
+      im.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 40}deg) scale(${Math.max(0.85, 1 - d / 1500)})`;
+      bg.style.opacity = String(Math.max(0.1, 1 - d / 400));
+    }, { passive: false });
+    const end = () => {
+      if (x0 == null) return;
+      x0 = null;
+      if (!moved) return;
+      const d = Math.hypot(dx, dy), v = d / Math.max(1, performance.now() - t0);
+      if (d > 110 || (v > 0.5 && d > 40)) {
+        const k = Math.max(W, H) * 1.2 / Math.max(1, d);
+        bg.style.transition = 'opacity .28s'; bg.style.opacity = '0';
+        close([dx * k, dy * k]);
+      } else {
+        im.style.transition = 'transform .35s cubic-bezier(.2, .9, .25, 1.1)';
+        im.style.transform = '';
+        bg.style.transition = 'opacity .3s'; bg.style.opacity = '';
+      }
+      setTimeout(() => { moved = false; }, 60);
+    };
+    z.addEventListener('touchend', end, { passive: true });
+    z.addEventListener('touchcancel', end, { passive: true });
+  }
+
 
   // ---------- arrastrar hacia abajo para recargar (como en MiFUT) ----------
   // De la isla (o del borde superior si no hay) sale una gota que se estira; al soltar se separa en un

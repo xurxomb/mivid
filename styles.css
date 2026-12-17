@@ -380,3 +380,14 @@ button.per:active .ph { transform: scale(.94); } .per .ph { transition: transfor
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 @keyframes fadein { from { opacity: 0; } }
+
+/* póster en grande */
+button.pzoom { all: unset; display: block; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+button.pzoom .poster { transition: transform .15s; }
+button.pzoom:active .poster { transform: scale(.97); }
+button.pzoom:focus-visible .poster { outline: 2px solid var(--lime); outline-offset: 3px; }
+#zoom { position: fixed; inset: 0; z-index: 1000; touch-action: none; cursor: zoom-out; }
+#zoom .zbg { position: absolute; inset: 0; background: rgba(6, 3, 2, .94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; transition: opacity .3s; }
+#zoom.on .zbg { opacity: 1; }
+#zoom.off .zbg { opacity: 0; }
+#zoom img { position: absolute; object-fit: cover; border-radius: 18px; transition: transform .34s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 30px 80px -20px #000; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
