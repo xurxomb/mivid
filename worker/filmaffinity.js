@@ -46,13 +46,20 @@ async function search(env, query, y) {
   if (y) { u.searchParams.set('fromYear', String(y - 2)); u.searchParams.set('toYear', String(y + 2)); }
   const r = await fetch(u, { headers: { 'x-rapidapi-key': env.RAPIDAPI_KEY, 'x-rapidapi-host': HOST } });
   if (r.status === 429) return { limit: true };
-  if (!r.ok) throw new Error(`RapidAPI ${r.status}`);
-  const j = await r.json();
+  const txt = await r.text();
+  if (!r.ok) throw new Error(`RapidAPI ${r.status}: ${txt.replace(/\s+/g, ' ').slice(0, 160)}`);
+  let j; try { j = JSON.parse(txt); } catch { throw new Error(`RapidAPI devolvió algo que no es JSON: ${txt.slice(0, 120)}`); }
   return { list: j.movies || [] };
 }
 
 export default {
   async fetch(req, env) {
+    try { return await handle(req, env); }
+    catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 200, headers: { 'Access-Control-Allow-Origin': ORIGINS[0], 'Content-Type': 'application/json; charset=utf-8' } }); }
+  },
+};
+
+async function handle(req, env) {
     const origin = req.headers.get('Origin') || '';
     const cors = {
       'Access-Control-Allow-Origin': ORIGINS.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin) ? origin : ORIGINS[0],
@@ -66,6 +73,10 @@ export default {
     if (origin && !ORIGINS.includes(origin) && !/^http:\/\/localhost(:\d+)?$/.test(origin)) return send({ error: 'origen no permitido' });
 
     const p = new URL(req.url).searchParams;
+    // comprobación de la configuración, sin enseñar nada secreto
+    if (p.has('diag')) return send({ clave: !!env.RAPIDAPI_KEY, almacen: !!env.FA, hoy: env.FA ? Number(await env.FA.get(`n:${new Date().toISOString().slice(0, 10)}`)) || 0 : null });
+    if (!env.RAPIDAPI_KEY) return send({ error: 'falta el secreto RAPIDAPI_KEY en el Worker' });
+    if (!env.FA) return send({ error: 'falta enlazar el almacén KV con el nombre FA' });
     const q = { t: (p.get('t') || '').slice(0, 200), o: (p.get('o') || '').slice(0, 200), y: Number(p.get('y')) || 0, k: p.get('k') === 'show' ? 'show' : 'movie' };
     if (!q.t && !q.o) return send({ error: 'falta el título' });
     const key = `fa:${q.k}:${norm(q.t || q.o)}:${q.y}`;
@@ -91,5 +102,4 @@ export default {
       : { none: true };
     await env.FA.put(key, JSON.stringify(out), { expirationTtl: found ? KEEP_OK : KEEP_NONE });
     return send(out, { 'Cache-Control': 'public, max-age=86400' });
-  },
-};
+}
