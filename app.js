@@ -146,6 +146,7 @@
     dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    back: '<path d="M15 5.5L8.5 12l6.5 6.5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     plex: '<path d="M8 4h4.5l5 8-5 8H8l5-8z"/>',
     heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>',
@@ -692,7 +693,7 @@
   }
   // FilmAffinity no tiene API: abrimos su buscador con el título (en español, como en la biblioteca)
   const faUrl = (m) => `https://www.filmaffinity.com/es/search.php?${new URLSearchParams({ stext: m.title, stype: 'title' })}`;
-  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.per')) e.target.remove(); }, true);
+  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.per, .phead')) e.target.remove(); }, true);
   async function openItem(sid, rk) {
     sheetFor = `${sid}|${rk}`;
     openSheet('<div class="hero"><div class="skel" style="min-height:240px"></div><div><p class="empty">Cargando…</p></div></div>');
@@ -717,11 +718,11 @@
       // reparto en círculos con foto: primero quien dirige y luego los actores principales
       const foto = (t) => !t ? '' : /^https?:/.test(t) ? t : P.img(sid, t, 160, 160);
       const people = [
-        ...(m.Director || []).slice(0, 2).map((p) => ({ n: p.tag, r: 'Dirección', t: foto(p.thumb), dir: true })),
-        ...(m.Role || []).slice(0, 10).map((p) => ({ n: p.tag, r: p.role || '', t: foto(p.thumb) })),
+        ...(m.Director || []).slice(0, 2).map((p) => ({ n: p.tag, r: 'Dirección', t: foto(p.thumb), dir: true, id: p.id, tk: p.tagKey })),
+        ...(m.Role || []).slice(0, 10).map((p) => ({ n: p.tag, r: p.role || '', t: foto(p.thumb), id: p.id, tk: p.tagKey })),
       ].filter((p) => p.n);
       const ini = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-      const cast = people.length ? `<div class="cast" aria-label="Reparto">${people.map((p) => `<div class="per${p.dir ? ' dir' : ''}"><span class="ph" aria-hidden="true">${esc(ini(p.n))}${p.t ? `<img src="${esc(p.t)}" alt="" loading="lazy" decoding="async">` : ''}</span><b>${esc(p.n)}</b>${p.r ? `<small>${esc(p.r)}</small>` : ''}</div>`).join('')}</div>` : '';
+      const cast = people.length ? `<div class="cast" aria-label="Reparto">${people.map((p) => `<button class="per${p.dir ? ' dir' : ''}" data-act="person" data-pid="${esc(p.id ?? '')}" data-kind="${p.dir ? 'director' : 'actor'}" data-name="${esc(p.n)}" data-tk="${esc(p.tk || '')}" data-thumb="${esc(p.t)}" data-from="${esc(rk)}" title="Ver todo de ${esc(p.n)}"><span class="ph" aria-hidden="true">${esc(ini(p.n))}${p.t ? `<img src="${esc(p.t)}" alt="" loading="lazy" decoding="async">` : ''}</span><b>${esc(p.n)}</b>${p.r ? `<small>${esc(p.r)}</small>` : ''}</button>`).join('')}</div>` : '';
       const facts = [
         ...(cast ? [] : [['Dirección', tags('Director', 3)], ['Reparto', tags('Role', 8)]]), ['Guion', tags('Writer', 3)],
         ['País', tags('Country', 3)], ['Estudio', m.studio || ''], ['Estreno', m.originallyAvailableAt ? new Date(m.originallyAvailableAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : ''],
@@ -762,6 +763,41 @@
     } catch (e) {
       $('#sheet .panel').innerHTML = `<button class="rbtn close" data-act="close" aria-label="Cerrar">${ico('x')}</button><div class="dbody" style="padding-top:70px"><p class="empty">No se pudo abrir: ${esc(e.message)}</p></div>`;
     }
+  }
+
+  // ---------- persona: todo lo de un actor o director que hay en tus bibliotecas ----------
+  // Plex filtra por su identificador en una sola consulta; en otros servidores se busca por nombre
+  async function openPerson(p) {
+    const key = `person|${p.sid}|${p.kind}|${p.id || p.name}`;
+    sheetFor = key;
+    const dir = p.kind === 'director';
+    const ini = p.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+    const panel = $('#sheet .panel'); if (!panel) return;
+    panel.innerHTML = `<button class="rbtn close" data-act="close" aria-label="Cerrar">${ico('x')}</button>
+      ${p.from ? `<button class="rbtn back" data-sid="${esc(p.sid)}" data-rk="${esc(p.from)}" aria-label="Volver a la ficha">${ico('back')}</button>` : ''}
+      <div class="phead${dir ? ' dir' : ''}"><span class="ph" aria-hidden="true">${esc(ini)}${p.thumb ? `<img src="${esc(p.thumb)}" alt="" decoding="async">` : ''}</span>
+        <div><h2>${esc(p.name)}</h2><p id="pCount">${dir ? 'Dirección' : 'Reparto'} · buscando…</p></div></div>
+      <div class="sres" id="pRes"><div class="grid">${'<span class="skel" style="aspect-ratio:2/3;border-radius:14px"></span>'.repeat(6)}</div></div>`;
+    panel.scrollTop = 0;
+    const per = await Promise.all(live().map(async (s) => {
+      let id = s.id === p.sid ? p.id : '';
+      if (!id) {
+        const r = await P.api(s.id, `/hubs/search?query=${encodeURIComponent(p.name)}&limit=10`).catch(() => null);
+        const tags = (r?.MediaContainer?.Hub || []).filter((h) => h.type === p.kind).flatMap((h) => [...(h.Directory || []), ...(h.Metadata || [])]);
+        id = (tags.find((t) => p.tk && t.tagKey === p.tk) || tags.find((t) => t.tag === p.name) || {}).id || '';
+      }
+      if (!id) return [];
+      const rs = await Promise.all([1, 2].map((tp) => fetchList(s.id, `/library/all?type=${tp}&${p.kind}=${encodeURIComponent(id)}`, 400).catch(() => ({ items: [] }))));
+      return rs.flatMap((r) => r.items);
+    }));
+    if (sheetFor !== key || !$('#pRes')) return;
+    const all = uniq(per.flat()).sort((a, b) => (b.year || 0) - (a.year || 0) || String(a.title).localeCompare(b.title, 'es'));
+    const mv = all.filter((x) => x.type === 'movie'), sh = all.filter((x) => x.type === 'show');
+    const n = (k, a, b) => `${k} ${k === 1 ? a : b}`;
+    $('#pCount').textContent = `${dir ? 'Dirección' : 'Reparto'} · ${[mv.length && n(mv.length, 'película', 'películas'), sh.length && n(sh.length, 'serie', 'series')].filter(Boolean).join(' · ') || 'nada en tus bibliotecas'}`;
+    $('#pRes').innerHTML = all.length
+      ? `${mv.length ? `<div><h3>Películas · ${mv.length}</h3><div class="grid">${mv.map((x) => card(x)).join('')}</div></div>` : ''}${sh.length ? `<div><h3>Series · ${sh.length}</h3><div class="grid">${sh.map((x) => card(x)).join('')}</div></div>` : ''}`
+      : '<p class="empty">No encuentro nada suyo en tus bibliotecas.</p>';
   }
 
   // ---------- buscar ----------
@@ -880,6 +916,11 @@
         case 'logout': P.logout(); SECS = []; store.set('secs', null); closeSheet(); renderLogin(); toast('Plex desconectado'); break;
         case 'retry': connect(true); break;
         case 'close': closeSheet(); break;
+        case 'person': {
+          const sid = (sheetFor || '').split('|')[0]; if (!sid) return;
+          openPerson({ sid, id: d.pid, kind: d.kind, name: d.name, tk: d.tk, thumb: d.thumb, from: d.from });
+          break;
+        }
         case 'sur': surprise(); break;
         case 'sursee': {
           if (!surPick) break;
