@@ -1,0 +1,95 @@
+/* MiVid · nota de FilmAffinity
+   Cloudflare Worker que hace de intermediario con la API no oficial de RapidAPI (plan gratis: 25 consultas al día).
+   La clave de RapidAPI va como secreto del Worker (RAPIDAPI_KEY), nunca en la web.
+   Cada resultado se guarda en KV (enlace «FA») para no repetir consultas: las notas casi no cambian.
+
+   GET /?t=<título>&o=<título original>&y=<año>&k=<movie|show>
+   → { r: 7.9, v: 12345, id: "470268", url: "https://www.filmaffinity.com/es/film470268.html", title, year }
+   → { none: true } si no la encuentra · { limit: true } si hoy ya no quedan consultas */
+
+const HOST = 'filmaffinity-unofficial.p.rapidapi.com';
+const ORIGINS = ['https://xurxomb.github.io'];
+const DAY_MAX = 24;                       // una de margen sobre las 25 del plan gratis
+const KEEP_OK = 60 * 60 * 24 * 30;        // nota encontrada: 30 días
+const KEEP_NONE = 60 * 60 * 24 * 10;      // no encontrada: 10 días antes de volver a intentarlo
+
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/\((serie de tv|tv series|miniserie de tv|tv miniseries|c|s|tv)\)/g, '').replace(/&/g, ' y ')
+  .replace(/[^a-z0-9ñ]+/g, ' ').replace(/^(el|la|los|las|the|a|an) /, '').trim();
+const isShow = (t) => /\((serie de tv|tv series|miniserie de tv|tv miniseries)\)/i.test(t || '');
+const isShort = (t) => /\((c|s)\)\s*$/i.test(t || '');
+
+// la mejor coincidencia: mismo título (o casi) y año más cercano; series con series y películas con películas
+function pick(list, q) {
+  const want = [norm(q.t), norm(q.o)].filter(Boolean);
+  let best = null, bestSc = -1;
+  for (const m of list || []) {
+    if (isShort(m.title)) continue;
+    const n = norm(m.title);
+    let sc = want.includes(n) ? 100 : want.some((w) => n.startsWith(w + ' ') || w.startsWith(n + ' ')) ? 55 : 0;
+    if (!sc) continue;
+    const dy = q.y && m.year ? Math.abs(Number(m.year) - q.y) : 0;
+    if (dy > 2) continue;
+    sc -= dy * 15;
+    if ((q.k === 'show') === isShow(m.title)) sc += 20;
+    if (m.rating != null) sc += 10;
+    sc += Math.min(10, Math.log10((m.votes || 0) + 1) * 2);
+    if (sc > bestSc) { best = m; bestSc = sc; }
+  }
+  return bestSc >= 60 ? best : null;
+}
+
+async function search(env, query, y) {
+  const u = new URL(`https://${HOST}/movie/search/`);
+  u.searchParams.set('query', query);
+  u.searchParams.set('lang', 'es');
+  if (y) { u.searchParams.set('fromYear', String(y - 2)); u.searchParams.set('toYear', String(y + 2)); }
+  const r = await fetch(u, { headers: { 'x-rapidapi-key': env.RAPIDAPI_KEY, 'x-rapidapi-host': HOST } });
+  if (r.status === 429) return { limit: true };
+  if (!r.ok) throw new Error(`RapidAPI ${r.status}`);
+  const j = await r.json();
+  return { list: j.movies || [] };
+}
+
+export default {
+  async fetch(req, env) {
+    const origin = req.headers.get('Origin') || '';
+    const cors = {
+      'Access-Control-Allow-Origin': ORIGINS.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin) ? origin : ORIGINS[0],
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Vary': 'Origin',
+    };
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
+    const send = (o, extra = {}) => new Response(JSON.stringify(o), { headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', ...extra } });
+    if (req.method !== 'GET') return send({ error: 'solo GET' });
+    // solo responde a MiVid (y a pruebas en el propio ordenador)
+    if (origin && !ORIGINS.includes(origin) && !/^http:\/\/localhost(:\d+)?$/.test(origin)) return send({ error: 'origen no permitido' });
+
+    const p = new URL(req.url).searchParams;
+    const q = { t: (p.get('t') || '').slice(0, 200), o: (p.get('o') || '').slice(0, 200), y: Number(p.get('y')) || 0, k: p.get('k') === 'show' ? 'show' : 'movie' };
+    if (!q.t && !q.o) return send({ error: 'falta el título' });
+    const key = `fa:${q.k}:${norm(q.t || q.o)}:${q.y}`;
+
+    const hit = await env.FA.get(key, 'json');
+    if (hit) return send(hit, { 'Cache-Control': 'public, max-age=86400' });
+
+    const day = `n:${new Date().toISOString().slice(0, 10)}`;
+    let used = Number(await env.FA.get(day)) || 0;
+    const tries = [q.t, q.o && norm(q.o) !== norm(q.t) ? q.o : ''].filter(Boolean);
+    let found = null;
+    for (const t of tries) {
+      if (used >= DAY_MAX) return send({ limit: true });
+      used += 1;
+      await env.FA.put(day, String(used), { expirationTtl: 60 * 60 * 48 });
+      const r = await search(env, t, q.y);
+      if (r.limit) return send({ limit: true });
+      found = pick(r.list, q);
+      if (found) break;
+    }
+    const out = found
+      ? { r: found.rating ?? null, v: found.votes ?? 0, id: String(found.id), url: `https://www.filmaffinity.com/es/film${found.id}.html`, title: found.title, year: found.year }
+      : { none: true };
+    await env.FA.put(key, JSON.stringify(out), { expirationTtl: found ? KEEP_OK : KEEP_NONE });
+    return send(out, { 'Cache-Control': 'public, max-age=86400' });
+  },
+};

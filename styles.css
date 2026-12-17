@@ -253,6 +253,8 @@ button.mini { border: 0; padding: 0; background: none; color: inherit; text-alig
 .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .meta .badge { height: 30px; }
 .meta .badge.r { color: var(--lime-2); }
+.meta .badge.fa { color: #8fb4ff; animation: fadein .4s ease both; }
+.pill.fa .fav { color: var(--t3); font: 12px var(--mono); }
 .dbody { padding: 0 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 a.pill, a.chip { text-decoration: none; color: inherit; }
 .pill.fa b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: #1d4ea5; color: #fff; font: 800 10.5px/1 var(--font); letter-spacing: -.02em; }
@@ -368,3 +370,5 @@ button.per:active .ph { transform: scale(.94); } .per .ph { transition: transfor
 }
 @media (prefers-reduced-transparency: reduce) { .tile, .macpill, .rbtn.big, .seg, .toast, .sheet .panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: #241811; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+@keyframes fadein { from { opacity: 0; } }

@@ -692,6 +692,28 @@
     document.addEventListener('touchcancel', end, { passive: true });
   }
   // FilmAffinity no tiene API: abrimos su buscador con el título (en español, como en la biblioteca)
+  // y, si está puesto el intermediario (Cloudflare Worker con la API no oficial de RapidAPI), se pide su nota
+  const FA_API = '';
+  const FA_KEEP = 30 * 864e5, FA_KEEP_NONE = 10 * 864e5;
+  async function faNote(m, key) {
+    if (!FA_API || (m.type !== 'movie' && m.type !== 'show')) return;
+    const ck = `fa:${m.guid || `${m.title}|${m.year}`}`;
+    let d = store.get(ck, null);
+    if (!d || Date.now() - d.at > (d.none ? FA_KEEP_NONE : FA_KEEP)) {
+      try {
+        const r = await fetch(`${FA_API}?${new URLSearchParams({ t: m.title || '', o: m.originalTitle || '', y: m.year || '', k: m.type })}`);
+        d = await r.json();
+      } catch { return; }
+      if (!d || d.limit || d.error) return;   // sin consultas hoy o fallo: se queda el botón de buscar
+      d.at = Date.now(); store.set(ck, d);
+    }
+    if (sheetFor !== key || d.none || d.r == null) return;
+    const pill = $('#sheet .pill.fa');
+    if (pill) { pill.href = d.url; pill.title = `FilmAffinity: ${coma(d.r)} · ${num(d.v)} votos`; pill.innerHTML = `<b>FA</b>${coma(d.r)}<small class="fav">${num(d.v)} votos</small>`; }
+    const after = $('#sheet .meta .badge.r') || $('#sheet .meta .badge');
+    const b = `<span class="badge fa">★ ${coma(d.r)} FA</span>`;
+    if (after) after.insertAdjacentHTML('afterend', b); else $('#sheet .meta')?.insertAdjacentHTML('beforeend', b);
+  }
   const faUrl = (m) => `https://www.filmaffinity.com/es/search.php?${new URLSearchParams({ stext: m.title, stype: 'title' })}`;
   document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.per, .phead')) e.target.remove(); }, true);
   async function openItem(sid, rk) {
@@ -745,6 +767,7 @@
           <div class="dsec"><h3>${show ? 'Series parecidas' : 'Películas parecidas'}</h3><div id="dSim">${skRail()}</div></div>
         </div>`;
       $('#sheet .panel').scrollTop = 0;
+      faNote(m, `${sid}|${rk}`);
       // similares
       fetchList(sid, `/library/metadata/${rk}/similar`, 30).then((s) => {
         if (sheetFor !== `${sid}|${rk}`) return;
