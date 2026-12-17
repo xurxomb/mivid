@@ -814,7 +814,7 @@
     $('#srvDot').className = `dot${!on.length ? ' bad' : on.length < sv.length ? ' warn' : ''}`;
     $('.macpill').title = sv.map((s) => `${s.name}${s.owned ? ' (tuyo)' : ' (compartido)'}${s.uri ? '' : ' · sin conexión'}`).join('\n');
     const t = (type) => visibleSecs(type).reduce((n, s) => n + s.size, 0);
-    $('#sub').innerHTML = `<b>${num(t('movie'))}</b> películas · <b>${num(t('show'))}</b> series`;
+    $('#sub').innerHTML = `<span class="ln"><b>${num(t('movie'))}</b> películas</span><span class="sep"> · </span><span class="ln"><b>${num(t('show'))}</b> series</span>`;
   }
   // Con lo guardado de la última vez se pinta al instante; luego se comprueba todo contra Plex
   async function connect(force = false) {
