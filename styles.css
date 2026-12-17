@@ -191,6 +191,7 @@ button.mini { border: 0; padding: 0; background: none; color: inherit; text-alig
 .stats .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .libs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line); }
 .stats .minis { margin-top: 10px; }
+@media (min-width: 641px) { .stats .minis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .libs { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
 .lib { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; font-size: 13.5px; }
 .lib span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t2); }
 .lib b { font: 500 13.5px var(--mono); }

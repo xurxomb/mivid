@@ -186,8 +186,7 @@
       ${tile('t-popm', 'w4 rowt', 'Películas más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-pops', 'w4 rowt', 'Series más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-foryou', 'w4 rowt', 'Para ti', 'Según lo que has visto, tus favoritos y lo que descartas', '', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-stats', 'w2 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
-      ${tile('t-sur', 'w2 surprise', 'Sorpréndeme', 'Una película sin ver, elegida según tus gustos', '', '<div class="body" style="display:contents"></div>')}
+      ${tile('t-sur', 'w4 surprise', 'Sorpréndeme', 'Una película sin ver, elegida según tus gustos', '', '<div class="body" style="display:contents"></div>')}
       ${tile('t-bec1', 'w4 rowt', 'Porque viste…', '', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-watch', 'w4 rowt', 'Lo más guardado para ver', 'Lo que más gente ha añadido a su lista esta semana', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-new', 'w4 rowt', 'Estrenos sin ver', `Películas de ${YEAR - 1} y ${YEAR} con nota de 6,3 o más`, more('movie|originallyAvailableAt:desc|new'), `<div class="body">${skRail()}</div>`)}
@@ -195,6 +194,7 @@
       ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más en IMDb y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-bec2', 'w4 rowt', 'Porque viste…', '', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-added', 'w4 rowt', 'Recién añadidas', 'Lo último que ha llegado a las bibliotecas', more('movie|addedAt:desc'), `<div class="body">${skRail()}</div>`)}
+      ${tile('t-stats', 'w4 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
     </section>`;
     app.classList.add('anim');
     const ok = () => gen === homeGen && S.view === 'inicio';
