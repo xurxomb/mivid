@@ -250,7 +250,9 @@ button.mini { border: 0; padding: 0; background: none; color: inherit; text-alig
 .hero .poster { border-radius: 14px; }
 .hero h2 { margin: 0; font: 300 clamp(30px, 4vw, 44px)/1.05 var(--display); letter-spacing: -.02em; }
 .hero .tagline { margin: 8px 0 0; color: var(--t2); font-style: italic; }
-.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.meta { display: flex; flex-wrap: nowrap; gap: 8px; margin-top: 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.meta::-webkit-scrollbar { display: none; } .meta > * { flex: none; }
+.meta.more { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
 .meta + .meta { margin-top: 8px; } .meta.notas:empty { display: none; }
 .meta .badge { height: 30px; }
 .meta .badge.r { color: var(--lime-2); }
@@ -369,6 +371,7 @@ button.per:active .ph { transform: scale(.94); } .per .ph { transition: transfor
   .frow { flex-direction: column; align-items: stretch; gap: 6px; } .frow > b { width: auto; }
   .hero { grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 80px 18px 18px; min-height: 0; }
   .hero h2 { font-size: 27px; }
+  .meta { gap: 6px; } .meta .badge { height: 28px; padding: 0 9px; font-size: 12px; } .meta .badge.mc { gap: 5px; padding: 0 9px 0 5px; } .meta .badge.mc .mci { width: 18px; height: 18px; }
   .dbody { padding: 0 18px; }
   .sbox { padding: 14px 70px 12px 14px; } .sbox svg { left: 30px; top: 30px; } .sbox.vq { padding: 0; } .sbox.vq svg { left: 18px; top: 16px; }
   .sres { padding: 4px 14px 10px; }

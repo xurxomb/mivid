@@ -715,6 +715,7 @@
     if (sheetFor !== key || !d.ms || !$('#sheet .notas')) return;
     const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><img class="mci" src="mc.png" alt="" width="20" height="20"><span><b${d.ms > 70 ? ' class="hi"' : ''}>${d.ms}</b> Metacritic</span></a>`;
     $('#sheet .notas').insertAdjacentHTML('beforeend', b);
+    metaFit();
   }
   const FA_KEEP = 30 * 864e5, FA_KEEP_NONE = 10 * 864e5;
   async function faNote(m, key) {
@@ -733,7 +734,12 @@
     const pill = $('#sheet .pill.fa');
     if (pill) { pill.href = d.url; pill.title = `FilmAffinity: ${coma(d.r)} · ${num(d.v)} votos`; pill.innerHTML = `<b>FA</b>${coma(d.r)}<small class="fav">${num(d.v)} votos</small>`; }
     $('#sheet .notas')?.insertAdjacentHTML('beforeend', `<span class="badge fa">★ ${coma(d.r)} FA</span>`);
+    metaFit();
   }
+  // filas de la ficha (datos, notas, géneros) en una sola línea: si no caben se desplazan y el borde se difumina
+  const metaFade = (e) => e.classList.toggle('more', e.scrollLeft + e.clientWidth < e.scrollWidth - 2);
+  const metaFit = () => requestAnimationFrame(() => document.querySelectorAll('#sheet .meta').forEach(metaFade));
+  document.addEventListener('scroll', (e) => { if (e.target.classList?.contains('meta')) metaFade(e.target); }, true);
   const faUrl = (m) => `https://www.filmaffinity.com/es/search.php?${new URLSearchParams({ stext: m.title, stype: 'title' })}`;
   document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.per, .phead')) e.target.remove(); }, true);
   // notas de la ficha: Plex da varias en m.Rating. La principal (audienceRating) es de IMDb en las películas,
@@ -808,6 +814,7 @@
           <div class="dsec"><h3>${show ? 'Series parecidas' : 'Películas parecidas'}</h3><div id="dSim">${skRail()}</div></div>
         </div>`;
       $('#sheet .panel').scrollTop = 0;
+      metaFit();
       faNote(m, `${sid}|${rk}`);
       mcNote(m, `${sid}|${rk}`);
       // similares
