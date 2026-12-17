@@ -19,6 +19,7 @@
   const YEAR = new Date().getFullYear();
   const num = (n) => Number(n || 0).toLocaleString('es-ES');
   const coma = (n) => String(n).replace('.', ',');
+  const n1 = (v) => coma(Number(v).toFixed(1));   // notas siempre con un decimal: 7,0 y no 7
   const mins = (ms) => { const m = Math.round((ms || 0) / 60000); const h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 
   // géneros en inglés que Plex mezcla con los españoles (y los que no interesan)
@@ -61,7 +62,7 @@
       sid, rk: m.ratingKey, guid: m.guid || `${sid}:${m.ratingKey}`, type: m.type, title: m.title, year: m.year,
       ar: m.audienceRating, dur: m.duration, thumb: m.thumb, art: m.art, sec: m.librarySectionTitle || '',
       added: m.addedAt || 0, lv: m.lastViewedAt || (local ? local.at : 0), oaa: m.originallyAvailableAt || '',
-      genres: (m.Genre || []).map((g) => g.tag).filter((g) => !DROP_GENRES.has(g)),
+      genres: (m.Genre || []).map((g) => g.tag).filter((g) => g && !DROP_GENRES.has(g)),
       seen: show ? leaf > 0 && vleaf >= leaf : (m.viewCount || 0) > 0 || !!local,
       part: show ? vleaf > 0 && vleaf < leaf : (m.viewOffset || 0) > 0 && !(m.viewCount > 0) && !local,
       dir: (m.Director || []).map((g) => g.tag), cast: (m.Role || []).slice(0, 4).map((g) => g.tag),
@@ -164,15 +165,16 @@
   }
   function card(x, rank) {
     const title = x.type === 'episode' ? x.gpTitle : x.title;
-    const meta = x.type === 'episode' ? `<span>${esc(x.epi)}</span>` : `${x.year ? `<span>${x.year}</span>` : ''}${x.ar ? `<span class="r">${coma(x.ar)}</span>` : ''}`;
+    const meta = x.type === 'episode' ? `<span>${esc(x.epi)}</span>` : `${x.year ? `<span>${x.year}</span>` : ''}${x.ar ? `<span class="r">${n1(x.ar)}</span>` : ''}`;
     const open = x.type === 'episode' && x.gp ? x.gp : x.rk;
     return `<button class="card${S.nope.has(x.guid) ? ' nope' : ''}" data-guid="${esc(x.guid)}" data-sid="${esc(x.sid)}" data-rk="${esc(open)}" title="${esc(title)}">${rank ? `<span class="rank${rank > 9 ? ' two' : ''}">${rank}</span>` : ''}${poster(x)}${x.type === 'movie' ? `<span class="mk${x.seen ? ' on' : ''}" role="button" data-act="mark" title="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}">${ico('check')}</span>` : ''}<span class="ct">${esc(title)}</span><span class="cm">${meta}</span>${x.why ? `<span class="why">${esc(x.why)}</span>` : ''}</button>`;
   }
   const rail = (list, ranked) => list.length ? `<div class="rail${ranked ? ' ranked' : ''}">${list.map((x, i) => card(x, ranked ? (x.rank || i + 1) : 0)).join('')}</div>` : '<p class="empty">Nada por aquí todavía.</p>';
   const skRail = () => `<div class="skrail">${'<i></i>'.repeat(9)}</div>`;
-  const tile = (id, cls, title, sub, btn, body) => `<article class="tile ${cls}" id="${id}"><div class="th"><h3>${title}${sub ? `<small>${sub}</small>` : ''}</h3>${btn || ''}</div>${body}</article>`;
+  const glue = (t) => String(t).replace(/ · /g, '\u00a0· ');   // el «·» se queda al final de la línea, nunca la empieza
+  const tile = (id, cls, title, sub, btn, body) => `<article class="tile ${cls}" id="${id}"><div class="th"><h3>${title}${sub ? `<small>${glue(sub)}</small>` : ''}</h3>${btn || ''}</div>${body}</article>`;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
-  const fill = (id, html, sub) => { const el = document.getElementById(id); if (!el) return; const body = el.querySelector('.body'); if (body) body.innerHTML = html; if (sub != null) { const sm = el.querySelector('h3 small'); if (sm) sm.textContent = sub; } };
+  const fill = (id, html, sub) => { const el = document.getElementById(id); if (!el) return; const body = el.querySelector('.body'); if (body) body.innerHTML = html; if (sub != null) { const sm = el.querySelector('h3 small'); if (sm) sm.textContent = glue(sub); } };
   const hideTile = (id) => document.getElementById(id)?.remove();
 
   // ---------- portada ----------
@@ -563,8 +565,8 @@
       let bg = el.querySelector('.bg');
       if (!bg) { bg = document.createElement('div'); bg.className = 'bg'; el.prepend(bg); }
       bg.style.backgroundImage = art ? `url("${art}")` : '';
-      body.innerHTML = `${opts}<div class="pick" data-guid="${esc(x.guid)}">${poster(x, 200, 300)}<div><h4>${esc(x.title)}</h4><p>${[x.year, x.ar ? `★ ${coma(x.ar)}` : '', x.dur ? mins(x.dur) : '', x.genres.slice(0, 2).join(' · ')].filter(Boolean).join('  ·  ')}</p></div></div>
-        <div class="acts"><button class="pill lime" data-sid="${esc(x.sid)}" data-rk="${esc(x.rk)}">${ico('eye')}Ver ficha</button><button class="pill" data-act="sur">${ico('dice')}Otra</button><button class="pill" data-act="sursee">${ico('check')}Ya la he visto</button></div>`;
+      body.innerHTML = `${opts}<div class="pick" data-guid="${esc(x.guid)}">${poster(x, 200, 300)}<div><h4>${esc(x.title)}</h4><p>${[x.year, x.ar ? `★ ${n1(x.ar)}` : '', x.dur ? mins(x.dur) : '', ...x.genres.slice(0, 2)].filter(Boolean).map((v) => `<span>${esc(v)}</span>`).join('&nbsp;· ')}</p></div></div>
+        <div class="acts sacts"><button class="pill lime" data-sid="${esc(x.sid)}" data-rk="${esc(x.rk)}">${ico('eye')}Ver ficha</button><button class="pill" data-act="sur">${ico('dice')}Otra</button><button class="pill" data-act="sursee">${ico('check')}Ya la he visto</button></div>`;
     } catch (e) { body.innerHTML = `${opts}<p class="empty">No se pudo: ${esc(e.message)}</p>`; }
   }
 
@@ -752,7 +754,7 @@
     const imdb = de(/^imdb:/) || main(/^imdb:/);
     const tmdb = de(/^themoviedb:/) || main(/^themoviedb:/);
     const rt = SHOW_RT && de(/^rottentomatoes:/, 'critic');
-    const out = [], n1 = (v) => coma(Number(v).toFixed(1));
+    const out = [];
     if (imdb) out.push(`<span class="badge r">★ ${n1(imdb.value)} IMDb</span>`);
     else if (tmdb) out.push(`<span class="badge r">★ ${n1(tmdb.value)} TMDB</span>`);
     else if (m.audienceRating) out.push(`<span class="badge r">★ ${n1(m.audienceRating)}</span>`);
@@ -806,7 +808,7 @@
             <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(m.title)}" data-ftype="${esc(m.type)}" data-fyear="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
             <button class="pill${nope ? ' on' : ''}" data-act="nope" data-guid="${esc(x.guid)}">${ico('nope')}No me interesa</button>
           </div>
-          ${m.summary ? `<p class="summary">${esc(m.summary)}</p>` : ''}
+          ${m.summary ? `<p class="summary${m.summary.length > 300 ? ' clamp' : ''}">${esc(m.summary)}</p>${m.summary.length > 300 ? '<button class="link more" data-act="more">Leer más</button>' : ''}` : ''}
           ${cast}
           ${prog}
           ${facts ? `<div class="facts">${facts}</div>` : ''}
@@ -815,6 +817,11 @@
         </div>`;
       $('#sheet .panel').scrollTop = 0;
       metaFit();
+      // «Leer más» solo si de verdad queda texto escondido
+      const sm = $('#sheet .summary.clamp');
+      if (sm && sm.scrollHeight <= sm.clientHeight + 2) { sm.classList.remove('clamp'); if (sm.nextElementSibling?.classList.contains('more')) sm.nextElementSibling.remove(); }
+      // «Leer más» solo si la sinopsis de verdad no cabe en las seis líneas
+      requestAnimationFrame(() => { const p = $('#sheet .summary.clamp'); if (p && p.scrollHeight <= p.clientHeight + 2) { p.classList.remove('clamp'); if (p.nextElementSibling?.classList.contains('more')) p.nextElementSibling.remove(); } });
       faNote(m, `${sid}|${rk}`);
       mcNote(m, `${sid}|${rk}`);
       // similares
@@ -866,7 +873,7 @@
     const all = uniq(per.flat()).sort((a, b) => (b.year || 0) - (a.year || 0) || String(a.title).localeCompare(b.title, 'es'));
     const mv = all.filter((x) => x.type === 'movie'), sh = all.filter((x) => x.type === 'show');
     const n = (k, a, b) => `${k} ${k === 1 ? a : b}`;
-    $('#pCount').textContent = `${dir ? 'Dirección' : 'Reparto'} · ${[mv.length && n(mv.length, 'película', 'películas'), sh.length && n(sh.length, 'serie', 'series')].filter(Boolean).join(' · ') || 'nada en tus bibliotecas'}`;
+    $('#pCount').textContent = glue(`${dir ? 'Dirección' : 'Reparto'} · ${[mv.length && n(mv.length, 'película', 'películas'), sh.length && n(sh.length, 'serie', 'series')].filter(Boolean).join(' · ') || 'nada en tus bibliotecas'}`);
     $('#pRes').innerHTML = all.length
       ? `${mv.length ? `<div><h3>Películas · ${mv.length}</h3><div class="grid">${mv.map((x) => card(x)).join('')}</div></div>` : ''}${sh.length ? `<div><h3>Series · ${sh.length}</h3><div class="grid">${sh.map((x) => card(x)).join('')}</div></div>` : ''}`
       : '<p class="empty">No encuentro nada suyo en tus bibliotecas.</p>';
@@ -908,7 +915,7 @@
     $('#app').innerHTML = `<section class="tile pair">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>
       <h2>Conecta tu Plex</h2>
-      <p>MiVid lee tus bibliotecas de películas y series (las tuyas y las que te comparten) para ayudarte a encontrar qué ver. Inicias sesión en la web oficial de Plex y la clave se queda solo en este dispositivo.</p>
+      <p>MiVID lee tus bibliotecas de películas y series (las tuyas y las que te comparten) para ayudarte a encontrar qué ver. Inicias sesión en la web oficial de Plex y la clave se queda solo en este dispositivo.</p>
       ${msg ? `<p style="color:var(--bad)">${esc(msg)}</p>` : ''}
       <button class="pill lime" data-act="login">${ico('play')}Conectar con Plex</button>
     </section>`;
@@ -989,6 +996,7 @@
         case 'retry': connect(true); break;
         case 'close': closeSheet(); break;
         case 'zoom': openZoom(t); break;
+    case 'more': t.previousElementSibling?.classList.remove('clamp'); t.remove(); break;
     case 'person': {
           const sid = (sheetFor || '').split('|')[0]; if (!sid) return;
           openPerson({ sid, id: d.pid, kind: d.kind, name: d.name, tk: d.tk, thumb: d.thumb, from: d.from });
@@ -998,7 +1006,7 @@
         case 'sursee': {
           if (!surPick) break;
           t.classList.add('busy');
-          try { const inPlex = await setSeen(surPick, true); toast(inPlex ? 'Marcada como vista en Plex. Ahí va otra' : 'Guardada como vista en MiVid. Ahí va otra'); surprise(); }
+          try { const inPlex = await setSeen(surPick, true); toast(inPlex ? 'Marcada como vista en Plex. Ahí va otra' : 'Guardada como vista en MiVID. Ahí va otra'); surprise(); }
           catch (err) { t.classList.remove('busy'); toast(`No se pudo: ${err.message}`); }
           break;
         }
@@ -1007,7 +1015,7 @@
           const c = t.closest('.card'); if (!c || t.classList.contains('busy')) break;
           const on = !t.classList.contains('on');
           t.classList.add('busy');
-          try { const inPlex = await setSeen({ guid: c.dataset.guid, sid: c.dataset.sid, rk: c.dataset.rk, title: c.title }, on); toast(!on ? 'Marcada como no vista' : inPlex ? 'Vista, también en Plex' : 'Vista, guardada solo en MiVid'); }
+          try { const inPlex = await setSeen({ guid: c.dataset.guid, sid: c.dataset.sid, rk: c.dataset.rk, title: c.title }, on); toast(!on ? 'Marcada como no vista' : inPlex ? 'Vista, también en Plex' : 'Vista, guardada solo en MiVID'); }
           catch (err) { toast(`No se pudo: ${err.message}`); }
           finally { t.classList.remove('busy'); }
           break;
@@ -1047,7 +1055,7 @@
             const inPlex = await setSeen({ guid: d.guid, sid, rk, title: d.title }, now);
             t.dataset.seen = now ? '1' : '0'; t.classList.toggle('on', now);
             t.innerHTML = `${ico('check')}${now ? 'Vista' : 'Marcar como vista'}`;
-            toast(!now ? 'Marcada como no vista' : inPlex ? 'Vista, también en Plex' : 'Vista, guardada solo en MiVid');
+            toast(!now ? 'Marcada como no vista' : inPlex ? 'Vista, también en Plex' : 'Vista, guardada solo en MiVID');
           } catch (err) { toast(`No se pudo: ${err.message}`); }
           finally { t.classList.remove('busy'); }
           break;

@@ -1,6 +1,6 @@
 {
-  "name": "MiVid · videoteca de Plex",
-  "short_name": "MiVid",
+  "name": "MiVID · videoteca de Plex",
+  "short_name": "MiVID",
   "description": "Tu videoteca de Plex: categorías, años, tendencias, similares y lo que aún no has visto.",
   "start_url": "./",
   "scope": "./",
