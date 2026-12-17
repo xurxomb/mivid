@@ -8,7 +8,7 @@
    → { none: true } si no la encuentra · { limit: true } si hoy ya no quedan consultas
 
    Metacritic (Metascore de la crítica) a través de OMDb, con su clave gratis como secreto OMDB_KEY:
-   GET /mc?i=<id de IMDb, p. ej. tt0111161>
+   GET /mc?i=<id de IMDb, p. ej. tt0111161>   (o, si la película no lo tiene: /mc?t=<título original>&y=<año>)
    → { ms: 82, url: "https://www.metacritic.com/search/…" } · { none: true } si no tiene · { limit: true } */
 
 const HOST = 'filmaffinity-unofficial.p.rapidapi.com';
@@ -16,22 +16,22 @@ const ORIGINS = ['https://xurxomb.github.io'];
 const DAY_MAX = 24;                       // una de margen sobre las 25 del plan gratis
 const KEEP_OK = 60 * 60 * 24 * 30;        // nota encontrada: 30 días
 const KEEP_NONE = 60 * 60 * 24 * 10;      // no encontrada: 10 días antes de volver a intentarlo
-const MC_DAY_MAX = 950;                   // OMDb gratis: 1.000 consultas al día
+// KV gratis: 1.000 escrituras al día y una por segundo en la misma clave; si falla, se sigue sin guardar
+const put = (env, k, v, o) => env.FA.put(k, v, o).catch(() => {});
 
 // Metascore por el id de IMDb (exacto: sin adivinar por el título)
 async function metacritic(env, p, send) {
   if (!env.OMDB_KEY) return send({ error: 'falta el secreto OMDB_KEY en el Worker' });
-  const i = (p.get('i') || '').trim();
-  if (!/^tt\d{5,10}$/.test(i)) return send({ error: 'id de IMDb no válido' });
-  const key = `mc:${i}`;
-  const hit = await env.FA.get(key, 'json');
+  const i = (p.get('i') || '').trim(), t = (p.get('t') || '').trim().slice(0, 200), y = Number(p.get('y')) || 0;
+  if (i && !/^tt\d{5,10}$/.test(i)) return send({ error: 'id de IMDb no válido' });
+  if (!i && !t) return send({ error: 'falta el id de IMDb o el título' });
+  const key = i ? `mc:${i}` : `mc:t:${norm(t)}:${y}`;
+  const hit = await env.FA.get(key, 'json').catch(() => null);
   if (hit) return send(hit, { 'Cache-Control': 'public, max-age=86400' });
-  const day = `mcn:${new Date().toISOString().slice(0, 10)}`;
-  const used = Number(await env.FA.get(day)) || 0;
-  if (used >= MC_DAY_MAX) return send({ limit: true });
-  await env.FA.put(day, String(used + 1), { expirationTtl: 60 * 60 * 48 });
   const u = new URL('https://www.omdbapi.com/');
-  u.searchParams.set('i', i); u.searchParams.set('apikey', env.OMDB_KEY);
+  if (i) u.searchParams.set('i', i);
+  else { u.searchParams.set('t', t); u.searchParams.set('type', 'movie'); if (y) u.searchParams.set('y', String(y)); }
+  u.searchParams.set('apikey', env.OMDB_KEY);
   const r = await fetch(u);
   if (r.status === 401) return send({ error: 'OMDb rechaza la clave (¿sin activar desde el correo?)' });
   if (!r.ok) throw new Error(`OMDb ${r.status}`);
@@ -41,7 +41,7 @@ async function metacritic(env, p, send) {
   const out = Number.isFinite(ms) && ms > 0
     ? { ms, url: `https://www.metacritic.com/search/${encodeURIComponent(j.Title || '')}/?category=2` }
     : { none: true };
-  await env.FA.put(key, JSON.stringify(out), { expirationTtl: out.ms ? KEEP_OK : KEEP_NONE });
+  await put(env, key, JSON.stringify(out), { expirationTtl: out.ms ? KEEP_OK : KEEP_NONE });
   return send(out, { 'Cache-Control': 'public, max-age=86400' });
 }
 
@@ -125,7 +125,7 @@ async function handle(req, env) {
     for (const t of tries) {
       if (used >= DAY_MAX) return send({ limit: true });
       used += 1;
-      await env.FA.put(day, String(used), { expirationTtl: 60 * 60 * 48 });
+      await put(env, day, String(used), { expirationTtl: 60 * 60 * 48 });
       const r = await search(env, t, q.y);
       if (r.limit) return send({ limit: true });
       found = pick(r.list, q);
@@ -134,6 +134,6 @@ async function handle(req, env) {
     const out = found
       ? { r: found.rating ?? null, v: found.votes ?? 0, id: String(found.id), url: `https://www.filmaffinity.com/es/film${found.id}.html`, title: found.title, year: found.year }
       : { none: true };
-    await env.FA.put(key, JSON.stringify(out), { expirationTtl: found ? KEEP_OK : KEEP_NONE });
+    await put(env, key, JSON.stringify(out), { expirationTtl: found ? KEEP_OK : KEEP_NONE });
     return send(out, { 'Cache-Control': 'public, max-age=86400' });
 }

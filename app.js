@@ -700,20 +700,22 @@
   // Metacritic (Metascore de la crítica) por el id de IMDb, a través del mismo Worker (que lleva la clave de OMDb)
   const MC_API = 'https://mivid-fa.xurxomoba.workers.dev/mc';
   async function mcNote(m, key) {
-    const imdb = ((m.Guid || []).map((g) => /^imdb:\/\/(tt\d+)/.exec(g.id || '')).find(Boolean) || [])[1];
-    if (!MC_API || !imdb) return;
-    const ck = `mc:${imdb}`;
+    // id de IMDb: en Guid (agente nuevo de Plex) o en el propio guid (agente antiguo, com.plexapp.agents.imdb://tt…)
+    const imdb = [...(m.Guid || []).map((g) => g.id), m.guid].map((g) => /imdb:\/\/(tt\d+)/.exec(g || '')).find(Boolean)?.[1];
+    const t = m.originalTitle || m.title;
+    if (!MC_API || m.type !== 'movie' || (!imdb && !t)) return;
+    const q = imdb ? `i=${imdb}` : `t=${encodeURIComponent(t)}&y=${m.year || ''}`;
+    const ck = imdb ? `mc:${imdb}` : `mc:t:${t}|${m.year}`;
     let d = store.get(ck, null);
     if (!d || Date.now() - d.at > (d.none ? FA_KEEP_NONE : FA_KEEP)) {
-      try { d = await (await fetch(`${MC_API}?i=${imdb}`)).json(); } catch { return; }
+      try { d = await (await fetch(`${MC_API}?${q}`)).json(); } catch { return; }
       if (!d || d.limit || d.error) return;
       d.at = Date.now(); store.set(ck, d);
     }
-    if (sheetFor !== key || !d.ms || !$('#sheet .meta')) return;
+    if (sheetFor !== key || !d.ms || !$('#sheet .notas')) return;
     const tone = d.ms >= 61 ? 'g' : d.ms >= 40 ? 'y' : 'r';
-    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffcc34"/><path d="M5.6 14.2V8.6M5.6 10.2c0-1.1.8-1.8 1.9-1.8s1.9.7 1.9 1.8v4M9.4 10.2c0-1.1.8-1.8 1.9-1.8s1.9.7 1.9 1.8v4" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round"/></svg><b class="${tone}">${d.ms}</b></a>`;
-    const after = $('#sheet .meta .badge.fa') || $('#sheet .meta .badge.rt') || $('#sheet .meta .badge.r');
-    if (after) after.insertAdjacentHTML('afterend', b); else $('#sheet .meta').insertAdjacentHTML('beforeend', b);
+    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc400"/><circle cx="10" cy="10" r="7.4" fill="#000"/><path d="M6.1 13.6V8.9M6.1 10.3c0-.95.7-1.6 1.6-1.6s1.6.65 1.6 1.6v3.3M9.3 10.3c0-.95.7-1.6 1.6-1.6s1.6.65 1.6 1.6v3.3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><span class="mcn">metacritic</span><b class="${tone}">${d.ms}</b></a>`;
+    $('#sheet .notas').insertAdjacentHTML('beforeend', b);
   }
   const FA_KEEP = 30 * 864e5, FA_KEEP_NONE = 10 * 864e5;
   async function faNote(m, key) {
@@ -731,9 +733,7 @@
     if (sheetFor !== key || d.none || d.r == null) return;
     const pill = $('#sheet .pill.fa');
     if (pill) { pill.href = d.url; pill.title = `FilmAffinity: ${coma(d.r)} · ${num(d.v)} votos`; pill.innerHTML = `<b>FA</b>${coma(d.r)}<small class="fav">${num(d.v)} votos</small>`; }
-    const after = $('#sheet .meta .badge.rt') || $('#sheet .meta .badge.r') || $('#sheet .meta .badge');
-    const b = `<span class="badge fa">★ ${coma(d.r)} FA</span>`;
-    if (after) after.insertAdjacentHTML('afterend', b); else $('#sheet .meta')?.insertAdjacentHTML('beforeend', b);
+    $('#sheet .notas')?.insertAdjacentHTML('beforeend', `<span class="badge fa">★ ${coma(d.r)} FA</span>`);
   }
   const faUrl = (m) => `https://www.filmaffinity.com/es/search.php?${new URLSearchParams({ stext: m.title, stype: 'title' })}`;
   document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.per, .phead')) e.target.remove(); }, true);
@@ -767,14 +767,15 @@
       const show = m.type === 'show';
       const tags = (k, n = 8) => (m[k] || []).slice(0, n).map((t) => t.tag).join(', ');
       const res = (m.Media || []).map((v) => v.videoResolution).filter(Boolean)[0];
-      const meta = [
+      // tres líneas: datos (año, duración, edad, resolución) · notas · géneros
+      const datos = [
         m.year && `<span class="badge">${m.year}</span>`,
         show ? `<span class="badge">${m.childCount || 0} temp. · ${m.leafCount || 0} ep.</span>` : (m.duration && `<span class="badge">${mins(m.duration)}</span>`),
-        ...notas(m),
         m.contentRating && `<span class="badge">${esc(m.contentRating.replace(/^es\//, ''))}</span>`,
         res && `<span class="badge">${res === '4k' ? '4K' : /^\d+$/.test(res) ? res + 'p' : esc(res.toUpperCase())}</span>`,
-        ...x.genres.slice(0, 4).map((g) => `<span class="badge">${esc(g)}</span>`),
       ].filter(Boolean).join('');
+      const generos = x.genres.slice(0, 4).map((g) => `<span class="badge">${esc(g)}</span>`).join('');
+      const meta = `<div class="meta">${datos}</div><div class="meta notas">${notas(m).join('')}</div>${generos ? `<div class="meta gen">${generos}</div>` : ''}`;
       const art = P.img(sid, m.art, 1600, 900);
       const nope = S.nope.has(x.guid);
       const prog = show && m.leafCount ? `<div class="dsec"><h3>Tu progreso</h3><div class="ext"><div class="row"><b>${m.viewedLeafCount || 0} de ${m.leafCount} episodios</b><small>${Math.round((m.viewedLeafCount || 0) / m.leafCount * 100)} %</small></div><div class="meter"><b style="width:${Math.round((m.viewedLeafCount || 0) / m.leafCount * 100)}%"></b></div></div></div>` : '';
@@ -791,7 +792,7 @@
         ['País', tags('Country', 3)], ['Estudio', m.studio || ''], ['Estreno', m.originallyAvailableAt ? new Date(m.originallyAvailableAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : ''],
       ].filter(([, v]) => v).map(([k, v]) => `<div><small>${k}</small><span>${esc(v)}</span></div>`).join('');
       $('#sheet .panel').innerHTML = `<button class="rbtn close" data-act="close" aria-label="Cerrar">${ico('x')}</button>
-        <div class="hero"><div class="bg" style="${art ? `background-image:url('${esc(art)}')` : ''}"></div>${poster(x)}<div><h2>${esc(m.title)}</h2>${m.tagline ? `<p class="tagline">${esc(m.tagline)}</p>` : ''}<div class="meta">${meta}</div></div></div>
+        <div class="hero"><div class="bg" style="${art ? `background-image:url('${esc(art)}')` : ''}"></div>${poster(x)}<div><h2>${esc(m.title)}</h2>${m.tagline ? `<p class="tagline">${esc(m.tagline)}</p>` : ''}${meta}</div></div>
         <div class="dbody">
           <div class="acts">
             <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>

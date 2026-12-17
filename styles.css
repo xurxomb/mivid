@@ -251,13 +251,15 @@ button.mini { border: 0; padding: 0; background: none; color: inherit; text-alig
 .hero h2 { margin: 0; font: 300 clamp(30px, 4vw, 44px)/1.05 var(--display); letter-spacing: -.02em; }
 .hero .tagline { margin: 8px 0 0; color: var(--t2); font-style: italic; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.meta + .meta { margin-top: 8px; } .meta.notas:empty { display: none; }
 .meta .badge { height: 30px; }
 .meta .badge.r { color: var(--lime-2); }
 .meta .badge.rt { color: #ff8a70; } .meta .badge.rt i { width: 10px; height: 10px; border-radius: 50%; background: #fa320a; box-shadow: 0 0 0 2px rgba(250, 50, 10, .25); }
 .meta .badge.rt.bad { color: #6fdc9a; } .meta .badge.rt.bad i { background: #0ac855; box-shadow: 0 0 0 2px rgba(10, 200, 85, .25); border-radius: 40% 60% 45% 55%; }
 .meta .badge.fa { color: #8fb4ff; animation: fadein .4s ease both; }
-.meta .badge.mc { gap: 7px; padding: 0 5px 0 7px; color: inherit; text-decoration: none; animation: fadein .4s ease both; }
-.meta .badge.mc svg { width: 18px; height: 18px; flex: none; }
+.meta .badge.mc { gap: 6px; padding: 0 4px 0 6px; color: inherit; text-decoration: none; animation: fadein .4s ease both; }
+.meta .badge.mc svg { width: 20px; height: 20px; flex: none; }
+.meta .badge.mc .mcn { font: 700 14px/1 var(--font); letter-spacing: -.02em; color: #fff; margin-right: 3px; }
 .meta .badge.mc b { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 4px; border-radius: 5px; font: 700 13px var(--mono); color: #111; }
 .meta .badge.mc b.g { background: #66cc33; } .meta .badge.mc b.y { background: #ffcc33; } .meta .badge.mc b.r { background: #ff4b3e; color: #fff; }
 .pill.fa .fav { color: var(--t3); font: 12px var(--mono); }
