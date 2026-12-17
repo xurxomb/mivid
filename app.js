@@ -713,8 +713,7 @@
       d.at = Date.now(); store.set(ck, d);
     }
     if (sheetFor !== key || !d.ms || !$('#sheet .notas')) return;
-    const tone = d.ms >= 61 ? 'g' : d.ms >= 40 ? 'y' : 'r';
-    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc400"/><circle cx="10" cy="10" r="7.4" fill="#000"/><path d="M6.1 13.6V8.9M6.1 10.3c0-.95.7-1.6 1.6-1.6s1.6.65 1.6 1.6v3.3M9.3 10.3c0-.95.7-1.6 1.6-1.6s1.6.65 1.6 1.6v3.3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><span class="mcn">metacritic</span><b class="${tone}">${d.ms}</b></a>`;
+    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc400"/><circle cx="10" cy="10" r="7.4" fill="#000"/><path d="M6.1 13.6V8.9M6.1 10.3c0-.95.7-1.6 1.6-1.6s1.6.65 1.6 1.6v3.3M9.3 10.3c0-.95.7-1.6 1.6-1.6s1.6.65 1.6 1.6v3.3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>${d.ms} Metacritic</a>`;
     $('#sheet .notas').insertAdjacentHTML('beforeend', b);
   }
   const FA_KEEP = 30 * 864e5, FA_KEEP_NONE = 10 * 864e5;
