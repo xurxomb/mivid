@@ -253,6 +253,8 @@ button.mini { border: 0; padding: 0; background: none; color: inherit; text-alig
 .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .meta .badge { height: 30px; }
 .meta .badge.r { color: var(--lime-2); }
+.meta .badge.rt { color: #ff8a70; } .meta .badge.rt i { width: 10px; height: 10px; border-radius: 50%; background: #fa320a; box-shadow: 0 0 0 2px rgba(250, 50, 10, .25); }
+.meta .badge.rt.bad { color: #6fdc9a; } .meta .badge.rt.bad i { background: #0ac855; box-shadow: 0 0 0 2px rgba(10, 200, 85, .25); border-radius: 40% 60% 45% 55%; }
 .meta .badge.fa { color: #8fb4ff; animation: fadein .4s ease both; }
 .pill.fa .fav { color: var(--t3); font: 12px var(--mono); }
 .dbody { padding: 0 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }

@@ -192,7 +192,7 @@
       ${tile('t-watch', 'w4 rowt', 'Lo más guardado para ver', 'Lo que más gente ha añadido a su lista esta semana', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-new', 'w4 rowt', 'Estrenos sin ver', `Películas de ${YEAR - 1} y ${YEAR} con nota de 6,3 o más`, more('movie|originallyAvailableAt:desc|new'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-gems', 'w4 rowt', 'Joyas sin ver', 'Películas con 7,8 o más en IMDb, una selección distinta cada vez', more('movie|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
-      ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más en IMDb y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
+      ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más de nota y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-bec2', 'w4 rowt', 'Porque viste…', '', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-added', 'w4 rowt', 'Recién añadidas', 'Lo último que ha llegado a las bibliotecas', more('movie|addedAt:desc'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-stats', 'w4 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
@@ -710,12 +710,32 @@
     if (sheetFor !== key || d.none || d.r == null) return;
     const pill = $('#sheet .pill.fa');
     if (pill) { pill.href = d.url; pill.title = `FilmAffinity: ${coma(d.r)} · ${num(d.v)} votos`; pill.innerHTML = `<b>FA</b>${coma(d.r)}<small class="fav">${num(d.v)} votos</small>`; }
-    const after = $('#sheet .meta .badge.r') || $('#sheet .meta .badge');
+    const after = $('#sheet .meta .badge.rt') || $('#sheet .meta .badge.r') || $('#sheet .meta .badge');
     const b = `<span class="badge fa">★ ${coma(d.r)} FA</span>`;
     if (after) after.insertAdjacentHTML('afterend', b); else $('#sheet .meta')?.insertAdjacentHTML('beforeend', b);
   }
   const faUrl = (m) => `https://www.filmaffinity.com/es/search.php?${new URLSearchParams({ stext: m.title, stype: 'title' })}`;
   document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.per, .phead')) e.target.remove(); }, true);
+  // notas de la ficha: Plex da varias en m.Rating. La principal (audienceRating) es de IMDb en las películas,
+  // pero en las series suele ser la de TMDB, así que cada nota se etiqueta con su origen real.
+  const SHOW_RT = false;   // Rotten Tomatoes (críticos): se enciende si la mayoría de películas la tienen
+  function notas(m) {
+    const R = m.Rating || [];
+    const de = (re, type) => R.find((x) => re.test(x.image || '') && (!type || x.type === type));
+    const main = (re) => re.test(m.audienceRatingImage || '') && m.audienceRating ? { value: m.audienceRating } : null;
+    const imdb = de(/^imdb:/) || main(/^imdb:/);
+    const tmdb = de(/^themoviedb:/) || main(/^themoviedb:/);
+    const rt = SHOW_RT && de(/^rottentomatoes:/, 'critic');
+    const out = [], n1 = (v) => coma(Number(v).toFixed(1));
+    if (imdb) out.push(`<span class="badge r">★ ${n1(imdb.value)} IMDb</span>`);
+    else if (tmdb) out.push(`<span class="badge r">★ ${n1(tmdb.value)} TMDB</span>`);
+    else if (m.audienceRating) out.push(`<span class="badge r">★ ${n1(m.audienceRating)}</span>`);
+    if (rt) {
+      const pc = Math.round(rt.value * 10), bad = /\.rotten$/.test(rt.image) || pc < 60;
+      out.push(`<span class="badge rt${bad ? ' bad' : ''}" title="Rotten Tomatoes · ${pc} % de críticas positivas"><i aria-hidden="true"></i>${pc} % RT</span>`);
+    }
+    return out;
+  }
   async function openItem(sid, rk) {
     sheetFor = `${sid}|${rk}`;
     openSheet('<div class="hero"><div class="skel" style="min-height:240px"></div><div><p class="empty">Cargando…</p></div></div>');
@@ -729,7 +749,7 @@
       const meta = [
         m.year && `<span class="badge">${m.year}</span>`,
         show ? `<span class="badge">${m.childCount || 0} temp. · ${m.leafCount || 0} ep.</span>` : (m.duration && `<span class="badge">${mins(m.duration)}</span>`),
-        m.audienceRating && `<span class="badge r">★ ${coma(m.audienceRating)} IMDb</span>`,
+        ...notas(m),
         m.contentRating && `<span class="badge">${esc(m.contentRating.replace(/^es\//, ''))}</span>`,
         res && `<span class="badge">${res === '4k' ? '4K' : /^\d+$/.test(res) ? res + 'p' : esc(res.toUpperCase())}</span>`,
         ...x.genres.slice(0, 4).map((g) => `<span class="badge">${esc(g)}</span>`),
