@@ -692,6 +692,7 @@
   }
   // FilmAffinity no tiene API: abrimos su buscador con el título (en español, como en la biblioteca)
   const faUrl = (m) => `https://www.filmaffinity.com/es/search.php?${new URLSearchParams({ stext: m.title, stype: 'title' })}`;
+  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.per')) e.target.remove(); }, true);
   async function openItem(sid, rk) {
     sheetFor = `${sid}|${rk}`;
     openSheet('<div class="hero"><div class="skel" style="min-height:240px"></div><div><p class="empty">Cargando…</p></div></div>');
@@ -713,8 +714,16 @@
       const art = P.img(sid, m.art, 1600, 900);
       const nope = S.nope.has(x.guid);
       const prog = show && m.leafCount ? `<div class="dsec"><h3>Tu progreso</h3><div class="ext"><div class="row"><b>${m.viewedLeafCount || 0} de ${m.leafCount} episodios</b><small>${Math.round((m.viewedLeafCount || 0) / m.leafCount * 100)} %</small></div><div class="meter"><b style="width:${Math.round((m.viewedLeafCount || 0) / m.leafCount * 100)}%"></b></div></div></div>` : '';
+      // reparto en círculos con foto: primero quien dirige y luego los actores principales
+      const foto = (t) => !t ? '' : /^https?:/.test(t) ? t : P.img(sid, t, 160, 160);
+      const people = [
+        ...(m.Director || []).slice(0, 2).map((p) => ({ n: p.tag, r: 'Dirección', t: foto(p.thumb), dir: true })),
+        ...(m.Role || []).slice(0, 10).map((p) => ({ n: p.tag, r: p.role || '', t: foto(p.thumb) })),
+      ].filter((p) => p.n);
+      const ini = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+      const cast = people.length ? `<div class="cast" aria-label="Reparto">${people.map((p) => `<div class="per${p.dir ? ' dir' : ''}"><span class="ph" aria-hidden="true">${esc(ini(p.n))}${p.t ? `<img src="${esc(p.t)}" alt="" loading="lazy" decoding="async">` : ''}</span><b>${esc(p.n)}</b>${p.r ? `<small>${esc(p.r)}</small>` : ''}</div>`).join('')}</div>` : '';
       const facts = [
-        ['Dirección', tags('Director', 3)], ['Reparto', tags('Role', 8)], ['Guion', tags('Writer', 3)],
+        ...(cast ? [] : [['Dirección', tags('Director', 3)], ['Reparto', tags('Role', 8)]]), ['Guion', tags('Writer', 3)],
         ['País', tags('Country', 3)], ['Estudio', m.studio || ''], ['Estreno', m.originallyAvailableAt ? new Date(m.originallyAvailableAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : ''],
       ].filter(([, v]) => v).map(([k, v]) => `<div><small>${k}</small><span>${esc(v)}</span></div>`).join('');
       $('#sheet .panel').innerHTML = `<button class="rbtn close" data-act="close" aria-label="Cerrar">${ico('x')}</button>
@@ -728,6 +737,7 @@
             <button class="pill${nope ? ' on' : ''}" data-act="nope" data-guid="${esc(x.guid)}">${ico('nope')}No me interesa</button>
           </div>
           ${m.summary ? `<p class="summary">${esc(m.summary)}</p>` : ''}
+          ${cast}
           ${prog}
           ${facts ? `<div class="facts">${facts}</div>` : ''}
           <div class="dsec" id="dVers"></div>
