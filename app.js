@@ -697,6 +697,24 @@
   // por encima de la app (con «OK» para volver), en vez de saltar a Safari
   const IOS_APP = !!navigator.standalone;
   const FA_API = '';
+  // Metacritic (Metascore de la crítica) por el id de IMDb, a través del mismo Worker (que lleva la clave de OMDb)
+  const MC_API = 'https://mivid-fa.xurxomoba.workers.dev/mc';
+  async function mcNote(m, key) {
+    const imdb = ((m.Guid || []).map((g) => /^imdb:\/\/(tt\d+)/.exec(g.id || '')).find(Boolean) || [])[1];
+    if (!MC_API || !imdb) return;
+    const ck = `mc:${imdb}`;
+    let d = store.get(ck, null);
+    if (!d || Date.now() - d.at > (d.none ? FA_KEEP_NONE : FA_KEEP)) {
+      try { d = await (await fetch(`${MC_API}?i=${imdb}`)).json(); } catch { return; }
+      if (!d || d.limit || d.error) return;
+      d.at = Date.now(); store.set(ck, d);
+    }
+    if (sheetFor !== key || !d.ms || !$('#sheet .meta')) return;
+    const tone = d.ms >= 61 ? 'g' : d.ms >= 40 ? 'y' : 'r';
+    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffcc34"/><path d="M5.6 14.2V8.6M5.6 10.2c0-1.1.8-1.8 1.9-1.8s1.9.7 1.9 1.8v4M9.4 10.2c0-1.1.8-1.8 1.9-1.8s1.9.7 1.9 1.8v4" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round"/></svg><b class="${tone}">${d.ms}</b></a>`;
+    const after = $('#sheet .meta .badge.fa') || $('#sheet .meta .badge.rt') || $('#sheet .meta .badge.r');
+    if (after) after.insertAdjacentHTML('afterend', b); else $('#sheet .meta').insertAdjacentHTML('beforeend', b);
+  }
   const FA_KEEP = 30 * 864e5, FA_KEEP_NONE = 10 * 864e5;
   async function faNote(m, key) {
     if (!FA_API || (m.type !== 'movie' && m.type !== 'show')) return;
@@ -791,6 +809,7 @@
         </div>`;
       $('#sheet .panel').scrollTop = 0;
       faNote(m, `${sid}|${rk}`);
+      mcNote(m, `${sid}|${rk}`);
       // similares
       fetchList(sid, `/library/metadata/${rk}/similar`, 30).then((s) => {
         if (sheetFor !== `${sid}|${rk}`) return;
