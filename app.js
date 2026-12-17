@@ -713,7 +713,7 @@
       d.at = Date.now(); store.set(ck, d);
     }
     if (sheetFor !== key || !d.ms || !$('#sheet .notas')) return;
-    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><img class="mci" src="mc.png" alt="" width="20" height="20">${d.ms} Metacritic</a>`;
+    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><img class="mci" src="mc.png" alt="" width="20" height="20"><span><b${d.ms > 70 ? ' class="hi"' : ''}>${d.ms}</b> Metacritic</span></a>`;
     $('#sheet .notas').insertAdjacentHTML('beforeend', b);
   }
   const FA_KEEP = 30 * 864e5, FA_KEEP_NONE = 10 * 864e5;
