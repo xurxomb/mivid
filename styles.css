@@ -224,6 +224,8 @@ button.mini { border: 0; padding: 0; background: none; color: inherit; text-alig
 .frow { display: flex; gap: 10px; align-items: center; }
 .frow > b { flex: none; width: 74px; color: var(--t3); font: 600 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .frow .chips { flex: 1; min-width: 0; }
+.platf { display: grid; gap: 10px; min-width: 0; }
+.platf .chips { min-width: 0; }
 .filters { overflow: hidden; }
 .count { color: var(--t2); font: 13px var(--mono); }
 .list-tile { min-height: 0; }

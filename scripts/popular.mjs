@@ -5,11 +5,11 @@ mkdirSync('data', { recursive: true });
 
 const Q = 'query GetPopularTitles($country: Country!, $first: Int!, $filter: TitleFilter, $language: Language!) { popularTitles(country: $country, first: $first, filter: $filter) { edges { node { content(country: $country, language: $language) { title originalReleaseYear externalIds { imdbId tmdbId } } } } } }';
 
-async function popular(type, first) {
+async function popular(type, first, plat) {
   const r = await fetch('https://apis.justwatch.com/graphql', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 (MiVid; +https://xurxomb.github.io/mivid/)' },
-    body: JSON.stringify({ operationName: 'GetPopularTitles', query: Q, variables: { country: 'ES', language: 'es', first, filter: { objectTypes: [type] } } }),
+    body: JSON.stringify({ operationName: 'GetPopularTitles', query: Q, variables: { country: 'ES', language: 'es', first, filter: { objectTypes: [type], ...(plat ? { packages: [plat] } : {}) } } }),
   });
   if (!r.ok) throw new Error(`JustWatch ${type}: HTTP ${r.status}`);
   const j = await r.json();
@@ -21,11 +21,23 @@ async function popular(type, first) {
 
 const out = { source: 'JustWatch · España', updated: new Date().toISOString(), movie: await popular('MOVIE', 80), show: await popular('SHOW', 60) };
 if (!out.movie.length || !out.show.length) throw new Error('JustWatch devolvió una lista vacía');
+
 const file = 'data/popular.json';
 const prev = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
-if (prev && JSON.stringify(prev.movie) === JSON.stringify(out.movie) && JSON.stringify(prev.show) === JSON.stringify(out.show)) {
+// y lo mismo en cada plataforma; si una falla, se queda la lista anterior
+const PLATS = ['nfx', 'mxx', 'prv', 'dnp', 'mp9', 'atp', 'sst', 'fil'];
+out.plat = {};
+for (const p of PLATS) {
+  try {
+    out.plat[p] = { movie: await popular('MOVIE', 60, p), show: await popular('SHOW', 60, p) };
+  } catch (e) {
+    console.log(`${p}: ${e.message}`);
+    if (prev?.plat?.[p]) out.plat[p] = prev.plat[p];
+  }
+}
+if (prev && JSON.stringify(prev.movie) === JSON.stringify(out.movie) && JSON.stringify(prev.show) === JSON.stringify(out.show) && JSON.stringify(prev.plat) === JSON.stringify(out.plat)) {
   console.log('Sin cambios');
 } else {
   writeFileSync(file, JSON.stringify(out, null, 1) + '\n');
-  console.log(`OK: ${out.movie.length} películas, ${out.show.length} series`);
+  console.log(`OK: ${out.movie.length} películas, ${out.show.length} series, ${Object.keys(out.plat).length} plataformas`);
 }

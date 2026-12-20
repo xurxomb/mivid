@@ -1,6 +1,6 @@
 {
  "source": "JustWatch · España",
- "updated": "2026-12-20T10:51:57.672Z",
+ "updated": "2026-12-20T19:23:36.197Z",
  "movie": [
   {
    "rank": 1,
@@ -699,24 +699,24 @@
   },
   {
    "rank": 20,
-   "title": "Caballos lentos",
-   "year": 2022,
-   "imdb": "tt5875444",
-   "tmdb": "95480"
-  },
-  {
-   "rank": 21,
    "title": "Cupertino",
    "year": 2026,
    "imdb": "tt33270224",
    "tmdb": "303630"
   },
   {
-   "rank": 22,
+   "rank": 21,
    "title": "Dexter: Resurrección",
    "year": 2025,
    "imdb": "tt33043892",
    "tmdb": "259909"
+  },
+  {
+   "rank": 22,
+   "title": "Caballos lentos",
+   "year": 2022,
+   "imdb": "tt5875444",
+   "tmdb": "95480"
   },
   {
    "rank": 23,
@@ -984,5 +984,6775 @@
    "imdb": "tt11198330",
    "tmdb": "94997"
   }
- ]
+ ],
+ "plat": {
+  "nfx": {
+   "movie": [
+    {
+     "rank": 1,
+     "title": "En nombre de otro",
+     "year": 2026,
+     "imdb": "tt38973703",
+     "tmdb": "1623160"
+    },
+    {
+     "rank": 2,
+     "title": "Dune",
+     "year": 2021,
+     "imdb": "tt1160419",
+     "tmdb": "438631"
+    },
+    {
+     "rank": 3,
+     "title": "Mosquito Bowl: Un partido en plena guerra",
+     "year": 2026,
+     "imdb": "tt36413910",
+     "tmdb": "1458300"
+    },
+    {
+     "rank": 4,
+     "title": "The Holiday (Vacaciones)",
+     "year": 2006,
+     "imdb": "tt0457939",
+     "tmdb": "1581"
+    },
+    {
+     "rank": 5,
+     "title": "Prisioneros",
+     "year": 2013,
+     "imdb": "tt1392214",
+     "tmdb": "146233"
+    },
+    {
+     "rank": 6,
+     "title": "El niño",
+     "year": 2026,
+     "imdb": "tt36823912",
+     "tmdb": "1506401"
+    },
+    {
+     "rank": 7,
+     "title": "Guardaespaldas por Navidad",
+     "year": 2026,
+     "imdb": "tt6611324",
+     "tmdb": "1551025"
+    },
+    {
+     "rank": 8,
+     "title": "Quasimodo, el alma de París",
+     "year": 2026,
+     "imdb": "tt37267166",
+     "tmdb": "1480665"
+    },
+    {
+     "rank": 9,
+     "title": "Colisión",
+     "year": 2026,
+     "imdb": "tt38793125",
+     "tmdb": "1571955"
+    },
+    {
+     "rank": 10,
+     "title": "Un amor posible",
+     "year": 2026,
+     "imdb": "tt37803364",
+     "tmdb": "1483525"
+    },
+    {
+     "rank": 11,
+     "title": "Érase una vez en… Hollywood",
+     "year": 2019,
+     "imdb": "tt7131622",
+     "tmdb": "466272"
+    },
+    {
+     "rank": 12,
+     "title": "418",
+     "year": 2026,
+     "imdb": "tt38984184",
+     "tmdb": "1606527"
+    },
+    {
+     "rank": 13,
+     "title": "El indomable Will Hunting",
+     "year": 1997,
+     "imdb": "tt0119217",
+     "tmdb": "489"
+    },
+    {
+     "rank": 14,
+     "title": "Ray Gunn",
+     "year": 2026,
+     "imdb": "tt18270542",
+     "tmdb": "940009"
+    },
+    {
+     "rank": 15,
+     "title": "Un mal día",
+     "year": 2026,
+     "imdb": "tt37593192",
+     "tmdb": "1515392"
+    },
+    {
+     "rank": 16,
+     "title": "El Grinch",
+     "year": 2000,
+     "imdb": "tt0170016",
+     "tmdb": "8871"
+    },
+    {
+     "rank": 17,
+     "title": "Atrapada en las vacaciones",
+     "year": 2026,
+     "imdb": "tt34691287",
+     "tmdb": "1588626"
+    },
+    {
+     "rank": 18,
+     "title": "The Gallerist",
+     "year": 2026,
+     "imdb": "tt34382912",
+     "tmdb": "1379537"
+    },
+    {
+     "rank": 19,
+     "title": "Interestellar",
+     "year": 2014,
+     "imdb": "tt0816692",
+     "tmdb": "157336"
+    },
+    {
+     "rank": 20,
+     "title": "El club de la lucha",
+     "year": 1999,
+     "imdb": "tt0137523",
+     "tmdb": "550"
+    },
+    {
+     "rank": 21,
+     "title": "Godzilla Minus One",
+     "year": 2023,
+     "imdb": "tt23289160",
+     "tmdb": "940721"
+    },
+    {
+     "rank": 22,
+     "title": "Hermanastras",
+     "year": 2026,
+     "imdb": "tt14413964",
+     "tmdb": "1595124"
+    },
+    {
+     "rank": 23,
+     "title": "Sentimental",
+     "year": 2020,
+     "imdb": "tt11028768",
+     "tmdb": "717675"
+    },
+    {
+     "rank": 24,
+     "title": "Una batalla tras otra",
+     "year": 2025,
+     "imdb": "tt30144839",
+     "tmdb": "1054867"
+    },
+    {
+     "rank": 25,
+     "title": "Oppenheimer",
+     "year": 2023,
+     "imdb": "tt15398776",
+     "tmdb": "872585"
+    },
+    {
+     "rank": 26,
+     "title": "Desprotexida: El crimen de Pazos",
+     "year": 2026,
+     "imdb": "tt48500521",
+     "tmdb": "1794569"
+    },
+    {
+     "rank": 27,
+     "title": "Polar Express",
+     "year": 2004,
+     "imdb": "tt0338348",
+     "tmdb": "5255"
+    },
+    {
+     "rank": 28,
+     "title": "Gremlins",
+     "year": 1984,
+     "imdb": "tt0087363",
+     "tmdb": "927"
+    },
+    {
+     "rank": 29,
+     "title": "La leyenda de Klaus",
+     "year": 2019,
+     "imdb": "tt4729430",
+     "tmdb": "508965"
+    },
+    {
+     "rank": 30,
+     "title": "La cabaña",
+     "year": 2017,
+     "imdb": "tt2872518",
+     "tmdb": "345938"
+    },
+    {
+     "rank": 31,
+     "title": "Permafrost",
+     "year": 2026,
+     "imdb": "tt39396318",
+     "tmdb": "1625106"
+    },
+    {
+     "rank": 32,
+     "title": "Iron Man. El hombre de hierro",
+     "year": 2008,
+     "imdb": "tt0371746",
+     "tmdb": "1726"
+    },
+    {
+     "rank": 33,
+     "title": "Misión: Imposible - Sentencia final",
+     "year": 2025,
+     "imdb": "tt9603208",
+     "tmdb": "575265"
+    },
+    {
+     "rank": 34,
+     "title": "El diablo a todas horas",
+     "year": 2020,
+     "imdb": "tt7395114",
+     "tmdb": "499932"
+    },
+    {
+     "rank": 35,
+     "title": "Un lugar tranquilo",
+     "year": 2018,
+     "imdb": "tt6644200",
+     "tmdb": "447332"
+    },
+    {
+     "rank": 36,
+     "title": "Weapons",
+     "year": 2025,
+     "imdb": "tt26581740",
+     "tmdb": "1078605"
+    },
+    {
+     "rank": 37,
+     "title": "Barbarian",
+     "year": 2022,
+     "imdb": "tt15791034",
+     "tmdb": "913290"
+    },
+    {
+     "rank": 38,
+     "title": "Los pecadores",
+     "year": 2025,
+     "imdb": "tt31193180",
+     "tmdb": "1233413"
+    },
+    {
+     "rank": 39,
+     "title": "El Grinch",
+     "year": 2018,
+     "imdb": "tt2709692",
+     "tmdb": "360920"
+    },
+    {
+     "rank": 40,
+     "title": "El diario de Noa",
+     "year": 2004,
+     "imdb": "tt0332280",
+     "tmdb": "11036"
+    },
+    {
+     "rank": 41,
+     "title": "Elf",
+     "year": 2003,
+     "imdb": "tt0319343",
+     "tmdb": "10719"
+    },
+    {
+     "rank": 42,
+     "title": "La escena del crimen",
+     "year": 2026,
+     "imdb": "tt38192494",
+     "tmdb": "1402181"
+    },
+    {
+     "rank": 43,
+     "title": "Until Dawn",
+     "year": 2025,
+     "imdb": "tt30955489",
+     "tmdb": "1232546"
+    },
+    {
+     "rank": 44,
+     "title": "La gran mentira",
+     "year": 2019,
+     "imdb": "tt5563334",
+     "tmdb": "511322"
+    },
+    {
+     "rank": 45,
+     "title": "El intercambio navideño",
+     "year": 2026,
+     "imdb": "tt39313557",
+     "tmdb": "1757174"
+    },
+    {
+     "rank": 46,
+     "title": "El padrino",
+     "year": 1972,
+     "imdb": "tt0068646",
+     "tmdb": "238"
+    },
+    {
+     "rank": 47,
+     "title": "Shutter Island",
+     "year": 2010,
+     "imdb": "tt1130884",
+     "tmdb": "11324"
+    },
+    {
+     "rank": 48,
+     "title": "Crepúsculo",
+     "year": 2008,
+     "imdb": "tt1099212",
+     "tmdb": "8966"
+    },
+    {
+     "rank": 49,
+     "title": "Heartland",
+     "year": 2026,
+     "imdb": "tt38213251",
+     "tmdb": "1543469"
+    },
+    {
+     "rank": 50,
+     "title": "Nadie",
+     "year": 2021,
+     "imdb": "tt7888964",
+     "tmdb": "615457"
+    },
+    {
+     "rank": 51,
+     "title": "Prácticamente magia",
+     "year": 1998,
+     "imdb": "tt0120791",
+     "tmdb": "6435"
+    },
+    {
+     "rank": 52,
+     "title": "Sorda",
+     "year": 2025,
+     "imdb": "tt26923797",
+     "tmdb": "1303613"
+    },
+    {
+     "rank": 53,
+     "title": "Burning",
+     "year": 2018,
+     "imdb": "tt7282468",
+     "tmdb": "491584"
+    },
+    {
+     "rank": 54,
+     "title": "Zodiac",
+     "year": 2007,
+     "imdb": "tt0443706",
+     "tmdb": "1949"
+    },
+    {
+     "rank": 55,
+     "title": "Unabomber",
+     "year": 2026,
+     "imdb": "tt6933238",
+     "tmdb": "1492640"
+    },
+    {
+     "rank": 56,
+     "title": "Animales",
+     "year": 2026,
+     "imdb": "tt31049299",
+     "tmdb": "1236045"
+    },
+    {
+     "rank": 57,
+     "title": "La Navidad pasada",
+     "year": 2019,
+     "imdb": "tt8623904",
+     "tmdb": "549053"
+    },
+    {
+     "rank": 58,
+     "title": "Parásitos",
+     "year": 2019,
+     "imdb": "tt6751668",
+     "tmdb": "496243"
+    },
+    {
+     "rank": 59,
+     "title": "El exorcista: Creyente",
+     "year": 2023,
+     "imdb": "tt12921446",
+     "tmdb": "807172"
+    },
+    {
+     "rank": 60,
+     "title": "The Discovery",
+     "year": 2017,
+     "imdb": "tt5155780",
+     "tmdb": "376134"
+    }
+   ],
+   "show": [
+    {
+     "rank": 1,
+     "title": "El cuerpo",
+     "year": 2026,
+     "imdb": "tt8014982",
+     "tmdb": "291507"
+    },
+    {
+     "rank": 2,
+     "title": "Trinity",
+     "year": 2026,
+     "imdb": "tt37433759",
+     "tmdb": "294607"
+    },
+    {
+     "rank": 3,
+     "title": "Génesis",
+     "year": 2026,
+     "imdb": "tt38483587",
+     "tmdb": "301391"
+    },
+    {
+     "rank": 4,
+     "title": "Palomas negras",
+     "year": 2024,
+     "imdb": "tt27995113",
+     "tmdb": "225385"
+    },
+    {
+     "rank": 5,
+     "title": "Lupin",
+     "year": 2021,
+     "imdb": "tt2531336",
+     "tmdb": "96677"
+    },
+    {
+     "rank": 6,
+     "title": "El crimen de Pazos",
+     "year": 2026,
+     "imdb": "tt38707741",
+     "tmdb": "303182"
+    },
+    {
+     "rank": 7,
+     "title": "Percy Jackson y los dioses del Olimpo",
+     "year": 2023,
+     "imdb": "tt12324366",
+     "tmdb": "103540"
+    },
+    {
+     "rank": 8,
+     "title": "The Gentlemen: La serie",
+     "year": 2024,
+     "imdb": "tt13210838",
+     "tmdb": "236235"
+    },
+    {
+     "rank": 9,
+     "title": "Fool Night",
+     "year": 2026,
+     "imdb": "tt43613803",
+     "tmdb": "326247"
+    },
+    {
+     "rank": 10,
+     "title": "Orgullo y prejuicio",
+     "year": 2026,
+     "imdb": "tt36475261",
+     "tmdb": "288672"
+    },
+    {
+     "rank": 11,
+     "title": "The Hunting Wives",
+     "year": 2025,
+     "imdb": "tt31038430",
+     "tmdb": "244447"
+    },
+    {
+     "rank": 12,
+     "title": "El asesinato de JonBenét Ramsey",
+     "year": 2026,
+     "imdb": "tt31614143",
+     "tmdb": "270596"
+    },
+    {
+     "rank": 13,
+     "title": "Fantasmas (US)",
+     "year": 2021,
+     "imdb": "tt11379026",
+     "tmdb": "126027"
+    },
+    {
+     "rank": 14,
+     "title": "La diplomática",
+     "year": 2023,
+     "imdb": "tt17491088",
+     "tmdb": "203857"
+    },
+    {
+     "rank": 15,
+     "title": "One Piece",
+     "year": 1999,
+     "imdb": "tt0388629",
+     "tmdb": "37854"
+    },
+    {
+     "rank": 16,
+     "title": "Al este del Edén",
+     "year": 2026,
+     "imdb": "tt21097264",
+     "tmdb": "258165"
+    },
+    {
+     "rank": 17,
+     "title": "Friends",
+     "year": 1994,
+     "imdb": "tt0108778",
+     "tmdb": "1668"
+    },
+    {
+     "rank": 18,
+     "title": "Fargo",
+     "year": 2014,
+     "imdb": "tt2802850",
+     "tmdb": "60622"
+    },
+    {
+     "rank": 19,
+     "title": "Yellowstone",
+     "year": 2018,
+     "imdb": "tt4236770",
+     "tmdb": "73586"
+    },
+    {
+     "rank": 20,
+     "title": "Outlander",
+     "year": 2014,
+     "imdb": "tt3006802",
+     "tmdb": "56570"
+    },
+    {
+     "rank": 21,
+     "title": "Dexter",
+     "year": 2006,
+     "imdb": "tt0773262",
+     "tmdb": "1405"
+    },
+    {
+     "rank": 22,
+     "title": "Ataque a los titanes",
+     "year": 2013,
+     "imdb": "tt2560140",
+     "tmdb": "1429"
+    },
+    {
+     "rank": 23,
+     "title": "La oficina",
+     "year": 2005,
+     "imdb": "tt0386676",
+     "tmdb": "2316"
+    },
+    {
+     "rank": 24,
+     "title": "La ley de las bestias",
+     "year": 2026,
+     "imdb": "tt44079238",
+     "tmdb": "332839"
+    },
+    {
+     "rank": 25,
+     "title": "Nadie Quiere Esto",
+     "year": 2024,
+     "imdb": "tt26933824",
+     "tmdb": "250923"
+    },
+    {
+     "rank": 26,
+     "title": "El Novato",
+     "year": 2018,
+     "imdb": "tt7587890",
+     "tmdb": "79744"
+    },
+    {
+     "rank": 27,
+     "title": "El mentalista",
+     "year": 2008,
+     "imdb": "tt1196946",
+     "tmdb": "5920"
+    },
+    {
+     "rank": 28,
+     "title": "Motín",
+     "year": 2026,
+     "imdb": "tt38681839",
+     "tmdb": "338215"
+    },
+    {
+     "rank": 29,
+     "title": "El secuestro de Toos van der Valk",
+     "year": 2026,
+     "imdb": "tt38681811",
+     "tmdb": "302837"
+    },
+    {
+     "rank": 30,
+     "title": "Breaking Bad",
+     "year": 2008,
+     "imdb": "tt0903747",
+     "tmdb": "1396"
+    },
+    {
+     "rank": 31,
+     "title": "Los altruistas",
+     "year": 2026,
+     "imdb": "tt36786185",
+     "tmdb": "308007"
+    },
+    {
+     "rank": 32,
+     "title": "Taboo",
+     "year": 2017,
+     "imdb": "tt3647998",
+     "tmdb": "65708"
+    },
+    {
+     "rank": 33,
+     "title": "Gordon",
+     "year": 2026,
+     "imdb": "tt41559886",
+     "tmdb": "340280"
+    },
+    {
+     "rank": 34,
+     "title": "Dragon Ball Super: Beerus",
+     "year": 2026,
+     "imdb": "tt39395275",
+     "tmdb": "312359"
+    },
+    {
+     "rank": 35,
+     "title": "Grande de España",
+     "year": 2026,
+     "imdb": "tt39387986",
+     "tmdb": "335535"
+    },
+    {
+     "rank": 36,
+     "title": "Bajo la superficie",
+     "year": 2026,
+     "imdb": "tt35934755",
+     "tmdb": "285322"
+    },
+    {
+     "rank": 37,
+     "title": "Rick & Morty",
+     "year": 2013,
+     "imdb": "tt2861424",
+     "tmdb": "60625"
+    },
+    {
+     "rank": 38,
+     "title": "Muertos S.L.",
+     "year": 2024,
+     "imdb": "tt29614148",
+     "tmdb": "237964"
+    },
+    {
+     "rank": 39,
+     "title": "Paquita Salas",
+     "year": 2016,
+     "imdb": "tt5866074",
+     "tmdb": "66806"
+    },
+    {
+     "rank": 40,
+     "title": "El claroscuro",
+     "year": 2027,
+     "imdb": "tt37214564",
+     "tmdb": "336243"
+    },
+    {
+     "rank": 41,
+     "title": "House of Cards",
+     "year": 2013,
+     "imdb": "tt1856010",
+     "tmdb": "1425"
+    },
+    {
+     "rank": 42,
+     "title": "Un trabajo maldito",
+     "year": 2026,
+     "imdb": "tt36458668",
+     "tmdb": "289517"
+    },
+    {
+     "rank": 43,
+     "title": "Shameless ",
+     "year": 2011,
+     "imdb": "tt1586680",
+     "tmdb": "34307"
+    },
+    {
+     "rank": 44,
+     "title": "El cuento de la criada",
+     "year": 2017,
+     "imdb": "tt5834204",
+     "tmdb": "69478"
+    },
+    {
+     "rank": 45,
+     "title": "Cyberpunk: Edgerunners",
+     "year": 2022,
+     "imdb": "tt12590266",
+     "tmdb": "105248"
+    },
+    {
+     "rank": 46,
+     "title": "Chicago PD",
+     "year": 2014,
+     "imdb": "tt2805096",
+     "tmdb": "58841"
+    },
+    {
+     "rank": 47,
+     "title": "Will Trent: Agente Especial",
+     "year": 2023,
+     "imdb": "tt17543592",
+     "tmdb": "208569"
+    },
+    {
+     "rank": 48,
+     "title": "Las chicas Gilmore",
+     "year": 2000,
+     "imdb": "tt0238784",
+     "tmdb": "4586"
+    },
+    {
+     "rank": 49,
+     "title": "Entre tierras",
+     "year": 2023,
+     "imdb": "tt21994560",
+     "tmdb": "233592"
+    },
+    {
+     "rank": 50,
+     "title": "Fariña",
+     "year": 2018,
+     "imdb": "tt6970710",
+     "tmdb": "77555"
+    },
+    {
+     "rank": 51,
+     "title": "La embajada",
+     "year": 2016,
+     "imdb": "tt5266278",
+     "tmdb": "65536"
+    },
+    {
+     "rank": 52,
+     "title": "House",
+     "year": 2004,
+     "imdb": "tt0412142",
+     "tmdb": "1408"
+    },
+    {
+     "rank": 53,
+     "title": "La emperatriz",
+     "year": 2022,
+     "imdb": "tt13720112",
+     "tmdb": "131488"
+    },
+    {
+     "rank": 54,
+     "title": "El problema de los 3 cuerpos",
+     "year": 2024,
+     "imdb": "tt13016388",
+     "tmdb": "108545"
+    },
+    {
+     "rank": 55,
+     "title": "Dark",
+     "year": 2017,
+     "imdb": "tt5753856",
+     "tmdb": "70523"
+    },
+    {
+     "rank": 56,
+     "title": "Ley y orden: UVE",
+     "year": 1999,
+     "imdb": "tt0203259",
+     "tmdb": "2734"
+    },
+    {
+     "rank": 57,
+     "title": "Better Call Saul",
+     "year": 2015,
+     "imdb": "tt3032476",
+     "tmdb": "60059"
+    },
+    {
+     "rank": 58,
+     "title": "Black Mirror",
+     "year": 2011,
+     "imdb": "tt2085059",
+     "tmdb": "42009"
+    },
+    {
+     "rank": 59,
+     "title": "Stranger Things",
+     "year": 2016,
+     "imdb": "tt4574334",
+     "tmdb": "66732"
+    },
+    {
+     "rank": 60,
+     "title": "Peaky Blinders",
+     "year": 2013,
+     "imdb": "tt2442560",
+     "tmdb": "60574"
+    }
+   ]
+  },
+  "mxx": {
+   "movie": [
+    {
+     "rank": 1,
+     "title": "Los Juegos del Hambre",
+     "year": 2012,
+     "imdb": "tt1392170",
+     "tmdb": "70160"
+    },
+    {
+     "rank": 2,
+     "title": "Dune",
+     "year": 2021,
+     "imdb": "tt1160419",
+     "tmdb": "438631"
+    },
+    {
+     "rank": 3,
+     "title": "El final de Oak Street",
+     "year": 2026,
+     "imdb": "tt27165187",
+     "tmdb": "1101383"
+    },
+    {
+     "rank": 4,
+     "title": "Los Juegos del Hambre: Sinsajo - Parte 1",
+     "year": 2014,
+     "imdb": "tt1951265",
+     "tmdb": "131631"
+    },
+    {
+     "rank": 5,
+     "title": "Los Juegos del Hambre: En llamas",
+     "year": 2013,
+     "imdb": "tt1951264",
+     "tmdb": "101299"
+    },
+    {
+     "rank": 6,
+     "title": "Dune: Parte dos",
+     "year": 2024,
+     "imdb": "tt15239678",
+     "tmdb": "693134"
+    },
+    {
+     "rank": 7,
+     "title": "Los Juegos del Hambre: Sinsajo - Parte 2",
+     "year": 2015,
+     "imdb": "tt1951266",
+     "tmdb": "131634"
+    },
+    {
+     "rank": 8,
+     "title": "El drama",
+     "year": 2026,
+     "imdb": "tt33071426",
+     "tmdb": "1325734"
+    },
+    {
+     "rank": 9,
+     "title": "Backrooms",
+     "year": 2026,
+     "imdb": "tt26657236",
+     "tmdb": "1083381"
+    },
+    {
+     "rank": 10,
+     "title": "Harry Potter y la piedra filosofal",
+     "year": 2001,
+     "imdb": "tt0241527",
+     "tmdb": "671"
+    },
+    {
+     "rank": 11,
+     "title": "Un talento único",
+     "year": 2026,
+     "imdb": "tt33296751",
+     "tmdb": "1340206"
+    },
+    {
+     "rank": 12,
+     "title": "Prácticamente magia 2",
+     "year": 2026,
+     "imdb": "tt32588798",
+     "tmdb": "1302904"
+    },
+    {
+     "rank": 13,
+     "title": "Divergente",
+     "year": 2014,
+     "imdb": "tt1840309",
+     "tmdb": "157350"
+    },
+    {
+     "rank": 14,
+     "title": "Días perfectos",
+     "year": 2023,
+     "imdb": "tt27503384",
+     "tmdb": "976893"
+    },
+    {
+     "rank": 15,
+     "title": "Tres adioses",
+     "year": 2025,
+     "imdb": "tt35705184",
+     "tmdb": "1433339"
+    },
+    {
+     "rank": 16,
+     "title": "El señor de los anillos: La comunidad del anillo",
+     "year": 2001,
+     "imdb": "tt0120737",
+     "tmdb": "120"
+    },
+    {
+     "rank": 17,
+     "title": "Mother Mary",
+     "year": 2026,
+     "imdb": "tt27200708",
+     "tmdb": "1102883"
+    },
+    {
+     "rank": 18,
+     "title": "Eyes wide shut",
+     "year": 1999,
+     "imdb": "tt0120663",
+     "tmdb": "345"
+    },
+    {
+     "rank": 19,
+     "title": "La princesa prometida",
+     "year": 1987,
+     "imdb": "tt0093779",
+     "tmdb": "2493"
+    },
+    {
+     "rank": 20,
+     "title": "La sustancia",
+     "year": 2024,
+     "imdb": "tt17526714",
+     "tmdb": "933260"
+    },
+    {
+     "rank": 21,
+     "title": "La historia interminable",
+     "year": 1984,
+     "imdb": "tt0088323",
+     "tmdb": "34584"
+    },
+    {
+     "rank": 22,
+     "title": "Prácticamente magia",
+     "year": 1998,
+     "imdb": "tt0120791",
+     "tmdb": "6435"
+    },
+    {
+     "rank": 23,
+     "title": "Vidas pasadas",
+     "year": 2023,
+     "imdb": "tt13238346",
+     "tmdb": "666277"
+    },
+    {
+     "rank": 24,
+     "title": "Todo a la vez en todas partes",
+     "year": 2022,
+     "imdb": "tt6710474",
+     "tmdb": "545611"
+    },
+    {
+     "rank": 25,
+     "title": "“Cumbres Borrascosas”",
+     "year": 2026,
+     "imdb": "tt32897959",
+     "tmdb": "1316092"
+    },
+    {
+     "rank": 26,
+     "title": "Memento: Recuerdos de un crimen",
+     "year": 2000,
+     "imdb": "tt0209144",
+     "tmdb": "1309570"
+    },
+    {
+     "rank": 27,
+     "title": "Green Book: Una amistad sin fronteras",
+     "year": 2018,
+     "imdb": "tt6966692",
+     "tmdb": "490132"
+    },
+    {
+     "rank": 28,
+     "title": "Anatomía de una caída",
+     "year": 2023,
+     "imdb": "tt17009710",
+     "tmdb": "915935"
+    },
+    {
+     "rank": 29,
+     "title": "Zodiac",
+     "year": 2007,
+     "imdb": "tt0443706",
+     "tmdb": "1949"
+    },
+    {
+     "rank": 30,
+     "title": "El caballero oscuro",
+     "year": 2008,
+     "imdb": "tt0468569",
+     "tmdb": "155"
+    },
+    {
+     "rank": 31,
+     "title": "The Batman",
+     "year": 2022,
+     "imdb": "tt1877830",
+     "tmdb": "414906"
+    },
+    {
+     "rank": 32,
+     "title": "Uno de los nuestros",
+     "year": 1990,
+     "imdb": "tt0099685",
+     "tmdb": "769"
+    },
+    {
+     "rank": 33,
+     "title": "Tenet",
+     "year": 2020,
+     "imdb": "tt6723592",
+     "tmdb": "577922"
+    },
+    {
+     "rank": 34,
+     "title": "El señor de los anillos: El retorno del rey",
+     "year": 2003,
+     "imdb": "tt0167260",
+     "tmdb": "122"
+    },
+    {
+     "rank": 35,
+     "title": "Siempre Habrá Un Mañana",
+     "year": 2023,
+     "imdb": "tt21800162",
+     "tmdb": "1026227"
+    },
+    {
+     "rank": 36,
+     "title": "La ballena (The Whale)",
+     "year": 2022,
+     "imdb": "tt13833688",
+     "tmdb": "785084"
+    },
+    {
+     "rank": 37,
+     "title": "Todo lo que nunca fuimos",
+     "year": 2026,
+     "imdb": "tt37284855",
+     "tmdb": "1497463"
+    },
+    {
+     "rank": 38,
+     "title": "Desangrando A Silicon Valley",
+     "year": 2019,
+     "imdb": "tt8488126",
+     "tmdb": "566228"
+    },
+    {
+     "rank": 39,
+     "title": "Tres de más",
+     "year": 2026,
+     "imdb": "tt37764533",
+     "tmdb": "1498036"
+    },
+    {
+     "rank": 40,
+     "title": "Contacto",
+     "year": 1997,
+     "imdb": "tt0118884",
+     "tmdb": "686"
+    },
+    {
+     "rank": 41,
+     "title": "El secreto de sus ojos",
+     "year": 2009,
+     "imdb": "tt1305806",
+     "tmdb": "25376"
+    },
+    {
+     "rank": 42,
+     "title": "Otra ronda",
+     "year": 2020,
+     "imdb": "tt10288566",
+     "tmdb": "580175"
+    },
+    {
+     "rank": 43,
+     "title": "Puñales por la espalda",
+     "year": 2019,
+     "imdb": "tt8946378",
+     "tmdb": "546554"
+    },
+    {
+     "rank": 44,
+     "title": "Spider-Man: Un nuevo universo",
+     "year": 2018,
+     "imdb": "tt4633694",
+     "tmdb": "324857"
+    },
+    {
+     "rank": 45,
+     "title": "Un puente hacia Terabithia",
+     "year": 2007,
+     "imdb": "tt0398808",
+     "tmdb": "1265"
+    },
+    {
+     "rank": 46,
+     "title": "Spider-Man: No Way Home",
+     "year": 2021,
+     "imdb": "tt10872600",
+     "tmdb": "634649"
+    },
+    {
+     "rank": 47,
+     "title": "1917",
+     "year": 2019,
+     "imdb": "tt8579674",
+     "tmdb": "530915"
+    },
+    {
+     "rank": 48,
+     "title": "Donnie Darko",
+     "year": 2001,
+     "imdb": "tt0246578",
+     "tmdb": "141"
+    },
+    {
+     "rank": 49,
+     "title": "Jugada Maestra",
+     "year": 2026,
+     "imdb": "tt4357198",
+     "tmdb": "467905"
+    },
+    {
+     "rank": 50,
+     "title": "La hermanastra fea",
+     "year": 2025,
+     "imdb": "tt29344903",
+     "tmdb": "1284120"
+    },
+    {
+     "rank": 51,
+     "title": "Dunkerque",
+     "year": 2017,
+     "imdb": "tt5013056",
+     "tmdb": "374720"
+    },
+    {
+     "rank": 52,
+     "title": "Supergirl",
+     "year": 2026,
+     "imdb": "tt8814476",
+     "tmdb": "1081003"
+    },
+    {
+     "rank": 53,
+     "title": "La infiltrada",
+     "year": 2024,
+     "imdb": "tt29270150",
+     "tmdb": "1215185"
+    },
+    {
+     "rank": 54,
+     "title": "Magnolia",
+     "year": 1999,
+     "imdb": "tt0175880",
+     "tmdb": "334"
+    },
+    {
+     "rank": 55,
+     "title": "Troya",
+     "year": 2004,
+     "imdb": "tt0332452",
+     "tmdb": "652"
+    },
+    {
+     "rank": 56,
+     "title": "El día de la bestia",
+     "year": 1995,
+     "imdb": "tt0112922",
+     "tmdb": "10722"
+    },
+    {
+     "rank": 57,
+     "title": "Batman Begins",
+     "year": 2005,
+     "imdb": "tt0372784",
+     "tmdb": "272"
+    },
+    {
+     "rank": 58,
+     "title": "El clan de hierro",
+     "year": 2023,
+     "imdb": "tt21064584",
+     "tmdb": "850165"
+    },
+    {
+     "rank": 59,
+     "title": "Expediente Warren",
+     "year": 2013,
+     "imdb": "tt1457767",
+     "tmdb": "138843"
+    },
+    {
+     "rank": 60,
+     "title": "El último samurái",
+     "year": 2003,
+     "imdb": "tt0325710",
+     "tmdb": "616"
+    }
+   ],
+   "show": [
+    {
+     "rank": 1,
+     "title": "Infamia",
+     "year": 2026,
+     "imdb": "tt40225961",
+     "tmdb": "315222"
+    },
+    {
+     "rank": 2,
+     "title": "La edad dorada",
+     "year": 2022,
+     "imdb": "tt4406178",
+     "tmdb": "81723"
+    },
+    {
+     "rank": 3,
+     "title": "The Good Daughter",
+     "year": 2026,
+     "imdb": "tt31842126",
+     "tmdb": "249565"
+    },
+    {
+     "rank": 4,
+     "title": "Furia",
+     "year": 2025,
+     "imdb": "tt32327588",
+     "tmdb": "280880"
+    },
+    {
+     "rank": 5,
+     "title": "From",
+     "year": 2022,
+     "imdb": "tt9813792",
+     "tmdb": "124364"
+    },
+    {
+     "rank": 6,
+     "title": "Cormoran Strike (C.B. Strike)",
+     "year": 2017,
+     "imdb": "tt4276618",
+     "tmdb": "72748"
+    },
+    {
+     "rank": 7,
+     "title": "De puntillas",
+     "year": 2026,
+     "imdb": "tt35768911",
+     "tmdb": "286617"
+    },
+    {
+     "rank": 8,
+     "title": "Los ensayos",
+     "year": 2022,
+     "imdb": "tt10802170",
+     "tmdb": "204284"
+    },
+    {
+     "rank": 9,
+     "title": "Crystal Lake",
+     "year": 2026,
+     "imdb": "tt23148340",
+     "tmdb": "213562"
+    },
+    {
+     "rank": 10,
+     "title": "La casa del dragón",
+     "year": 2022,
+     "imdb": "tt11198330",
+     "tmdb": "94997"
+    },
+    {
+     "rank": 11,
+     "title": "Friends",
+     "year": 1994,
+     "imdb": "tt0108778",
+     "tmdb": "1668"
+    },
+    {
+     "rank": 12,
+     "title": "Fargo",
+     "year": 2014,
+     "imdb": "tt2802850",
+     "tmdb": "60622"
+    },
+    {
+     "rank": 13,
+     "title": " The Pitt",
+     "year": 2025,
+     "imdb": "tt31938062",
+     "tmdb": "250307"
+    },
+    {
+     "rank": 14,
+     "title": "Yaga",
+     "year": 2026,
+     "imdb": "tt39980704",
+     "tmdb": "314360"
+    },
+    {
+     "rank": 15,
+     "title": "El primer matrimonio de Georgie y Mandy",
+     "year": 2024,
+     "imdb": "tt31589662",
+     "tmdb": "243875"
+    },
+    {
+     "rank": 16,
+     "title": "Big Bang",
+     "year": 2007,
+     "imdb": "tt0898266",
+     "tmdb": "1418"
+    },
+    {
+     "rank": 17,
+     "title": "El mentalista",
+     "year": 2008,
+     "imdb": "tt1196946",
+     "tmdb": "5920"
+    },
+    {
+     "rank": 18,
+     "title": "DTF St. Louis",
+     "year": 2026,
+     "imdb": "tt34385331",
+     "tmdb": "206828"
+    },
+    {
+     "rank": 19,
+     "title": "Los Soprano",
+     "year": 1999,
+     "imdb": "tt0141842",
+     "tmdb": "1398"
+    },
+    {
+     "rank": 20,
+     "title": "El caballero de los Siete Reinos",
+     "year": 2026,
+     "imdb": "tt27497448",
+     "tmdb": "224372"
+    },
+    {
+     "rank": 21,
+     "title": "Years and Years",
+     "year": 2019,
+     "imdb": "tt8694364",
+     "tmdb": "87104"
+    },
+    {
+     "rank": 22,
+     "title": "Bajo escucha",
+     "year": 2002,
+     "imdb": "tt0306414",
+     "tmdb": "1438"
+    },
+    {
+     "rank": 23,
+     "title": "Juego de tronos",
+     "year": 2011,
+     "imdb": "tt0944947",
+     "tmdb": "1399"
+    },
+    {
+     "rank": 24,
+     "title": "Noche de Paz",
+     "year": 2026,
+     "imdb": null,
+     "tmdb": "305245"
+    },
+    {
+     "rank": 25,
+     "title": "The Night Of. Un juicio a la justicia",
+     "year": 2016,
+     "imdb": "tt2401256",
+     "tmdb": "66276"
+    },
+    {
+     "rank": 26,
+     "title": "True Detective: Noche polar",
+     "year": 2014,
+     "imdb": "tt2356777",
+     "tmdb": "46648"
+    },
+    {
+     "rank": 27,
+     "title": "Hermanos de sangre",
+     "year": 2001,
+     "imdb": "tt0185906",
+     "tmdb": "4613"
+    },
+    {
+     "rank": 28,
+     "title": "Rick & Morty",
+     "year": 2013,
+     "imdb": "tt2861424",
+     "tmdb": "60625"
+    },
+    {
+     "rank": 29,
+     "title": "Los hombres del SAS",
+     "year": 2022,
+     "imdb": "tt10405370",
+     "tmdb": "93870"
+    },
+    {
+     "rank": 30,
+     "title": "Sobrenatural",
+     "year": 2005,
+     "imdb": "tt0460681",
+     "tmdb": "1622"
+    },
+    {
+     "rank": 31,
+     "title": "Shameless ",
+     "year": 2011,
+     "imdb": "tt1586680",
+     "tmdb": "34307"
+    },
+    {
+     "rank": 32,
+     "title": "Linternas",
+     "year": 2026,
+     "imdb": "tt26545992",
+     "tmdb": "95350"
+    },
+    {
+     "rank": 33,
+     "title": "Dune: La profecía",
+     "year": 2024,
+     "imdb": "tt10466872",
+     "tmdb": "90228"
+    },
+    {
+     "rank": 34,
+     "title": "El cuento de la criada",
+     "year": 2017,
+     "imdb": "tt5834204",
+     "tmdb": "69478"
+    },
+    {
+     "rank": 35,
+     "title": "Succession",
+     "year": 2018,
+     "imdb": "tt7660850",
+     "tmdb": "76331"
+    },
+    {
+     "rank": 36,
+     "title": "Hombre a Medias",
+     "year": 2026,
+     "imdb": "tt32767294",
+     "tmdb": "257994"
+    },
+    {
+     "rank": 37,
+     "title": "The Leftovers",
+     "year": 2014,
+     "imdb": "tt2699128",
+     "tmdb": "54344"
+    },
+    {
+     "rank": 38,
+     "title": "Euphoria",
+     "year": 2019,
+     "imdb": "tt8772296",
+     "tmdb": "85552"
+    },
+    {
+     "rank": 39,
+     "title": "Ravalear",
+     "year": 2026,
+     "imdb": "tt35509002",
+     "tmdb": "282696"
+    },
+    {
+     "rank": 40,
+     "title": "Chernobyl",
+     "year": 2019,
+     "imdb": "tt7366338",
+     "tmdb": "87108"
+    },
+    {
+     "rank": 41,
+     "title": " The White Lotus",
+     "year": 2021,
+     "imdb": "tt13406094",
+     "tmdb": "111803"
+    },
+    {
+     "rank": 42,
+     "title": "Banshee",
+     "year": 2013,
+     "imdb": "tt2017109",
+     "tmdb": "41727"
+    },
+    {
+     "rank": 43,
+     "title": "Youth",
+     "year": 2026,
+     "imdb": "tt35949226",
+     "tmdb": "285418"
+    },
+    {
+     "rank": 44,
+     "title": "Hacks",
+     "year": 2021,
+     "imdb": "tt11815682",
+     "tmdb": "124101"
+    },
+    {
+     "rank": 45,
+     "title": "The Last of Us",
+     "year": 2023,
+     "imdb": "tt3581920",
+     "tmdb": "100088"
+    },
+    {
+     "rank": 46,
+     "title": "La amiga estupenda",
+     "year": 2018,
+     "imdb": "tt7278862",
+     "tmdb": "78154"
+    },
+    {
+     "rank": 47,
+     "title": "Lo que hacemos en las sombras",
+     "year": 2019,
+     "imdb": "tt7908628",
+     "tmdb": "83631"
+    },
+    {
+     "rank": 48,
+     "title": "Fringe (Al límite)",
+     "year": 2008,
+     "imdb": "tt1119644",
+     "tmdb": "1705"
+    },
+    {
+     "rank": 49,
+     "title": "Crónicas vampíricas",
+     "year": 2009,
+     "imdb": "tt1405406",
+     "tmdb": "18165"
+    },
+    {
+     "rank": 50,
+     "title": "Big Little Lies",
+     "year": 2017,
+     "imdb": "tt3920596",
+     "tmdb": "66292"
+    },
+    {
+     "rank": 51,
+     "title": "Industry",
+     "year": 2020,
+     "imdb": "tt7671070",
+     "tmdb": "90812"
+    },
+    {
+     "rank": 52,
+     "title": "Ciudad de Dios: La lucha sigue",
+     "year": 2024,
+     "imdb": "tt27535062",
+     "tmdb": "223397"
+    },
+    {
+     "rank": 53,
+     "title": "Roma",
+     "year": 2005,
+     "imdb": "tt0384766",
+     "tmdb": "1891"
+    },
+    {
+     "rank": 54,
+     "title": "Yegua de Easttown",
+     "year": 2021,
+     "imdb": "tt10155688",
+     "tmdb": "115004"
+    },
+    {
+     "rank": 55,
+     "title": "Stuart Fails to Save the Universe",
+     "year": 2026,
+     "imdb": "tt27497393",
+     "tmdb": "287620"
+    },
+    {
+     "rank": 56,
+     "title": "Sexo en Nueva York",
+     "year": 1998,
+     "imdb": "tt0159206",
+     "tmdb": "105"
+    },
+    {
+     "rank": 57,
+     "title": "Boardwalk Empire",
+     "year": 2010,
+     "imdb": "tt0979432",
+     "tmdb": "1621"
+    },
+    {
+     "rank": 58,
+     "title": "Patria",
+     "year": 2020,
+     "imdb": "tt6625730",
+     "tmdb": "85964"
+    },
+    {
+     "rank": 59,
+     "title": "Heridas abiertas",
+     "year": 2018,
+     "imdb": "tt2649356",
+     "tmdb": "70453"
+    },
+    {
+     "rank": 60,
+     "title": "Los originales",
+     "year": 2013,
+     "imdb": "tt2632424",
+     "tmdb": "46896"
+    }
+   ]
+  },
+  "prv": {
+   "movie": [
+    {
+     "rank": 1,
+     "title": "Dune",
+     "year": 2021,
+     "imdb": "tt1160419",
+     "tmdb": "438631"
+    },
+    {
+     "rank": 2,
+     "title": "Los juegos del hambre: Balada de pájaros cantores y serpientes",
+     "year": 2023,
+     "imdb": "tt10545296",
+     "tmdb": "695721"
+    },
+    {
+     "rank": 3,
+     "title": "Amor y otras drogas",
+     "year": 2010,
+     "imdb": "tt0758752",
+     "tmdb": "43347"
+    },
+    {
+     "rank": 4,
+     "title": "Asesinos natos",
+     "year": 1994,
+     "imdb": "tt0110632",
+     "tmdb": "241"
+    },
+    {
+     "rank": 5,
+     "title": "Los Juegos del Hambre: Sinsajo - Parte 1",
+     "year": 2014,
+     "imdb": "tt1951265",
+     "tmdb": "131631"
+    },
+    {
+     "rank": 6,
+     "title": "Proyecto Salvación",
+     "year": 2026,
+     "imdb": "tt12042730",
+     "tmdb": "687163"
+    },
+    {
+     "rank": 7,
+     "title": "Los Juegos del Hambre: En llamas",
+     "year": 2013,
+     "imdb": "tt1951264",
+     "tmdb": "101299"
+    },
+    {
+     "rank": 8,
+     "title": "Dune: Parte dos",
+     "year": 2024,
+     "imdb": "tt15239678",
+     "tmdb": "693134"
+    },
+    {
+     "rank": 9,
+     "title": "Song to Song",
+     "year": 2017,
+     "imdb": "tt2062700",
+     "tmdb": "330947"
+    },
+    {
+     "rank": 10,
+     "title": "Sólo el fin del mundo",
+     "year": 2016,
+     "imdb": "tt4645368",
+     "tmdb": "338189"
+    },
+    {
+     "rank": 11,
+     "title": "Love Actually",
+     "year": 2003,
+     "imdb": "tt0314331",
+     "tmdb": "508"
+    },
+    {
+     "rank": 12,
+     "title": "The Holiday (Vacaciones)",
+     "year": 2006,
+     "imdb": "tt0457939",
+     "tmdb": "1581"
+    },
+    {
+     "rank": 13,
+     "title": "La vecina de al lado",
+     "year": 2004,
+     "imdb": "tt0265208",
+     "tmdb": "10591"
+    },
+    {
+     "rank": 14,
+     "title": "El jurado",
+     "year": 2003,
+     "imdb": "tt0313542",
+     "tmdb": "11329"
+    },
+    {
+     "rank": 15,
+     "title": "Los Juegos del Hambre: Sinsajo - Parte 2",
+     "year": 2015,
+     "imdb": "tt1951266",
+     "tmdb": "131634"
+    },
+    {
+     "rank": 16,
+     "title": "La gran apuesta",
+     "year": 2015,
+     "imdb": "tt1596363",
+     "tmdb": "318846"
+    },
+    {
+     "rank": 17,
+     "title": "Hi havia una vegada a Amèrica",
+     "year": 1984,
+     "imdb": "tt0087843",
+     "tmdb": "311"
+    },
+    {
+     "rank": 18,
+     "title": "Bronca Navidad",
+     "year": 2026,
+     "imdb": "tt39316936",
+     "tmdb": "1611767"
+    },
+    {
+     "rank": 19,
+     "title": "En busca del saco mágico",
+     "year": 2026,
+     "imdb": "tt16995302",
+     "tmdb": "1137888"
+    },
+    {
+     "rank": 20,
+     "title": "Birdman o la inesperada virtud de la ignorancia",
+     "year": 2014,
+     "imdb": "tt2562232",
+     "tmdb": "194662"
+    },
+    {
+     "rank": 21,
+     "title": "Blade Runner 2049",
+     "year": 2017,
+     "imdb": "tt1856101",
+     "tmdb": "335984"
+    },
+    {
+     "rank": 22,
+     "title": "Harry Potter y la piedra filosofal",
+     "year": 2001,
+     "imdb": "tt0241527",
+     "tmdb": "671"
+    },
+    {
+     "rank": 23,
+     "title": "Blade Runner",
+     "year": 1982,
+     "imdb": "tt0083658",
+     "tmdb": "78"
+    },
+    {
+     "rank": 24,
+     "title": "Tony",
+     "year": 2026,
+     "imdb": "tt33095251",
+     "tmdb": "1329016"
+    },
+    {
+     "rank": 25,
+     "title": "Incendios",
+     "year": 2010,
+     "imdb": "tt1255953",
+     "tmdb": "46738"
+    },
+    {
+     "rank": 26,
+     "title": "Días perfectos",
+     "year": 2023,
+     "imdb": "tt27503384",
+     "tmdb": "976893"
+    },
+    {
+     "rank": 27,
+     "title": "Aniversario",
+     "year": 2025,
+     "imdb": "tt12583926",
+     "tmdb": "1126336"
+    },
+    {
+     "rank": 28,
+     "title": "Buena suerte, pásalo bien, no mueras",
+     "year": 2026,
+     "imdb": "tt1341338",
+     "tmdb": "1119449"
+    },
+    {
+     "rank": 29,
+     "title": "Orgullo y prejuicio",
+     "year": 2005,
+     "imdb": "tt0414387",
+     "tmdb": "4348"
+    },
+    {
+     "rank": 30,
+     "title": "El señor de los anillos: La comunidad del anillo",
+     "year": 2001,
+     "imdb": "tt0120737",
+     "tmdb": "120"
+    },
+    {
+     "rank": 31,
+     "title": "La mangosta",
+     "year": 2026,
+     "imdb": "tt13611778",
+     "tmdb": "1294189"
+    },
+    {
+     "rank": 32,
+     "title": "Perfectos mentirosos",
+     "year": 2026,
+     "imdb": null,
+     "tmdb": "1568060"
+    },
+    {
+     "rank": 33,
+     "title": "The Gentlemen: Los señores de la mafia",
+     "year": 2020,
+     "imdb": "tt8367814",
+     "tmdb": "522627"
+    },
+    {
+     "rank": 34,
+     "title": "La Empleada",
+     "year": 2025,
+     "imdb": "tt27543632",
+     "tmdb": "1368166"
+    },
+    {
+     "rank": 35,
+     "title": "El Grinch",
+     "year": 2000,
+     "imdb": "tt0170016",
+     "tmdb": "8871"
+    },
+    {
+     "rank": 36,
+     "title": "Dos buenos tipos",
+     "year": 2016,
+     "imdb": "tt3799694",
+     "tmdb": "290250"
+    },
+    {
+     "rank": 37,
+     "title": "Black Box: Vuelo 298",
+     "year": 2026,
+     "imdb": "tt32315584",
+     "tmdb": "1321008"
+    },
+    {
+     "rank": 38,
+     "title": "La muerte de Stalin",
+     "year": 2017,
+     "imdb": "tt4686844",
+     "tmdb": "402897"
+    },
+    {
+     "rank": 39,
+     "title": "Interestellar",
+     "year": 2014,
+     "imdb": "tt0816692",
+     "tmdb": "157336"
+    },
+    {
+     "rank": 40,
+     "title": "Rocky",
+     "year": 1976,
+     "imdb": "tt0075148",
+     "tmdb": "1366"
+    },
+    {
+     "rank": 41,
+     "title": "Marty Supreme",
+     "year": 2025,
+     "imdb": "tt32916440",
+     "tmdb": "1317288"
+    },
+    {
+     "rank": 42,
+     "title": "Eyes wide shut",
+     "year": 1999,
+     "imdb": "tt0120663",
+     "tmdb": "345"
+    },
+    {
+     "rank": 43,
+     "title": "Casino Royale",
+     "year": 2006,
+     "imdb": "tt0381061",
+     "tmdb": "36557"
+    },
+    {
+     "rank": 44,
+     "title": "Normal",
+     "year": 2026,
+     "imdb": "tt31195136",
+     "tmdb": "1242332"
+    },
+    {
+     "rank": 45,
+     "title": "El hobbit: Un viaje inesperado",
+     "year": 2012,
+     "imdb": "tt0903624",
+     "tmdb": "49051"
+    },
+    {
+     "rank": 46,
+     "title": "Las ovejas detectives",
+     "year": 2026,
+     "imdb": "tt32565993",
+     "tmdb": "1301421"
+    },
+    {
+     "rank": 47,
+     "title": "Cold War",
+     "year": 2018,
+     "imdb": "tt6543652",
+     "tmdb": "440298"
+    },
+    {
+     "rank": 48,
+     "title": "Doce hombres sin piedad",
+     "year": 1957,
+     "imdb": "tt0050083",
+     "tmdb": "389"
+    },
+    {
+     "rank": 49,
+     "title": "La desaparición",
+     "year": 1988,
+     "imdb": "tt0096163",
+     "tmdb": "8740"
+    },
+    {
+     "rank": 50,
+     "title": "The Beasts",
+     "year": 2022,
+     "imdb": "tt15006566",
+     "tmdb": "848685"
+    },
+    {
+     "rank": 51,
+     "title": "El truco final (El prestigio)",
+     "year": 2006,
+     "imdb": "tt0482571",
+     "tmdb": "1124"
+    },
+    {
+     "rank": 52,
+     "title": "Madden",
+     "year": 2026,
+     "imdb": "tt24818230",
+     "tmdb": "1131943"
+    },
+    {
+     "rank": 53,
+     "title": "El juego del asesino",
+     "year": 2019,
+     "imdb": "tt6533240",
+     "tmdb": "441282"
+    },
+    {
+     "rank": 54,
+     "title": "Matrix",
+     "year": 1999,
+     "imdb": "tt0133093",
+     "tmdb": "603"
+    },
+    {
+     "rank": 55,
+     "title": "La sustancia",
+     "year": 2024,
+     "imdb": "tt17526714",
+     "tmdb": "933260"
+    },
+    {
+     "rank": 56,
+     "title": "El Grinch",
+     "year": 2018,
+     "imdb": "tt2709692",
+     "tmdb": "360920"
+    },
+    {
+     "rank": 57,
+     "title": "El diario de Noa",
+     "year": 2004,
+     "imdb": "tt0332280",
+     "tmdb": "11036"
+    },
+    {
+     "rank": 58,
+     "title": "Cadena perpetua",
+     "year": 1994,
+     "imdb": "tt0111161",
+     "tmdb": "278"
+    },
+    {
+     "rank": 59,
+     "title": "Apocalipsis Z: Nuevo mundo",
+     "year": 2026,
+     "imdb": null,
+     "tmdb": "1507696"
+    },
+    {
+     "rank": 60,
+     "title": "Origen",
+     "year": 2010,
+     "imdb": "tt1375666",
+     "tmdb": "27205"
+    }
+   ],
+   "show": [
+    {
+     "rank": 1,
+     "title": "Blade Runner 2099",
+     "year": 2026,
+     "imdb": "tt18224594",
+     "tmdb": "171802"
+    },
+    {
+     "rank": 2,
+     "title": "El Señor de los Anillos: Los Anillos de Poder",
+     "year": 2022,
+     "imdb": "tt7631058",
+     "tmdb": "84773"
+    },
+    {
+     "rank": 3,
+     "title": "La que se avecina",
+     "year": 2007,
+     "imdb": "tt0922037",
+     "tmdb": "35338"
+    },
+    {
+     "rank": 4,
+     "title": "The Chosen (Los elegidos)",
+     "year": 2019,
+     "imdb": "tt5622316",
+     "tmdb": "85077"
+    },
+    {
+     "rank": 5,
+     "title": " Luther",
+     "year": 2010,
+     "imdb": "tt1474684",
+     "tmdb": "1426"
+    },
+    {
+     "rank": 6,
+     "title": "La Lista Final",
+     "year": 2022,
+     "imdb": "tt11743610",
+     "tmdb": "120911"
+    },
+    {
+     "rank": 7,
+     "title": "Todas las criaturas grandes y pequeñas",
+     "year": 2020,
+     "imdb": "tt10590066",
+     "tmdb": "108255"
+    },
+    {
+     "rank": 8,
+     "title": "La hora del diablo",
+     "year": 2022,
+     "imdb": "tt14379784",
+     "tmdb": "157061"
+    },
+    {
+     "rank": 9,
+     "title": "Carrie",
+     "year": 2026,
+     "imdb": "tt11540908",
+     "tmdb": "288673"
+    },
+    {
+     "rank": 10,
+     "title": "Maxton Hall: Un mundo entre nosotros",
+     "year": 2024,
+     "imdb": "tt27792190",
+     "tmdb": "250670"
+    },
+    {
+     "rank": 11,
+     "title": "Campus Drivers",
+     "year": 2026,
+     "imdb": "tt39943756",
+     "tmdb": "303044"
+    },
+    {
+     "rank": 12,
+     "title": "Reina roja",
+     "year": 2024,
+     "imdb": "tt20883126",
+     "tmdb": "203667"
+    },
+    {
+     "rank": 13,
+     "title": "Fargo",
+     "year": 2014,
+     "imdb": "tt2802850",
+     "tmdb": "60622"
+    },
+    {
+     "rank": 14,
+     "title": "Yellowstone",
+     "year": 2018,
+     "imdb": "tt4236770",
+     "tmdb": "73586"
+    },
+    {
+     "rank": 15,
+     "title": "Reacher",
+     "year": 2022,
+     "imdb": "tt9288030",
+     "tmdb": "108978"
+    },
+    {
+     "rank": 16,
+     "title": "Ataque a los titanes",
+     "year": 2013,
+     "imdb": "tt2560140",
+     "tmdb": "1429"
+    },
+    {
+     "rank": 17,
+     "title": "La oficina",
+     "year": 2005,
+     "imdb": "tt0386676",
+     "tmdb": "2316"
+    },
+    {
+     "rank": 18,
+     "title": "Joya Sagrada",
+     "year": 2026,
+     "imdb": "tt41939482",
+     "tmdb": "258862"
+    },
+    {
+     "rank": 19,
+     "title": "El mentalista",
+     "year": 2008,
+     "imdb": "tt1196946",
+     "tmdb": "5920"
+    },
+    {
+     "rank": 20,
+     "title": "Chicago Fire",
+     "year": 2012,
+     "imdb": "tt2261391",
+     "tmdb": "44006"
+    },
+    {
+     "rank": 21,
+     "title": "Taboo",
+     "year": 2017,
+     "imdb": "tt3647998",
+     "tmdb": "65708"
+    },
+    {
+     "rank": 22,
+     "title": "The Night Of. Un juicio a la justicia",
+     "year": 2016,
+     "imdb": "tt2401256",
+     "tmdb": "66276"
+    },
+    {
+     "rank": 23,
+     "title": "Hermanos de sangre",
+     "year": 2001,
+     "imdb": "tt0185906",
+     "tmdb": "4613"
+    },
+    {
+     "rank": 24,
+     "title": "Off Campus",
+     "year": 2026,
+     "imdb": "tt33546863",
+     "tmdb": "273240"
+    },
+    {
+     "rank": 25,
+     "title": "Chicago Med",
+     "year": 2015,
+     "imdb": "tt4655480",
+     "tmdb": "62650"
+    },
+    {
+     "rank": 26,
+     "title": "Expediente X",
+     "year": 1993,
+     "imdb": "tt0106179",
+     "tmdb": "4087"
+    },
+    {
+     "rank": 27,
+     "title": "Sobrenatural",
+     "year": 2005,
+     "imdb": "tt0460681",
+     "tmdb": "1622"
+    },
+    {
+     "rank": 28,
+     "title": "Orgullo y prejuicio",
+     "year": 1995,
+     "imdb": "tt0112130",
+     "tmdb": "1457"
+    },
+    {
+     "rank": 29,
+     "title": "Shameless ",
+     "year": 2011,
+     "imdb": "tt1586680",
+     "tmdb": "34307"
+    },
+    {
+     "rank": 30,
+     "title": "The Boys",
+     "year": 2019,
+     "imdb": "tt1190634",
+     "tmdb": "76479"
+    },
+    {
+     "rank": 31,
+     "title": "El cuento de la criada",
+     "year": 2017,
+     "imdb": "tt5834204",
+     "tmdb": "69478"
+    },
+    {
+     "rank": 32,
+     "title": "Chicago PD",
+     "year": 2014,
+     "imdb": "tt2805096",
+     "tmdb": "58841"
+    },
+    {
+     "rank": 33,
+     "title": "Las chicas Gilmore",
+     "year": 2000,
+     "imdb": "tt0238784",
+     "tmdb": "4586"
+    },
+    {
+     "rank": 34,
+     "title": "Sterling Point",
+     "year": 2026,
+     "imdb": "tt35618070",
+     "tmdb": "283297"
+    },
+    {
+     "rank": 35,
+     "title": "La embajada",
+     "year": 2016,
+     "imdb": "tt5266278",
+     "tmdb": "65536"
+    },
+    {
+     "rank": 36,
+     "title": "Merlí",
+     "year": 2015,
+     "imdb": "tt4580372",
+     "tmdb": "62914"
+    },
+    {
+     "rank": 37,
+     "title": "This is Us",
+     "year": 2016,
+     "imdb": "tt5555260",
+     "tmdb": "67136"
+    },
+    {
+     "rank": 38,
+     "title": "Ley y orden: UVE",
+     "year": 1999,
+     "imdb": "tt0203259",
+     "tmdb": "2734"
+    },
+    {
+     "rank": 39,
+     "title": "Banshee",
+     "year": 2013,
+     "imdb": "tt2017109",
+     "tmdb": "41727"
+    },
+    {
+     "rank": 40,
+     "title": "Fleabag",
+     "year": 2016,
+     "imdb": "tt5687612",
+     "tmdb": "67070"
+    },
+    {
+     "rank": 41,
+     "title": "Broadchurch",
+     "year": 2013,
+     "imdb": "tt2249364",
+     "tmdb": "1427"
+    },
+    {
+     "rank": 42,
+     "title": "Navy: Investigación criminal",
+     "year": 2003,
+     "imdb": "tt0364845",
+     "tmdb": "4614"
+    },
+    {
+     "rank": 43,
+     "title": "Peaky Blinders",
+     "year": 2013,
+     "imdb": "tt2442560",
+     "tmdb": "60574"
+    },
+    {
+     "rank": 44,
+     "title": "Fallout",
+     "year": 2024,
+     "imdb": "tt12637874",
+     "tmdb": "106379"
+    },
+    {
+     "rank": 45,
+     "title": "The Walking Dead",
+     "year": 2010,
+     "imdb": "tt1520211",
+     "tmdb": "1402"
+    },
+    {
+     "rank": 46,
+     "title": "Jujutsu Kaisen",
+     "year": 2020,
+     "imdb": "tt12343534",
+     "tmdb": "95479"
+    },
+    {
+     "rank": 47,
+     "title": "Un equipo llamado España: Campeones del mundo",
+     "year": 2026,
+     "imdb": "tt53139752",
+     "tmdb": "345397"
+    },
+    {
+     "rank": 48,
+     "title": "Vigilados, Person of Interest",
+     "year": 2011,
+     "imdb": "tt1839578",
+     "tmdb": "1411"
+    },
+    {
+     "rank": 49,
+     "title": "DOC (IT)",
+     "year": 2020,
+     "imdb": "tt11876490",
+     "tmdb": "101048"
+    },
+    {
+     "rank": 50,
+     "title": "El joven Sheldon",
+     "year": 2017,
+     "imdb": "tt6226232",
+     "tmdb": "71728"
+    },
+    {
+     "rank": 51,
+     "title": "Un equipo llamado España. El camino hacia la cuarta",
+     "year": 2024,
+     "imdb": "tt34901924",
+     "tmdb": "278373"
+    },
+    {
+     "rank": 52,
+     "title": "Bates Motel",
+     "year": 2013,
+     "imdb": "tt2188671",
+     "tmdb": "46786"
+    },
+    {
+     "rank": 53,
+     "title": "Catedrales",
+     "year": 2026,
+     "imdb": "tt44600168",
+     "tmdb": "330302"
+    },
+    {
+     "rank": 54,
+     "title": "Guardians de la nit: Kimetsu no Yaiba",
+     "year": 2019,
+     "imdb": "tt9335498",
+     "tmdb": "85937"
+    },
+    {
+     "rank": 55,
+     "title": "Fringe (Al límite)",
+     "year": 2008,
+     "imdb": "tt1119644",
+     "tmdb": "1705"
+    },
+    {
+     "rank": 56,
+     "title": "Mujeres desesperadas",
+     "year": 2004,
+     "imdb": "tt0410975",
+     "tmdb": "693"
+    },
+    {
+     "rank": 57,
+     "title": "La caza",
+     "year": 2019,
+     "imdb": "tt8787372",
+     "tmdb": "87919"
+    },
+    {
+     "rank": 58,
+     "title": "Crónicas vampíricas",
+     "year": 2009,
+     "imdb": "tt1405406",
+     "tmdb": "18165"
+    },
+    {
+     "rank": 59,
+     "title": "The Expanse",
+     "year": 2015,
+     "imdb": "tt3230854",
+     "tmdb": "63639"
+    },
+    {
+     "rank": 60,
+     "title": "Cochinas",
+     "year": 2026,
+     "imdb": "tt32974250",
+     "tmdb": "258842"
+    }
+   ]
+  },
+  "dnp": {
+   "movie": [
+    {
+     "rank": 1,
+     "title": "La constelación del perro",
+     "year": 2026,
+     "imdb": "tt21285562",
+     "tmdb": "1384216"
+    },
+    {
+     "rank": 2,
+     "title": "Solo en casa",
+     "year": 1990,
+     "imdb": "tt0099785",
+     "tmdb": "771"
+    },
+    {
+     "rank": 3,
+     "title": "Los padres de ella",
+     "year": 2000,
+     "imdb": "tt0212338",
+     "tmdb": "1597"
+    },
+    {
+     "rank": 4,
+     "title": "Vengadores: Endgame Encore",
+     "year": 2026,
+     "imdb": null,
+     "tmdb": "1786842"
+    },
+    {
+     "rank": 5,
+     "title": "El señor de los anillos: La comunidad del anillo",
+     "year": 2001,
+     "imdb": "tt0120737",
+     "tmdb": "120"
+    },
+    {
+     "rank": 6,
+     "title": "El Grinch",
+     "year": 2000,
+     "imdb": "tt0170016",
+     "tmdb": "8871"
+    },
+    {
+     "rank": 7,
+     "title": "Jungla de cristal",
+     "year": 1988,
+     "imdb": "tt0095016",
+     "tmdb": "562"
+    },
+    {
+     "rank": 8,
+     "title": "Ahora los padres son ellos",
+     "year": 2010,
+     "imdb": "tt0970866",
+     "tmdb": "39451"
+    },
+    {
+     "rank": 9,
+     "title": "Vengadores: Endgame",
+     "year": 2019,
+     "imdb": "tt4154796",
+     "tmdb": "299534"
+    },
+    {
+     "rank": 10,
+     "title": "El corredor del laberinto",
+     "year": 2014,
+     "imdb": "tt1790864",
+     "tmdb": "198663"
+    },
+    {
+     "rank": 11,
+     "title": "Toy Story 5",
+     "year": 2026,
+     "imdb": "tt29355505",
+     "tmdb": "1084244"
+    },
+    {
+     "rank": 12,
+     "title": "Polar Express",
+     "year": 2004,
+     "imdb": "tt0338348",
+     "tmdb": "5255"
+    },
+    {
+     "rank": 13,
+     "title": "Los Cuatro Fantásticos: Primeros pasos",
+     "year": 2025,
+     "imdb": "tt10676052",
+     "tmdb": "617126"
+    },
+    {
+     "rank": 14,
+     "title": "Thunderbolts*",
+     "year": 2025,
+     "imdb": "tt20969586",
+     "tmdb": "986056"
+    },
+    {
+     "rank": 15,
+     "title": "Un lugar tranquilo",
+     "year": 2018,
+     "imdb": "tt6644200",
+     "tmdb": "447332"
+    },
+    {
+     "rank": 16,
+     "title": "SEND HELP (Enviad ayuda)",
+     "year": 2026,
+     "imdb": "tt8036976",
+     "tmdb": "1198994"
+    },
+    {
+     "rank": 17,
+     "title": "El Grinch",
+     "year": 2018,
+     "imdb": "tt2709692",
+     "tmdb": "360920"
+    },
+    {
+     "rank": 18,
+     "title": "Elf",
+     "year": 2003,
+     "imdb": "tt0319343",
+     "tmdb": "10719"
+    },
+    {
+     "rank": 19,
+     "title": "Un padre en apuros",
+     "year": 1996,
+     "imdb": "tt0116705",
+     "tmdb": "9279"
+    },
+    {
+     "rank": 20,
+     "title": "Mientras dormías",
+     "year": 1995,
+     "imdb": "tt0114924",
+     "tmdb": "2064"
+    },
+    {
+     "rank": 21,
+     "title": "Tres anuncios en las afueras",
+     "year": 2017,
+     "imdb": "tt5027774",
+     "tmdb": "359940"
+    },
+    {
+     "rank": 22,
+     "title": "Pesadilla antes de Navidad",
+     "year": 1993,
+     "imdb": "tt0107688",
+     "tmdb": "9479"
+    },
+    {
+     "rank": 23,
+     "title": "Vengadores",
+     "year": 2012,
+     "imdb": "tt0848228",
+     "tmdb": "24428"
+    },
+    {
+     "rank": 24,
+     "title": "Vengadores: Infinity War",
+     "year": 2018,
+     "imdb": "tt4154756",
+     "tmdb": "299536"
+    },
+    {
+     "rank": 25,
+     "title": "Aniquilación",
+     "year": 2018,
+     "imdb": "tt2798920",
+     "tmdb": "300668"
+    },
+    {
+     "rank": 26,
+     "title": "Los padres de él",
+     "year": 2004,
+     "imdb": "tt0290002",
+     "tmdb": "693"
+    },
+    {
+     "rank": 27,
+     "title": "Star Wars: The Mandalorian and Grogu",
+     "year": 2026,
+     "imdb": "tt30825738",
+     "tmdb": "1228710"
+    },
+    {
+     "rank": 28,
+     "title": "Cuento de Navidad",
+     "year": 2009,
+     "imdb": "tt1067106",
+     "tmdb": "17979"
+    },
+    {
+     "rank": 29,
+     "title": "Solo en casa 2: Perdido en Nueva York",
+     "year": 1992,
+     "imdb": "tt0104431",
+     "tmdb": "772"
+    },
+    {
+     "rank": 30,
+     "title": "Almas en pena de Inisherin",
+     "year": 2022,
+     "imdb": "tt11813216",
+     "tmdb": "674324"
+    },
+    {
+     "rank": 31,
+     "title": "Figuras ocultas",
+     "year": 2016,
+     "imdb": "tt4846340",
+     "tmdb": "381284"
+    },
+    {
+     "rank": 32,
+     "title": "El diablo viste de Prada 2",
+     "year": 2026,
+     "imdb": "tt33612209",
+     "tmdb": "1314481"
+    },
+    {
+     "rank": 33,
+     "title": "X-Men",
+     "year": 2000,
+     "imdb": "tt0120903",
+     "tmdb": "36657"
+    },
+    {
+     "rank": 34,
+     "title": "La vida secreta de Walter Mitty",
+     "year": 2013,
+     "imdb": "tt0359950",
+     "tmdb": "116745"
+    },
+    {
+     "rank": 35,
+     "title": "La joya de la familia",
+     "year": 2005,
+     "imdb": "tt0356680",
+     "tmdb": "9043"
+    },
+    {
+     "rank": 36,
+     "title": "El señor de los anillos: El retorno del rey",
+     "year": 2003,
+     "imdb": "tt0167260",
+     "tmdb": "122"
+    },
+    {
+     "rank": 37,
+     "title": "Holiday Ever After: Un deseo de Navidad en Disney",
+     "year": 2026,
+     "imdb": "tt39126701",
+     "tmdb": "1594516"
+    },
+    {
+     "rank": 38,
+     "title": "Pequeña Miss Sunshine",
+     "year": 2006,
+     "imdb": "tt0449059",
+     "tmdb": "773"
+    },
+    {
+     "rank": 39,
+     "title": "El sexto sentido",
+     "year": 1999,
+     "imdb": "tt0167404",
+     "tmdb": "745"
+    },
+    {
+     "rank": 40,
+     "title": "Los Teleñecos en Cuento de Navidad",
+     "year": 1992,
+     "imdb": "tt0104940",
+     "tmdb": "10437"
+    },
+    {
+     "rank": 41,
+     "title": "El club de los poetas muertos",
+     "year": 1989,
+     "imdb": "tt0097165",
+     "tmdb": "207"
+    },
+    {
+     "rank": 42,
+     "title": "Un don excepcional",
+     "year": 2017,
+     "imdb": "tt4481414",
+     "tmdb": "400928"
+    },
+    {
+     "rank": 43,
+     "title": "El reino de los cielos",
+     "year": 2005,
+     "imdb": "tt0320661",
+     "tmdb": "1495"
+    },
+    {
+     "rank": 44,
+     "title": "10 razones para odiarte",
+     "year": 1999,
+     "imdb": "tt0147800",
+     "tmdb": "4951"
+    },
+    {
+     "rank": 45,
+     "title": "Las crónicas de Narnia: El león, la bruja y el armario",
+     "year": 2005,
+     "imdb": "tt0363771",
+     "tmdb": "411"
+    },
+    {
+     "rank": 46,
+     "title": "Spider-Man: Un nuevo universo",
+     "year": 2018,
+     "imdb": "tt4633694",
+     "tmdb": "324857"
+    },
+    {
+     "rank": 47,
+     "title": "Jumanji",
+     "year": 1995,
+     "imdb": "tt0113497",
+     "tmdb": "8844"
+    },
+    {
+     "rank": 48,
+     "title": "Rental Family (Familia de alquiler)",
+     "year": 2025,
+     "imdb": "tt14142060",
+     "tmdb": "1208348"
+    },
+    {
+     "rank": 49,
+     "title": "Deadpool y Lobezno",
+     "year": 2024,
+     "imdb": "tt6263850",
+     "tmdb": "533535"
+    },
+    {
+     "rank": 50,
+     "title": "Spider-Man: No Way Home",
+     "year": 2021,
+     "imdb": "tt10872600",
+     "tmdb": "634649"
+    },
+    {
+     "rank": 51,
+     "title": "Minority Report: Sentencia previa",
+     "year": 2002,
+     "imdb": "tt0181689",
+     "tmdb": "180"
+    },
+    {
+     "rank": 52,
+     "title": "Titanic 3D",
+     "year": 1997,
+     "imdb": "tt0120338",
+     "tmdb": "597"
+    },
+    {
+     "rank": 53,
+     "title": "La casa oscura",
+     "year": 2021,
+     "imdb": "tt9731534",
+     "tmdb": "547565"
+    },
+    {
+     "rank": 54,
+     "title": "El gran showman",
+     "year": 2017,
+     "imdb": "tt1485796",
+     "tmdb": "316029"
+    },
+    {
+     "rank": 55,
+     "title": "Jumanji: Bienvenidos a la jungla",
+     "year": 2017,
+     "imdb": "tt2283362",
+     "tmdb": "353486"
+    },
+    {
+     "rank": 56,
+     "title": "Avatar: Fuego y ceniza",
+     "year": 2025,
+     "imdb": "tt1757678",
+     "tmdb": "83533"
+    },
+    {
+     "rank": 57,
+     "title": "Noelle",
+     "year": 2019,
+     "imdb": "tt5097410",
+     "tmdb": "454467"
+    },
+    {
+     "rank": 58,
+     "title": "El retorno de las brujas",
+     "year": 1993,
+     "imdb": "tt0107120",
+     "tmdb": "10439"
+    },
+    {
+     "rank": 59,
+     "title": "Viernes 13",
+     "year": 2009,
+     "imdb": "tt0758746",
+     "tmdb": "13207"
+    },
+    {
+     "rank": 60,
+     "title": "Coco",
+     "year": 2017,
+     "imdb": "tt2380307",
+     "tmdb": "354912"
+    }
+   ],
+   "show": [
+    {
+     "rank": 1,
+     "title": "Caldas: El último barco",
+     "year": 2026,
+     "imdb": "tt39000685",
+     "tmdb": "322961"
+    },
+    {
+     "rank": 2,
+     "title": "VisionQuest",
+     "year": 2026,
+     "imdb": "tt23112594",
+     "tmdb": "213375"
+    },
+    {
+     "rank": 3,
+     "title": "La que se avecina",
+     "year": 2007,
+     "imdb": "tt0922037",
+     "tmdb": "35338"
+    },
+    {
+     "rank": 4,
+     "title": "Percy Jackson y los dioses del Olimpo",
+     "year": 2023,
+     "imdb": "tt12324366",
+     "tmdb": "103540"
+    },
+    {
+     "rank": 5,
+     "title": "Solo Asesinatos En El Edificio",
+     "year": 2021,
+     "imdb": "tt11691774",
+     "tmdb": "107113"
+    },
+    {
+     "rank": 6,
+     "title": "The Dropout: Auge y caída de Elizabeth Holmes",
+     "year": 2022,
+     "imdb": "tt10166622",
+     "tmdb": "122066"
+    },
+    {
+     "rank": 7,
+     "title": "Anatomía de Grey",
+     "year": 2005,
+     "imdb": "tt0413573",
+     "tmdb": "1416"
+    },
+    {
+     "rank": 8,
+     "title": "One Piece",
+     "year": 1999,
+     "imdb": "tt0388629",
+     "tmdb": "37854"
+    },
+    {
+     "rank": 9,
+     "title": "9-1-1",
+     "year": 2018,
+     "imdb": "tt7235466",
+     "tmdb": "75219"
+    },
+    {
+     "rank": 10,
+     "title": "La oficina",
+     "year": 2005,
+     "imdb": "tt0386676",
+     "tmdb": "2316"
+    },
+    {
+     "rank": 11,
+     "title": "Física o química: La nueva generación",
+     "year": 2025,
+     "imdb": "tt32485172",
+     "tmdb": "242871"
+    },
+    {
+     "rank": 12,
+     "title": "El Novato",
+     "year": 2018,
+     "imdb": "tt7587890",
+     "tmdb": "79744"
+    },
+    {
+     "rank": 13,
+     "title": "Loki",
+     "year": 2021,
+     "imdb": "tt9140554",
+     "tmdb": "84958"
+    },
+    {
+     "rank": 14,
+     "title": "Farsante",
+     "year": 2026,
+     "imdb": "tt21952924",
+     "tmdb": "275139"
+    },
+    {
+     "rank": 15,
+     "title": "Furious",
+     "year": 2026,
+     "imdb": "tt36303968",
+     "tmdb": "287238"
+    },
+    {
+     "rank": 16,
+     "title": "Embrujadas",
+     "year": 1998,
+     "imdb": "tt0158552",
+     "tmdb": "1981"
+    },
+    {
+     "rank": 17,
+     "title": "El oso",
+     "year": 2022,
+     "imdb": "tt14452776",
+     "tmdb": "136315"
+    },
+    {
+     "rank": 18,
+     "title": "Tracker",
+     "year": 2024,
+     "imdb": "tt13875494",
+     "tmdb": "211288"
+    },
+    {
+     "rank": 19,
+     "title": "Rivales",
+     "year": 2024,
+     "imdb": "tt21906238",
+     "tmdb": "208921"
+    },
+    {
+     "rank": 20,
+     "title": "American Horror Story",
+     "year": 2011,
+     "imdb": "tt1844624",
+     "tmdb": "1413"
+    },
+    {
+     "rank": 21,
+     "title": "Dragon Ball Super: Beerus",
+     "year": 2026,
+     "imdb": "tt39395275",
+     "tmdb": "312359"
+    },
+    {
+     "rank": 22,
+     "title": "Cómo conocí a vuestra madre",
+     "year": 2005,
+     "imdb": "tt0460649",
+     "tmdb": "1100"
+    },
+    {
+     "rank": 23,
+     "title": "La emperatriz divorciada",
+     "year": 2026,
+     "imdb": null,
+     "tmdb": "279246"
+    },
+    {
+     "rank": 24,
+     "title": "Scrubs",
+     "year": 2026,
+     "imdb": "tt40197357",
+     "tmdb": "295778"
+    },
+    {
+     "rank": 25,
+     "title": "Perdidos",
+     "year": 2004,
+     "imdb": "tt0411008",
+     "tmdb": "4607"
+    },
+    {
+     "rank": 26,
+     "title": "Adultos",
+     "year": 2025,
+     "imdb": "tt33049767",
+     "tmdb": "260458"
+    },
+    {
+     "rank": 27,
+     "title": "Expediente X",
+     "year": 1993,
+     "imdb": "tt0106179",
+     "tmdb": "4087"
+    },
+    {
+     "rank": 28,
+     "title": "Los Simpson",
+     "year": 1989,
+     "imdb": "tt0096697",
+     "tmdb": "456"
+    },
+    {
+     "rank": 29,
+     "title": "El cuento de la criada",
+     "year": 2017,
+     "imdb": "tt5834204",
+     "tmdb": "69478"
+    },
+    {
+     "rank": 30,
+     "title": "High Potential: Detective Inesperada",
+     "year": 2024,
+     "imdb": "tt22091076",
+     "tmdb": "226637"
+    },
+    {
+     "rank": 31,
+     "title": "Will Trent: Agente Especial",
+     "year": 2023,
+     "imdb": "tt17543592",
+     "tmdb": "208569"
+    },
+    {
+     "rank": 32,
+     "title": "Las chicas Gilmore",
+     "year": 2000,
+     "imdb": "tt0238784",
+     "tmdb": "4586"
+    },
+    {
+     "rank": 33,
+     "title": " Mad Men",
+     "year": 2007,
+     "imdb": "tt0804503",
+     "tmdb": "1104"
+    },
+    {
+     "rank": 34,
+     "title": "Paradise",
+     "year": 2025,
+     "imdb": null,
+     "tmdb": "245927"
+    },
+    {
+     "rank": 35,
+     "title": "R.J. Decker: Investigador privado",
+     "year": 2026,
+     "imdb": "tt37063558",
+     "tmdb": "302074"
+    },
+    {
+     "rank": 36,
+     "title": "Hijos de la anarquía",
+     "year": 2008,
+     "imdb": "tt1124373",
+     "tmdb": "1409"
+    },
+    {
+     "rank": 37,
+     "title": "Todas las de la ley",
+     "year": 2025,
+     "imdb": "tt30291387",
+     "tmdb": "258742"
+    },
+    {
+     "rank": 38,
+     "title": "This is Us",
+     "year": 2016,
+     "imdb": "tt5555260",
+     "tmdb": "67136"
+    },
+    {
+     "rank": 39,
+     "title": "The Americans",
+     "year": 2013,
+     "imdb": "tt2149175",
+     "tmdb": "46533"
+    },
+    {
+     "rank": 40,
+     "title": "Ley y orden: UVE",
+     "year": 1999,
+     "imdb": "tt0203259",
+     "tmdb": "2734"
+    },
+    {
+     "rank": 41,
+     "title": "Modern Family",
+     "year": 2009,
+     "imdb": "tt1442437",
+     "tmdb": "1421"
+    },
+    {
+     "rank": 42,
+     "title": "Colegio Abbott",
+     "year": 2021,
+     "imdb": "tt14218830",
+     "tmdb": "125935"
+    },
+    {
+     "rank": 43,
+     "title": "Navy: Investigación criminal",
+     "year": 2003,
+     "imdb": "tt0364845",
+     "tmdb": "4614"
+    },
+    {
+     "rank": 44,
+     "title": "Colgados en Filadelfia",
+     "year": 2005,
+     "imdb": "tt0472954",
+     "tmdb": "2710"
+    },
+    {
+     "rank": 45,
+     "title": "Sherlock",
+     "year": 2010,
+     "imdb": "tt1475582",
+     "tmdb": "19885"
+    },
+    {
+     "rank": 46,
+     "title": " 9-1-1: Nashville",
+     "year": 2025,
+     "imdb": "tt33550053",
+     "tmdb": "284838"
+    },
+    {
+     "rank": 47,
+     "title": "The Walking Dead",
+     "year": 2010,
+     "imdb": "tt1520211",
+     "tmdb": "1402"
+    },
+    {
+     "rank": 48,
+     "title": "Jujutsu Kaisen",
+     "year": 2020,
+     "imdb": "tt12343534",
+     "tmdb": "95479"
+    },
+    {
+     "rank": 49,
+     "title": "Prison Break",
+     "year": 2005,
+     "imdb": "tt0455275",
+     "tmdb": "2288"
+    },
+    {
+     "rank": 50,
+     "title": "Verdades ocultas",
+     "year": 2025,
+     "imdb": "tt31289994",
+     "tmdb": "273247"
+    },
+    {
+     "rank": 51,
+     "title": "El encargado",
+     "year": 2022,
+     "imdb": "tt14362262",
+     "tmdb": "128306"
+    },
+    {
+     "rank": 52,
+     "title": "Shogun",
+     "year": 2024,
+     "imdb": "tt2788316",
+     "tmdb": "126308"
+    },
+    {
+     "rank": 53,
+     "title": "Mentes criminales",
+     "year": 2005,
+     "imdb": "tt0452046",
+     "tmdb": "4057"
+    },
+    {
+     "rank": 54,
+     "title": "El joven Sheldon",
+     "year": 2017,
+     "imdb": "tt6226232",
+     "tmdb": "71728"
+    },
+    {
+     "rank": 55,
+     "title": "Los testamentos",
+     "year": 2026,
+     "imdb": "tt10970762",
+     "tmdb": "287527"
+    },
+    {
+     "rank": 56,
+     "title": "My Hero Academia",
+     "year": 2016,
+     "imdb": "tt5626028",
+     "tmdb": "65930"
+    },
+    {
+     "rank": 57,
+     "title": "Daredevil: Born Again",
+     "year": 2025,
+     "imdb": "tt18923754",
+     "tmdb": "202555"
+    },
+    {
+     "rank": 58,
+     "title": "Guardians de la nit: Kimetsu no Yaiba",
+     "year": 2019,
+     "imdb": "tt9335498",
+     "tmdb": "85937"
+    },
+    {
+     "rank": 59,
+     "title": "Lo que hacemos en las sombras",
+     "year": 2019,
+     "imdb": "tt7908628",
+     "tmdb": "83631"
+    },
+    {
+     "rank": 60,
+     "title": "Mujeres desesperadas",
+     "year": 2004,
+     "imdb": "tt0410975",
+     "tmdb": "693"
+    }
+   ]
+  },
+  "mp9": {
+   "movie": [
+    {
+     "rank": 1,
+     "title": "Los juegos del hambre: Balada de pájaros cantores y serpientes",
+     "year": 2023,
+     "imdb": "tt10545296",
+     "tmdb": "695721"
+    },
+    {
+     "rank": 2,
+     "title": "Carmen y Lola",
+     "year": 2018,
+     "imdb": "tt7485508",
+     "tmdb": "519091"
+    },
+    {
+     "rank": 3,
+     "title": "El ser querido",
+     "year": 2026,
+     "imdb": "tt33451014",
+     "tmdb": "1074074"
+    },
+    {
+     "rank": 4,
+     "title": "Sangre en los labios",
+     "year": 2024,
+     "imdb": "tt19637052",
+     "tmdb": "948549"
+    },
+    {
+     "rank": 5,
+     "title": "La decisión de partir",
+     "year": 2022,
+     "imdb": "tt12477480",
+     "tmdb": "705996"
+    },
+    {
+     "rank": 6,
+     "title": "Love Actually",
+     "year": 2003,
+     "imdb": "tt0314331",
+     "tmdb": "508"
+    },
+    {
+     "rank": 7,
+     "title": "Incontrolable (I Swear)",
+     "year": 2025,
+     "imdb": "tt31514146",
+     "tmdb": "1317149"
+    },
+    {
+     "rank": 8,
+     "title": "Victoria",
+     "year": 2015,
+     "imdb": "tt4226388",
+     "tmdb": "320007"
+    },
+    {
+     "rank": 9,
+     "title": "El profesional (Léon)",
+     "year": 1994,
+     "imdb": "tt0110413",
+     "tmdb": "101"
+    },
+    {
+     "rank": 10,
+     "title": "Incendios",
+     "year": 2010,
+     "imdb": "tt1255953",
+     "tmdb": "46738"
+    },
+    {
+     "rank": 11,
+     "title": "Orgullo y prejuicio",
+     "year": 2005,
+     "imdb": "tt0414387",
+     "tmdb": "4348"
+    },
+    {
+     "rank": 12,
+     "title": "The Gentlemen: Los señores de la mafia",
+     "year": 2020,
+     "imdb": "tt8367814",
+     "tmdb": "522627"
+    },
+    {
+     "rank": 13,
+     "title": "La muerte de Robin Hood",
+     "year": 2026,
+     "imdb": "tt32273171",
+     "tmdb": "1284465"
+    },
+    {
+     "rank": 14,
+     "title": "El quinto elemento",
+     "year": 1997,
+     "imdb": "tt0119116",
+     "tmdb": "18"
+    },
+    {
+     "rank": 15,
+     "title": "Confidencial (Black Bag)",
+     "year": 2025,
+     "imdb": "tt30988739",
+     "tmdb": "1233575"
+    },
+    {
+     "rank": 16,
+     "title": "Zona Cero",
+     "year": 2026,
+     "imdb": "tt34385135",
+     "tmdb": "1375646"
+    },
+    {
+     "rank": 17,
+     "title": "La Luz",
+     "year": 2026,
+     "imdb": "tt37676226",
+     "tmdb": "1609604"
+    },
+    {
+     "rank": 18,
+     "title": "El hombre que pudo reinar",
+     "year": 1975,
+     "imdb": "tt0073341",
+     "tmdb": "983"
+    },
+    {
+     "rank": 19,
+     "title": "Los miserables",
+     "year": 2012,
+     "imdb": "tt1707386",
+     "tmdb": "82695"
+    },
+    {
+     "rank": 20,
+     "title": "No es país para viejos",
+     "year": 2007,
+     "imdb": "tt0477348",
+     "tmdb": "6977"
+    },
+    {
+     "rank": 21,
+     "title": "Eyes wide shut",
+     "year": 1999,
+     "imdb": "tt0120663",
+     "tmdb": "345"
+    },
+    {
+     "rank": 22,
+     "title": "Margin Call",
+     "year": 2011,
+     "imdb": "tt1615147",
+     "tmdb": "50839"
+    },
+    {
+     "rank": 23,
+     "title": "Hokum",
+     "year": 2026,
+     "imdb": "tt35672862",
+     "tmdb": "1430077"
+    },
+    {
+     "rank": 24,
+     "title": "Sospechosos habituales",
+     "year": 1995,
+     "imdb": "tt0114814",
+     "tmdb": "629"
+    },
+    {
+     "rank": 25,
+     "title": "Los mundos de Coraline",
+     "year": 2009,
+     "imdb": "tt0327597",
+     "tmdb": "14836"
+    },
+    {
+     "rank": 26,
+     "title": "Núremberg",
+     "year": 2025,
+     "imdb": "tt29567915",
+     "tmdb": "1214931"
+    },
+    {
+     "rank": 27,
+     "title": "Hijos de los hombres",
+     "year": 2006,
+     "imdb": "tt0206634",
+     "tmdb": "9693"
+    },
+    {
+     "rank": 28,
+     "title": "The Beasts",
+     "year": 2022,
+     "imdb": "tt15006566",
+     "tmdb": "848685"
+    },
+    {
+     "rank": 29,
+     "title": "Gremlins",
+     "year": 1984,
+     "imdb": "tt0087363",
+     "tmdb": "927"
+    },
+    {
+     "rank": 30,
+     "title": "La ciudad de las estrellas (La La Land)",
+     "year": 2016,
+     "imdb": "tt3783958",
+     "tmdb": "313369"
+    },
+    {
+     "rank": 31,
+     "title": "La llegada",
+     "year": 2016,
+     "imdb": "tt2543164",
+     "tmdb": "329865"
+    },
+    {
+     "rank": 32,
+     "title": "Matrix",
+     "year": 1999,
+     "imdb": "tt0133093",
+     "tmdb": "603"
+    },
+    {
+     "rank": 33,
+     "title": "Cuando el cielo se equivoca",
+     "year": 2025,
+     "imdb": "tt27543578",
+     "tmdb": "1114967"
+    },
+    {
+     "rank": 34,
+     "title": "El 47",
+     "year": 2024,
+     "imdb": "tt27751957",
+     "tmdb": "1174481"
+    },
+    {
+     "rank": 35,
+     "title": "La lista de Schindler",
+     "year": 1993,
+     "imdb": "tt0108052",
+     "tmdb": "424"
+    },
+    {
+     "rank": 36,
+     "title": "El diario de Noa",
+     "year": 2004,
+     "imdb": "tt0332280",
+     "tmdb": "11036"
+    },
+    {
+     "rank": 37,
+     "title": "Amarga Navidad",
+     "year": 2026,
+     "imdb": "tt28088049",
+     "tmdb": "1088548"
+    },
+    {
+     "rank": 38,
+     "title": "Origen",
+     "year": 2010,
+     "imdb": "tt1375666",
+     "tmdb": "27205"
+    },
+    {
+     "rank": 39,
+     "title": "Idiocracia",
+     "year": 2006,
+     "imdb": "tt0387808",
+     "tmdb": "7512"
+    },
+    {
+     "rank": 40,
+     "title": "Yo no moriré de amor",
+     "year": 2026,
+     "imdb": "tt29299092",
+     "tmdb": "1446301"
+    },
+    {
+     "rank": 41,
+     "title": "Old Boy",
+     "year": 2003,
+     "imdb": "tt0364569",
+     "tmdb": "670"
+    },
+    {
+     "rank": 42,
+     "title": "Tres anuncios en las afueras",
+     "year": 2017,
+     "imdb": "tt5027774",
+     "tmdb": "359940"
+    },
+    {
+     "rank": 43,
+     "title": "El alucinante mundo de Norman",
+     "year": 2012,
+     "imdb": "tt1623288",
+     "tmdb": "77174"
+    },
+    {
+     "rank": 44,
+     "title": "El padrino",
+     "year": 1972,
+     "imdb": "tt0068646",
+     "tmdb": "238"
+    },
+    {
+     "rank": 45,
+     "title": "La red social",
+     "year": 2010,
+     "imdb": "tt1285016",
+     "tmdb": "37799"
+    },
+    {
+     "rank": 46,
+     "title": "Slumdog millionaire - ¿Quién quiere ser millonario?",
+     "year": 2008,
+     "imdb": "tt1010048",
+     "tmdb": "12405"
+    },
+    {
+     "rank": 47,
+     "title": "Shutter Island",
+     "year": 2010,
+     "imdb": "tt1130884",
+     "tmdb": "11324"
+    },
+    {
+     "rank": 48,
+     "title": "Ciudad de Dios",
+     "year": 2002,
+     "imdb": "tt0317248",
+     "tmdb": "598"
+    },
+    {
+     "rank": 49,
+     "title": "Crepúsculo",
+     "year": 2008,
+     "imdb": "tt1099212",
+     "tmdb": "8966"
+    },
+    {
+     "rank": 50,
+     "title": "La vida de Brian",
+     "year": 1979,
+     "imdb": "tt0079470",
+     "tmdb": "583"
+    },
+    {
+     "rank": 51,
+     "title": "Big fish",
+     "year": 2003,
+     "imdb": "tt0319061",
+     "tmdb": "587"
+    },
+    {
+     "rank": 52,
+     "title": "Crazy, Stupid, Love.",
+     "year": 2011,
+     "imdb": "tt1570728",
+     "tmdb": "50646"
+    },
+    {
+     "rank": 53,
+     "title": "Nuevo Cinema Paradiso",
+     "year": 1988,
+     "imdb": "tt0095765",
+     "tmdb": "11216"
+    },
+    {
+     "rank": 54,
+     "title": "“Cumbres Borrascosas”",
+     "year": 2026,
+     "imdb": "tt32897959",
+     "tmdb": "1316092"
+    },
+    {
+     "rank": 55,
+     "title": "Los domingos",
+     "year": 2025,
+     "imdb": "tt35513027",
+     "tmdb": "1443576"
+    },
+    {
+     "rank": 56,
+     "title": "Green Book: Una amistad sin fronteras",
+     "year": 2018,
+     "imdb": "tt6966692",
+     "tmdb": "490132"
+    },
+    {
+     "rank": 57,
+     "title": "El reino",
+     "year": 2018,
+     "imdb": "tt7095482",
+     "tmdb": "517331"
+    },
+    {
+     "rank": 58,
+     "title": "Anatomía de una caída",
+     "year": 2023,
+     "imdb": "tt17009710",
+     "tmdb": "915935"
+    },
+    {
+     "rank": 59,
+     "title": "Valor sentimental",
+     "year": 2025,
+     "imdb": "tt27714581",
+     "tmdb": "1124566"
+    },
+    {
+     "rank": 60,
+     "title": "La huella",
+     "year": 1972,
+     "imdb": "tt0069281",
+     "tmdb": "993"
+    }
+   ],
+   "show": [
+    {
+     "rank": 1,
+     "title": "Celeste",
+     "year": 2024,
+     "imdb": "tt31262522",
+     "tmdb": "241539"
+    },
+    {
+     "rank": 2,
+     "title": "Matar a un oso",
+     "year": 2026,
+     "imdb": "tt37522545",
+     "tmdb": "295276"
+    },
+    {
+     "rank": 3,
+     "title": "The Chosen (Los elegidos)",
+     "year": 2019,
+     "imdb": "tt5622316",
+     "tmdb": "85077"
+    },
+    {
+     "rank": 4,
+     "title": "Cupertino",
+     "year": 2026,
+     "imdb": "tt33270224",
+     "tmdb": "303630"
+    },
+    {
+     "rank": 5,
+     "title": "Babylon Berlin",
+     "year": 2017,
+     "imdb": "tt4378376",
+     "tmdb": "66980"
+    },
+    {
+     "rank": 6,
+     "title": "Yellowjackets",
+     "year": 2021,
+     "imdb": "tt11041332",
+     "tmdb": "117488"
+    },
+    {
+     "rank": 7,
+     "title": "El Castillo",
+     "year": 2026,
+     "imdb": "tt39216741",
+     "tmdb": "308570"
+    },
+    {
+     "rank": 8,
+     "title": "Todas las criaturas grandes y pequeñas",
+     "year": 2020,
+     "imdb": "tt10590066",
+     "tmdb": "108255"
+    },
+    {
+     "rank": 9,
+     "title": "9-1-1",
+     "year": 2018,
+     "imdb": "tt7235466",
+     "tmdb": "75219"
+    },
+    {
+     "rank": 10,
+     "title": "Outlander",
+     "year": 2014,
+     "imdb": "tt3006802",
+     "tmdb": "56570"
+    },
+    {
+     "rank": 11,
+     "title": "El Novato",
+     "year": 2018,
+     "imdb": "tt7587890",
+     "tmdb": "79744"
+    },
+    {
+     "rank": 12,
+     "title": "La mesías",
+     "year": 2023,
+     "imdb": "tt20096840",
+     "tmdb": "201420"
+    },
+    {
+     "rank": 13,
+     "title": "Chicago Fire",
+     "year": 2012,
+     "imdb": "tt2261391",
+     "tmdb": "44006"
+    },
+    {
+     "rank": 14,
+     "title": "Tracker",
+     "year": 2024,
+     "imdb": "tt13875494",
+     "tmdb": "211288"
+    },
+    {
+     "rank": 15,
+     "title": "Blue Lights",
+     "year": 2023,
+     "imdb": "tt14466018",
+     "tmdb": "218344"
+    },
+    {
+     "rank": 16,
+     "title": "Sicarios",
+     "year": 2026,
+     "imdb": "tt50827833",
+     "tmdb": "340816"
+    },
+    {
+     "rank": 17,
+     "title": "American Hostage",
+     "year": 2026,
+     "imdb": "tt30051064",
+     "tmdb": "239618"
+    },
+    {
+     "rank": 18,
+     "title": "Se tiene que morir mucha gente",
+     "year": 2026,
+     "imdb": "tt37050740",
+     "tmdb": "292557"
+    },
+    {
+     "rank": 19,
+     "title": "El Gordo de Villamanín",
+     "year": 2026,
+     "imdb": "tt45114458",
+     "tmdb": null
+    },
+    {
+     "rank": 20,
+     "title": "Chicago Med",
+     "year": 2015,
+     "imdb": "tt4655480",
+     "tmdb": "62650"
+    },
+    {
+     "rank": 21,
+     "title": "Muertos S.L.",
+     "year": 2024,
+     "imdb": "tt29614148",
+     "tmdb": "237964"
+    },
+    {
+     "rank": 22,
+     "title": "Outlander: Sangre de mi sangre",
+     "year": 2025,
+     "imdb": "tt18332852",
+     "tmdb": "207484"
+    },
+    {
+     "rank": 23,
+     "title": "Más que rivales",
+     "year": 2025,
+     "imdb": "tt35495073",
+     "tmdb": "301507"
+    },
+    {
+     "rank": 24,
+     "title": "Elsbeth",
+     "year": 2024,
+     "imdb": "tt26591110",
+     "tmdb": "226285"
+    },
+    {
+     "rank": 25,
+     "title": "La otra hermana Bennet",
+     "year": 2026,
+     "imdb": "tt37022512",
+     "tmdb": "273866"
+    },
+    {
+     "rank": 26,
+     "title": "High Potential: Detective Inesperada",
+     "year": 2024,
+     "imdb": "tt22091076",
+     "tmdb": "226637"
+    },
+    {
+     "rank": 27,
+     "title": "Ludwig",
+     "year": 2024,
+     "imdb": "tt27846061",
+     "tmdb": "243360"
+    },
+    {
+     "rank": 28,
+     "title": " FBI",
+     "year": 2018,
+     "imdb": "tt7491982",
+     "tmdb": "80748"
+    },
+    {
+     "rank": 29,
+     "title": " 9-1-1: Nashville",
+     "year": 2025,
+     "imdb": "tt33550053",
+     "tmdb": "284838"
+    },
+    {
+     "rank": 30,
+     "title": "Vigil: conspiración nuclear",
+     "year": 2021,
+     "imdb": "tt11846996",
+     "tmdb": "126167"
+    },
+    {
+     "rank": 31,
+     "title": "Poquita Fe",
+     "year": 2023,
+     "imdb": "tt23728826",
+     "tmdb": "226469"
+    },
+    {
+     "rank": 32,
+     "title": "Antidisturbios",
+     "year": 2020,
+     "imdb": "tt10883660",
+     "tmdb": "96005"
+    },
+    {
+     "rank": 33,
+     "title": "Sheriff Country",
+     "year": 2025,
+     "imdb": "tt32268630",
+     "tmdb": "253391"
+    },
+    {
+     "rank": 34,
+     "title": "CIA",
+     "year": 2026,
+     "imdb": "tt35515227",
+     "tmdb": "289560"
+    },
+    {
+     "rank": 35,
+     "title": "Colin de cuentas",
+     "year": 2022,
+     "imdb": "tt18228732",
+     "tmdb": "203614"
+    },
+    {
+     "rank": 36,
+     "title": "DOC (IT)",
+     "year": 2020,
+     "imdb": "tt11876490",
+     "tmdb": "101048"
+    },
+    {
+     "rank": 37,
+     "title": "Maligno",
+     "year": 2019,
+     "imdb": "tt9055008",
+     "tmdb": "86848"
+    },
+    {
+     "rank": 38,
+     "title": "Mentes criminales",
+     "year": 2005,
+     "imdb": "tt0452046",
+     "tmdb": "4057"
+    },
+    {
+     "rank": 39,
+     "title": "El joven Sheldon",
+     "year": 2017,
+     "imdb": "tt6226232",
+     "tmdb": "71728"
+    },
+    {
+     "rank": 40,
+     "title": "Imborrable",
+     "year": 2011,
+     "imdb": "tt1842530",
+     "tmdb": "39276"
+    },
+    {
+     "rank": 41,
+     "title": "La caza",
+     "year": 2019,
+     "imdb": "tt8787372",
+     "tmdb": "87919"
+    },
+    {
+     "rank": 42,
+     "title": "Objetivo: la serie",
+     "year": 2024,
+     "imdb": "tt33184638",
+     "tmdb": "232018"
+    },
+    {
+     "rank": 43,
+     "title": "Los hombres de Paco",
+     "year": 2005,
+     "imdb": "tt0475464",
+     "tmdb": "34376"
+    },
+    {
+     "rank": 44,
+     "title": "Los años nuevos",
+     "year": 2024,
+     "imdb": "tt29615330",
+     "tmdb": "238106"
+    },
+    {
+     "rank": 45,
+     "title": "Querer",
+     "year": 2024,
+     "imdb": "tt28803868",
+     "tmdb": "238480"
+    },
+    {
+     "rank": 46,
+     "title": "The Librarians: El próximo capítulo",
+     "year": 2025,
+     "imdb": "tt27799594",
+     "tmdb": "226749"
+    },
+    {
+     "rank": 47,
+     "title": "The Capture",
+     "year": 2019,
+     "imdb": "tt8201186",
+     "tmdb": "93166"
+    },
+    {
+     "rank": 48,
+     "title": "Doc (EEUU)",
+     "year": 2025,
+     "imdb": "tt26748321",
+     "tmdb": "255055"
+    },
+    {
+     "rank": 49,
+     "title": "Crímenes, de Carles Porta",
+     "year": 2020,
+     "imdb": "tt13276672",
+     "tmdb": "117180"
+    },
+    {
+     "rank": 50,
+     "title": "NCIS: Nueva York",
+     "year": 2026,
+     "imdb": "tt41814550",
+     "tmdb": "319800"
+    },
+    {
+     "rank": 51,
+     "title": "Boston Blue",
+     "year": 2025,
+     "imdb": "tt35826715",
+     "tmdb": "284736"
+    },
+    {
+     "rank": 52,
+     "title": "Anatomía de un instante",
+     "year": 2025,
+     "imdb": "tt35052656",
+     "tmdb": "282606"
+    },
+    {
+     "rank": 53,
+     "title": "El señor de las moscas",
+     "year": 2026,
+     "imdb": "tt27557666",
+     "tmdb": "270572"
+    },
+    {
+     "rank": 54,
+     "title": "La fiebre del oro",
+     "year": 2010,
+     "imdb": "tt1800864",
+     "tmdb": "34634"
+    },
+    {
+     "rank": 55,
+     "title": "Física o química",
+     "year": 2008,
+     "imdb": "tt1153059",
+     "tmdb": "21631"
+    },
+    {
+     "rank": 56,
+     "title": "Grimm",
+     "year": 2011,
+     "imdb": "tt1830617",
+     "tmdb": "39351"
+    },
+    {
+     "rank": 57,
+     "title": "S.W.A.T. Exiles: Nueva generación",
+     "year": 2026,
+     "imdb": "tt36984433",
+     "tmdb": "292742"
+    },
+    {
+     "rank": 58,
+     "title": "The Good Fight",
+     "year": 2017,
+     "imdb": "tt5853176",
+     "tmdb": "69158"
+    },
+    {
+     "rank": 59,
+     "title": "Hierro",
+     "year": 2019,
+     "imdb": "tt8337662",
+     "tmdb": "89586"
+    },
+    {
+     "rank": 60,
+     "title": "Los amos de la ciudad",
+     "year": 2025,
+     "imdb": "tt31438328",
+     "tmdb": "255570"
+    }
+   ]
+  },
+  "atp": {
+   "movie": [
+    {
+     "rank": 1,
+     "title": "El camino del pequeño guerrero",
+     "year": 2026,
+     "imdb": "tt32213169",
+     "tmdb": "1280115"
+    },
+    {
+     "rank": 2,
+     "title": "F1 la película",
+     "year": 2025,
+     "imdb": "tt16311594",
+     "tmdb": "911430"
+    },
+    {
+     "rank": 3,
+     "title": "Tenzing: conquistando el Everest",
+     "year": 2026,
+     "imdb": "tt6262770",
+     "tmdb": "1288069"
+    },
+    {
+     "rank": 4,
+     "title": "Plan en familia",
+     "year": 2023,
+     "imdb": "tt16431870",
+     "tmdb": "1029575"
+    },
+    {
+     "rank": 5,
+     "title": "Mamma Mia! La película",
+     "year": 2008,
+     "imdb": "tt0795421",
+     "tmdb": "11631"
+    },
+    {
+     "rank": 6,
+     "title": "Mayday",
+     "year": 2026,
+     "imdb": "tt28014327",
+     "tmdb": "1137844"
+    },
+    {
+     "rank": 7,
+     "title": "El abismo secreto",
+     "year": 2025,
+     "imdb": "tt13654226",
+     "tmdb": "950396"
+    },
+    {
+     "rank": 8,
+     "title": "Eternity",
+     "year": 2025,
+     "imdb": "tt24950660",
+     "tmdb": "1259102"
+    },
+    {
+     "rank": 9,
+     "title": "Ready Player One: Comienza el Juego",
+     "year": 2018,
+     "imdb": "tt1677720",
+     "tmdb": "333339"
+    },
+    {
+     "rank": 10,
+     "title": "Minority Report: Sentencia previa",
+     "year": 2002,
+     "imdb": "tt0181689",
+     "tmdb": "180"
+    },
+    {
+     "rank": 11,
+     "title": "Siendo Heumann",
+     "year": 2026,
+     "imdb": "tt15095848",
+     "tmdb": "1050981"
+    },
+    {
+     "rank": 12,
+     "title": "Mad Max: Furia en la carretera",
+     "year": 2015,
+     "imdb": "tt1392190",
+     "tmdb": "76341"
+    },
+    {
+     "rank": 13,
+     "title": "Sunshine",
+     "year": 2007,
+     "imdb": "tt0448134",
+     "tmdb": "1272"
+    },
+    {
+     "rank": 14,
+     "title": "El canto del cisne",
+     "year": 2021,
+     "imdb": "tt13207508",
+     "tmdb": "765245"
+    },
+    {
+     "rank": 15,
+     "title": "Hombres de negro",
+     "year": 1997,
+     "imdb": "tt0119654",
+     "tmdb": "607"
+    },
+    {
+     "rank": 16,
+     "title": "Greyhound: Enemigos bajo el mar",
+     "year": 2020,
+     "imdb": "tt6048922",
+     "tmdb": "516486"
+    },
+    {
+     "rank": 17,
+     "title": "Tetris",
+     "year": 2023,
+     "imdb": "tt12758060",
+     "tmdb": "726759"
+    },
+    {
+     "rank": 18,
+     "title": "Plan en familia 2",
+     "year": 2025,
+     "imdb": "tt34276058",
+     "tmdb": "1363123"
+    },
+    {
+     "rank": 19,
+     "title": "Los asesinos de la luna",
+     "year": 2023,
+     "imdb": "tt5537002",
+     "tmdb": "466420"
+    },
+    {
+     "rank": 20,
+     "title": "Napoleón",
+     "year": 2023,
+     "imdb": "tt13287846",
+     "tmdb": "753342"
+    },
+    {
+     "rank": 21,
+     "title": "La Navidad de Charlie Brown",
+     "year": 1965,
+     "imdb": "tt0059026",
+     "tmdb": "13187"
+    },
+    {
+     "rank": 22,
+     "title": "Come, reza, ama",
+     "year": 2010,
+     "imdb": "tt0879870",
+     "tmdb": "38167"
+    },
+    {
+     "rank": 23,
+     "title": "La proposición",
+     "year": 2009,
+     "imdb": "tt1041829",
+     "tmdb": "18240"
+    },
+    {
+     "rank": 24,
+     "title": "La fuente de la eterna juventud",
+     "year": 2025,
+     "imdb": "tt27075958",
+     "tmdb": "1098006"
+    },
+    {
+     "rank": 25,
+     "title": "Spider-Man: lejos de casa",
+     "year": 2019,
+     "imdb": "tt6320628",
+     "tmdb": "429617"
+    },
+    {
+     "rank": 26,
+     "title": "Palmer",
+     "year": 2021,
+     "imdb": "tt6857376",
+     "tmdb": "458220"
+    },
+    {
+     "rank": 27,
+     "title": "El contable",
+     "year": 2016,
+     "imdb": "tt2140479",
+     "tmdb": "302946"
+    },
+    {
+     "rank": 28,
+     "title": "Lobos",
+     "year": 2024,
+     "imdb": "tt14257582",
+     "tmdb": "877817"
+    },
+    {
+     "rank": 29,
+     "title": "El espíritu de la Navidad",
+     "year": 2022,
+     "imdb": "tt10999120",
+     "tmdb": "632856"
+    },
+    {
+     "rank": 30,
+     "title": "Matchbox: La película",
+     "year": 2026,
+     "imdb": "tt28498219",
+     "tmdb": "1148365"
+    },
+    {
+     "rank": 31,
+     "title": "Bailando por la vida",
+     "year": 2022,
+     "imdb": "tt14376344",
+     "tmdb": "814340"
+    },
+    {
+     "rank": 32,
+     "title": "Noche en el museo",
+     "year": 2006,
+     "imdb": "tt0477347",
+     "tmdb": "1593"
+    },
+    {
+     "rank": 33,
+     "title": "Outcome",
+     "year": 2026,
+     "imdb": "tt23724682",
+     "tmdb": "1049471"
+    },
+    {
+     "rank": 34,
+     "title": "Sherlock Holmes",
+     "year": 2009,
+     "imdb": "tt0988045",
+     "tmdb": "10528"
+    },
+    {
+     "rank": 35,
+     "title": "Ven a volar conmigo",
+     "year": 2026,
+     "imdb": "tt41367695",
+     "tmdb": "1662414"
+    },
+    {
+     "rank": 36,
+     "title": "El banquero",
+     "year": 2020,
+     "imdb": "tt6285944",
+     "tmdb": "627725"
+    },
+    {
+     "rank": 37,
+     "title": "Wolfwalkers: Espíritu de lobo",
+     "year": 2020,
+     "imdb": "tt5198068",
+     "tmdb": "441130"
+    },
+    {
+     "rank": 38,
+     "title": "Del cielo al infierno",
+     "year": 2025,
+     "imdb": "tt31194612",
+     "tmdb": "1242434"
+    },
+    {
+     "rank": 39,
+     "title": "Laberinto en llamas",
+     "year": 2025,
+     "imdb": "tt21103218",
+     "tmdb": "1236470"
+    },
+    {
+     "rank": 40,
+     "title": "Dink",
+     "year": 2026,
+     "imdb": "tt33499146",
+     "tmdb": "1361774"
+    },
+    {
+     "rank": 41,
+     "title": "Fly Me to the Moon",
+     "year": 2024,
+     "imdb": "tt1896747",
+     "tmdb": "956842"
+    },
+    {
+     "rank": 42,
+     "title": "Es Acción de Gracias, Charlie Brown",
+     "year": 1973,
+     "imdb": "tt0068359",
+     "tmdb": "13479"
+    },
+    {
+     "rank": 43,
+     "title": "El niño, el topo, el zorro y el caballo",
+     "year": 2022,
+     "imdb": "tt22667880",
+     "tmdb": "995133"
+    },
+    {
+     "rank": 44,
+     "title": "Ésta es la gran calabaza, Charlie Brown",
+     "year": 1966,
+     "imdb": "tt0060550",
+     "tmdb": "13353"
+    },
+    {
+     "rank": 45,
+     "title": "El último desafío: K2 en invierno",
+     "year": 2026,
+     "imdb": "tt39150288",
+     "tmdb": "1596303"
+    },
+    {
+     "rank": 46,
+     "title": "Pan y rosas",
+     "year": 2024,
+     "imdb": "tt27599265",
+     "tmdb": "1117465"
+    },
+    {
+     "rank": 47,
+     "title": "Finch",
+     "year": 2021,
+     "imdb": "tt3420504",
+     "tmdb": "522402"
+    },
+    {
+     "rank": 48,
+     "title": "Ghosting",
+     "year": 2023,
+     "imdb": "tt15326988",
+     "tmdb": "868759"
+    },
+    {
+     "rank": 49,
+     "title": "Luck",
+     "year": 2022,
+     "imdb": "tt7214954",
+     "tmdb": "585511"
+    },
+    {
+     "rank": 50,
+     "title": "Contigo, todo",
+     "year": 2024,
+     "imdb": "tt30852384",
+     "tmdb": "1319965"
+    },
+    {
+     "rank": 51,
+     "title": "Abrázame en la luz",
+     "year": 2025,
+     "imdb": "tt34966013",
+     "tmdb": "1400780"
+    },
+    {
+     "rank": 52,
+     "title": "Billie Eilish: The World's A Little Blurry",
+     "year": 2021,
+     "imdb": "tt11459366",
+     "tmdb": "654754"
+    },
+    {
+     "rank": 53,
+     "title": "Argylle: Agente Secreto",
+     "year": 2024,
+     "imdb": "tt15009428",
+     "tmdb": "848538"
+    },
+    {
+     "rank": 54,
+     "title": "Echo Valley",
+     "year": 2025,
+     "imdb": "tt27052633",
+     "tmdb": "1097311"
+    },
+    {
+     "rank": 55,
+     "title": "Cherry",
+     "year": 2021,
+     "imdb": "tt9130508",
+     "tmdb": "544401"
+    },
+    {
+     "rank": 56,
+     "title": "Macbeth",
+     "year": 2021,
+     "imdb": "tt10095582",
+     "tmdb": "591538"
+    },
+    {
+     "rank": 57,
+     "title": "Los instigadores",
+     "year": 2024,
+     "imdb": "tt24169886",
+     "tmdb": "1059064"
+    },
+    {
+     "rank": 58,
+     "title": "11-S: Así se vivió en la Casa Blanca",
+     "year": 2021,
+     "imdb": "tt15010478",
+     "tmdb": "848981"
+    },
+    {
+     "rank": 59,
+     "title": "Stiller y Meara: Nada está perdido",
+     "year": 2025,
+     "imdb": "tt37674658",
+     "tmdb": "1517758"
+    },
+    {
+     "rank": 60,
+     "title": "Stephen Curry: Un jugador subestimado",
+     "year": 2023,
+     "imdb": "tt15210256",
+     "tmdb": "860278"
+    }
+   ],
+   "show": [
+    {
+     "rank": 1,
+     "title": "Nocturno",
+     "year": 2026,
+     "imdb": "tt26598805",
+     "tmdb": "292741"
+    },
+    {
+     "rank": 2,
+     "title": "12 12 12",
+     "year": 2026,
+     "imdb": "tt32375763",
+     "tmdb": "254630"
+    },
+    {
+     "rank": 3,
+     "title": "Caballos lentos",
+     "year": 2022,
+     "imdb": "tt5875444",
+     "tmdb": "95480"
+    },
+    {
+     "rank": 4,
+     "title": "Silo",
+     "year": 2023,
+     "imdb": "tt14688458",
+     "tmdb": "125988"
+    },
+    {
+     "rank": 5,
+     "title": "Ted Lasso",
+     "year": 2020,
+     "imdb": "tt10986410",
+     "tmdb": "97546"
+    },
+    {
+     "rank": 6,
+     "title": "La maldición de Widow's Bay",
+     "year": 2026,
+     "imdb": "tt33332385",
+     "tmdb": "270476"
+    },
+    {
+     "rank": 7,
+     "title": "Separación",
+     "year": 2022,
+     "imdb": "tt11280740",
+     "tmdb": "95396"
+    },
+    {
+     "rank": 8,
+     "title": "Materia oscura",
+     "year": 2024,
+     "imdb": "tt19231492",
+     "tmdb": "196322"
+    },
+    {
+     "rank": 9,
+     "title": "Sticks: Cracks del golf",
+     "year": 2025,
+     "imdb": "tt31710249",
+     "tmdb": "248830"
+    },
+    {
+     "rank": 10,
+     "title": "Bad Monkey: negocios turbios",
+     "year": 2024,
+     "imdb": "tt15203646",
+     "tmdb": "130853"
+    },
+    {
+     "rank": 11,
+     "title": "Pluribus",
+     "year": 2025,
+     "imdb": "tt22202452",
+     "tmdb": "225171"
+    },
+    {
+     "rank": 12,
+     "title": "Pequeños profetas",
+     "year": 2026,
+     "imdb": "tt38504111",
+     "tmdb": "312693"
+    },
+    {
+     "rank": 13,
+     "title": "Cabo de miedo",
+     "year": 2026,
+     "imdb": "tt34675596",
+     "tmdb": "277439"
+    },
+    {
+     "rank": 14,
+     "title": "Para toda la humanidad",
+     "year": 2019,
+     "imdb": "tt7772588",
+     "tmdb": "87917"
+    },
+    {
+     "rank": 15,
+     "title": "Terapia sin filtro",
+     "year": 2023,
+     "imdb": "tt15677150",
+     "tmdb": "136311"
+    },
+    {
+     "rank": 16,
+     "title": "Vicios ocultos",
+     "year": 2025,
+     "imdb": "tt30459041",
+     "tmdb": "241609"
+    },
+    {
+     "rank": 17,
+     "title": "Encerrado con el diablo",
+     "year": 2022,
+     "imdb": "tt4301160",
+     "tmdb": "155537"
+    },
+    {
+     "rank": 18,
+     "title": "El estudio",
+     "year": 2025,
+     "imdb": "tt23649128",
+     "tmdb": "247767"
+    },
+    {
+     "rank": 19,
+     "title": "Platónico",
+     "year": 2023,
+     "imdb": "tt13366604",
+     "tmdb": "112211"
+    },
+    {
+     "rank": 20,
+     "title": "Fundación",
+     "year": 2021,
+     "imdb": "tt0804484",
+     "tmdb": "93740"
+    },
+    {
+     "rank": 21,
+     "title": "Se presume inocente",
+     "year": 2024,
+     "imdb": "tt17677860",
+     "tmdb": "156933"
+    },
+    {
+     "rank": 22,
+     "title": "Margo tiene problemas de dinero",
+     "year": 2026,
+     "imdb": "tt31137273",
+     "tmdb": "245318"
+    },
+    {
+     "rank": 23,
+     "title": "Lucky",
+     "year": 2026,
+     "imdb": "tt34866681",
+     "tmdb": "278624"
+    },
+    {
+     "rank": 24,
+     "title": "Mythic Quest: banquete de cuervos",
+     "year": 2020,
+     "imdb": "tt8879940",
+     "tmdb": "94951"
+    },
+    {
+     "rank": 25,
+     "title": "Buscando a Wanda",
+     "year": 2024,
+     "imdb": "tt29011445",
+     "tmdb": "234310"
+    },
+    {
+     "rank": 26,
+     "title": "Casi hermanos",
+     "year": 2026,
+     "imdb": "tt6773088",
+     "tmdb": "250203"
+    },
+    {
+     "rank": 27,
+     "title": "See",
+     "year": 2019,
+     "imdb": "tt7949218",
+     "tmdb": "80752"
+    },
+    {
+     "rank": 28,
+     "title": "Sugar",
+     "year": 2024,
+     "imdb": "tt16418808",
+     "tmdb": "203744"
+    },
+    {
+     "rank": 29,
+     "title": "Ciudad de las estrellas",
+     "year": 2026,
+     "imdb": "tt32140872",
+     "tmdb": "252107"
+    },
+    {
+     "rank": 30,
+     "title": "Causa abierta",
+     "year": 2026,
+     "imdb": "tt6037988",
+     "tmdb": "258230"
+    },
+    {
+     "rank": 31,
+     "title": "Teherán",
+     "year": 2020,
+     "imdb": "tt10577736",
+     "tmdb": "103913"
+    },
+    {
+     "rank": 32,
+     "title": "Observada",
+     "year": 2024,
+     "imdb": "tt16294384",
+     "tmdb": "147050"
+    },
+    {
+     "rank": 33,
+     "title": "The Morning Show",
+     "year": 2019,
+     "imdb": "tt7203552",
+     "tmdb": "90282"
+    },
+    {
+     "rank": 34,
+     "title": "TIMBERLAKE",
+     "year": 2026,
+     "imdb": "tt52101992",
+     "tmdb": "343253"
+    },
+    {
+     "rank": 35,
+     "title": "Cocina con química",
+     "year": 2023,
+     "imdb": "tt13911628",
+     "tmdb": "117303"
+    },
+    {
+     "rank": 36,
+     "title": "WeCrashed",
+     "year": 2022,
+     "imdb": "tt12005128",
+     "tmdb": "117821"
+    },
+    {
+     "rank": 37,
+     "title": "Satisfacción garantizada",
+     "year": 2026,
+     "imdb": "tt35946742",
+     "tmdb": "285404"
+    },
+    {
+     "rank": 38,
+     "title": "Las gotas de Dios",
+     "year": 2023,
+     "imdb": "tt6867482",
+     "tmdb": "218961"
+    },
+    {
+     "rank": 39,
+     "title": "Los amos del aire",
+     "year": 2024,
+     "imdb": "tt2640044",
+     "tmdb": "46518"
+    },
+    {
+     "rank": 40,
+     "title": "The Crowded Room",
+     "year": 2023,
+     "imdb": "tt14417718",
+     "tmdb": "123192"
+    },
+    {
+     "rank": 41,
+     "title": "Ciclos",
+     "year": 2020,
+     "imdb": "tt10982034",
+     "tmdb": "98177"
+    },
+    {
+     "rank": 42,
+     "title": "Hermanas hasta la muerte",
+     "year": 2022,
+     "imdb": "tt15469618",
+     "tmdb": "199318"
+    },
+    {
+     "rank": 43,
+     "title": "Monarch: El legado de los monstruos",
+     "year": 2023,
+     "imdb": "tt17220216",
+     "tmdb": "202411"
+    },
+    {
+     "rank": 44,
+     "title": "Invasión",
+     "year": 2021,
+     "imdb": "tt9737326",
+     "tmdb": "127235"
+    },
+    {
+     "rank": 45,
+     "title": "El Premio De Tu Vida",
+     "year": 2023,
+     "imdb": "tt14761860",
+     "tmdb": "194704"
+    },
+    {
+     "rank": 46,
+     "title": "Servant",
+     "year": 2019,
+     "imdb": "tt8068860",
+     "tmdb": "88055"
+    },
+    {
+     "rank": 47,
+     "title": "The Bucaneers: Aristócratas por Amor",
+     "year": 2023,
+     "imdb": "tt21108774",
+     "tmdb": "213338"
+    },
+    {
+     "rank": 48,
+     "title": "Mujeres imperfectas",
+     "year": 2026,
+     "imdb": "tt31937954",
+     "tmdb": "108181"
+    },
+    {
+     "rank": 49,
+     "title": "Secuestro en el aire",
+     "year": 2023,
+     "imdb": "tt19854762",
+     "tmdb": "198102"
+    },
+    {
+     "rank": 50,
+     "title": "Matabot",
+     "year": 2025,
+     "imdb": "tt30444310",
+     "tmdb": "241554"
+    },
+    {
+     "rank": 51,
+     "title": "Awkwafina: Una chef inesperada",
+     "year": 2026,
+     "imdb": "tt38992068",
+     "tmdb": "306179"
+    },
+    {
+     "rank": 52,
+     "title": "La serpiente de Essex",
+     "year": 2022,
+     "imdb": "tt12976224",
+     "tmdb": "108171"
+    },
+    {
+     "rank": 53,
+     "title": "Todo el dinero",
+     "year": 2022,
+     "imdb": "tt14271498",
+     "tmdb": "197449"
+    },
+    {
+     "rank": 54,
+     "title": "Las Azules",
+     "year": 2024,
+     "imdb": "tt20516590",
+     "tmdb": "253983"
+    },
+    {
+     "rank": 55,
+     "title": "Al filo: En busca de Estrellas Michelin",
+     "year": 2025,
+     "imdb": "tt36935784",
+     "tmdb": "291361"
+    },
+    {
+     "rank": 56,
+     "title": "Defender a Jacob",
+     "year": 2020,
+     "imdb": "tt2304589",
+     "tmdb": "87784"
+    },
+    {
+     "rank": 57,
+     "title": "Las luminosas",
+     "year": 2022,
+     "imdb": "tt2953250",
+     "tmdb": "106388"
+    },
+    {
+     "rank": 58,
+     "title": "Pachinko",
+     "year": 2022,
+     "imdb": "tt8888462",
+     "tmdb": "110382"
+    },
+    {
+     "rank": 59,
+     "title": "El misterio de Cemetery Road",
+     "year": 2025,
+     "imdb": "tt32132630",
+     "tmdb": "252000"
+    },
+    {
+     "rank": 60,
+     "title": "Historial delictivo",
+     "year": 2024,
+     "imdb": "tt21088136",
+     "tmdb": "204490"
+    }
+   ]
+  },
+  "sst": {
+   "movie": [
+    {
+     "rank": 1,
+     "title": "Michael",
+     "year": 2026,
+     "imdb": "tt11378946",
+     "tmdb": "936075"
+    },
+    {
+     "rank": 2,
+     "title": "The Holiday (Vacaciones)",
+     "year": 2006,
+     "imdb": "tt0457939",
+     "tmdb": "1581"
+    },
+    {
+     "rank": 3,
+     "title": "Hamnet",
+     "year": 2025,
+     "imdb": "tt14905854",
+     "tmdb": "858024"
+    },
+    {
+     "rank": 4,
+     "title": "Los padres de ella",
+     "year": 2000,
+     "imdb": "tt0212338",
+     "tmdb": "1597"
+    },
+    {
+     "rank": 5,
+     "title": "El indomable Will Hunting",
+     "year": 1997,
+     "imdb": "tt0119217",
+     "tmdb": "489"
+    },
+    {
+     "rank": 6,
+     "title": "El Grinch",
+     "year": 2000,
+     "imdb": "tt0170016",
+     "tmdb": "8871"
+    },
+    {
+     "rank": 7,
+     "title": "Super Mario Galaxy la película",
+     "year": 2026,
+     "imdb": "tt28650488",
+     "tmdb": "1226863"
+    },
+    {
+     "rank": 8,
+     "title": "Cómo entrenar a tu Dragón",
+     "year": 2025,
+     "imdb": "tt26743210",
+     "tmdb": "1087192"
+    },
+    {
+     "rank": 9,
+     "title": "Forrest Gump",
+     "year": 1994,
+     "imdb": "tt0109830",
+     "tmdb": "13"
+    },
+    {
+     "rank": 10,
+     "title": "Una cuestión de tiempo",
+     "year": 2013,
+     "imdb": "tt2194499",
+     "tmdb": "122906"
+    },
+    {
+     "rank": 11,
+     "title": "No es país para viejos",
+     "year": 2007,
+     "imdb": "tt0477348",
+     "tmdb": "6977"
+    },
+    {
+     "rank": 12,
+     "title": "Ahora los padres son ellos",
+     "year": 2010,
+     "imdb": "tt0970866",
+     "tmdb": "39451"
+    },
+    {
+     "rank": 13,
+     "title": "Escondidos en Brujas",
+     "year": 2008,
+     "imdb": "tt0780536",
+     "tmdb": "8321"
+    },
+    {
+     "rank": 14,
+     "title": "Bugonia",
+     "year": 2025,
+     "imdb": "tt12300742",
+     "tmdb": "701387"
+    },
+    {
+     "rank": 15,
+     "title": "Scary Movie: Terroríficamente incorrecta",
+     "year": 2026,
+     "imdb": "tt32093575",
+     "tmdb": "1273221"
+    },
+    {
+     "rank": 16,
+     "title": "The Beasts",
+     "year": 2022,
+     "imdb": "tt15006566",
+     "tmdb": "848685"
+    },
+    {
+     "rank": 17,
+     "title": "La lista de Schindler",
+     "year": 1993,
+     "imdb": "tt0108052",
+     "tmdb": "424"
+    },
+    {
+     "rank": 18,
+     "title": "El Grinch",
+     "year": 2018,
+     "imdb": "tt2709692",
+     "tmdb": "360920"
+    },
+    {
+     "rank": 19,
+     "title": "Eddington",
+     "year": 2025,
+     "imdb": "tt31176520",
+     "tmdb": "648878"
+    },
+    {
+     "rank": 20,
+     "title": "Salvar al soldado Ryan",
+     "year": 1998,
+     "imdb": "tt0120815",
+     "tmdb": "857"
+    },
+    {
+     "rank": 21,
+     "title": "Los fantasmas atacan al jefe",
+     "year": 1988,
+     "imdb": "tt0096061",
+     "tmdb": "9647"
+    },
+    {
+     "rank": 22,
+     "title": "El padrino",
+     "year": 1972,
+     "imdb": "tt0068646",
+     "tmdb": "238"
+    },
+    {
+     "rank": 23,
+     "title": "Nadie",
+     "year": 2021,
+     "imdb": "tt7888964",
+     "tmdb": "615457"
+    },
+    {
+     "rank": 24,
+     "title": "Los padres de él",
+     "year": 2004,
+     "imdb": "tt0290002",
+     "tmdb": "693"
+    },
+    {
+     "rank": 25,
+     "title": "Wicked: Parte II",
+     "year": 2025,
+     "imdb": "tt19847976",
+     "tmdb": "967941"
+    },
+    {
+     "rank": 26,
+     "title": "Top Gun: Maverick",
+     "year": 2022,
+     "imdb": "tt1745960",
+     "tmdb": "361743"
+    },
+    {
+     "rank": 27,
+     "title": "Nadie 2",
+     "year": 2025,
+     "imdb": "tt28996126",
+     "tmdb": "1007734"
+    },
+    {
+     "rank": 28,
+     "title": "A pesar de ti",
+     "year": 2025,
+     "imdb": "tt33088452",
+     "tmdb": "1327862"
+    },
+    {
+     "rank": 29,
+     "title": "La Navidad pasada",
+     "year": 2019,
+     "imdb": "tt8623904",
+     "tmdb": "549053"
+    },
+    {
+     "rank": 30,
+     "title": "Jurassic World: El renacer",
+     "year": 2025,
+     "imdb": "tt31036941",
+     "tmdb": "1234821"
+    },
+    {
+     "rank": 31,
+     "title": "El lobo de Wall Street",
+     "year": 2013,
+     "imdb": "tt0993846",
+     "tmdb": "106646"
+    },
+    {
+     "rank": 32,
+     "title": "Krampus: Maldita Navidad",
+     "year": 2015,
+     "imdb": "tt3850590",
+     "tmdb": "287903"
+    },
+    {
+     "rank": 33,
+     "title": "La bruja",
+     "year": 2015,
+     "imdb": "tt4263482",
+     "tmdb": "310131"
+    },
+    {
+     "rank": 34,
+     "title": "Animales nocturnos",
+     "year": 2016,
+     "imdb": "tt4550098",
+     "tmdb": "340666"
+    },
+    {
+     "rank": 35,
+     "title": "Gasparín",
+     "year": 1995,
+     "imdb": "tt0112642",
+     "tmdb": "8839"
+    },
+    {
+     "rank": 36,
+     "title": "Perdidos en Tokio",
+     "year": 2003,
+     "imdb": "tt0335266",
+     "tmdb": "153"
+    },
+    {
+     "rank": 37,
+     "title": "Regreso al futuro",
+     "year": 1985,
+     "imdb": "tt0088763",
+     "tmdb": "105"
+    },
+    {
+     "rank": 38,
+     "title": "Gladiator (El gladiador)",
+     "year": 2000,
+     "imdb": "tt0172495",
+     "tmdb": "98"
+    },
+    {
+     "rank": 39,
+     "title": "Malditos bastardos",
+     "year": 2009,
+     "imdb": "tt0361748",
+     "tmdb": "16869"
+    },
+    {
+     "rank": 40,
+     "title": "Top Secret!",
+     "year": 1984,
+     "imdb": "tt0088286",
+     "tmdb": "8764"
+    },
+    {
+     "rank": 41,
+     "title": "La cosa (El enigma de otro mundo)",
+     "year": 1982,
+     "imdb": "tt0084787",
+     "tmdb": "1091"
+    },
+    {
+     "rank": 42,
+     "title": "La familia Addams",
+     "year": 1991,
+     "imdb": "tt0101272",
+     "tmdb": "2907"
+    },
+    {
+     "rank": 43,
+     "title": "Oblivion",
+     "year": 2013,
+     "imdb": "tt1483013",
+     "tmdb": "75612"
+    },
+    {
+     "rank": 44,
+     "title": "Viernes 13, 2ª parte",
+     "year": 1981,
+     "imdb": "tt0082418",
+     "tmdb": "9725"
+    },
+    {
+     "rank": 45,
+     "title": "Jurassic Park (Parque Jurásico)",
+     "year": 1993,
+     "imdb": "tt0107290",
+     "tmdb": "329"
+    },
+    {
+     "rank": 46,
+     "title": "E.T., el extraterrestre",
+     "year": 1982,
+     "imdb": "tt0083866",
+     "tmdb": "601"
+    },
+    {
+     "rank": 47,
+     "title": "Scream. Vigila quién llama",
+     "year": 1996,
+     "imdb": "tt0117571",
+     "tmdb": "4232"
+    },
+    {
+     "rank": 48,
+     "title": "En busca del arca perdida",
+     "year": 1981,
+     "imdb": "tt0082971",
+     "tmdb": "85"
+    },
+    {
+     "rank": 49,
+     "title": "Dando la nota",
+     "year": 2012,
+     "imdb": "tt1981677",
+     "tmdb": "114150"
+    },
+    {
+     "rank": 50,
+     "title": "Viernes 13",
+     "year": 2009,
+     "imdb": "tt0758746",
+     "tmdb": "13207"
+    },
+    {
+     "rank": 51,
+     "title": "La ventana indiscreta",
+     "year": 1954,
+     "imdb": "tt0047396",
+     "tmdb": "567"
+    },
+    {
+     "rank": 52,
+     "title": "Perseguido",
+     "year": 2025,
+     "imdb": "tt14107334",
+     "tmdb": "798645"
+    },
+    {
+     "rank": 53,
+     "title": "Atrápame si puedes",
+     "year": 2002,
+     "imdb": "tt0264464",
+     "tmdb": "640"
+    },
+    {
+     "rank": 54,
+     "title": "Shrek",
+     "year": 2001,
+     "imdb": "tt0126029",
+     "tmdb": "808"
+    },
+    {
+     "rank": 55,
+     "title": "Smile",
+     "year": 2022,
+     "imdb": "tt15474916",
+     "tmdb": "882598"
+    },
+    {
+     "rank": 56,
+     "title": "Cómo entrenar a tu dragón",
+     "year": 2010,
+     "imdb": "tt0892769",
+     "tmdb": "10191"
+    },
+    {
+     "rank": 57,
+     "title": "Chicas malas",
+     "year": 2004,
+     "imdb": "tt0377092",
+     "tmdb": "10625"
+    },
+    {
+     "rank": 58,
+     "title": "Passenger",
+     "year": 2026,
+     "imdb": "tt33763941",
+     "tmdb": "1368314"
+    },
+    {
+     "rank": 59,
+     "title": "El cabo del miedo",
+     "year": 1991,
+     "imdb": "tt0101540",
+     "tmdb": "1598"
+    },
+    {
+     "rank": 60,
+     "title": "Déjame salir",
+     "year": 2017,
+     "imdb": "tt5052448",
+     "tmdb": "419430"
+    }
+   ],
+   "show": [
+    {
+     "rank": 1,
+     "title": "Tierra de mafiosos",
+     "year": 2025,
+     "imdb": "tt31510819",
+     "tmdb": "247718"
+    },
+    {
+     "rank": 2,
+     "title": "Tulsa King",
+     "year": 2022,
+     "imdb": "tt16358384",
+     "tmdb": "153312"
+    },
+    {
+     "rank": 3,
+     "title": "Dexter: Resurrección",
+     "year": 2025,
+     "imdb": "tt33043892",
+     "tmdb": "259909"
+    },
+    {
+     "rank": 4,
+     "title": "Sweetpea",
+     "year": 2024,
+     "imdb": "tt11218290",
+     "tmdb": "218347"
+    },
+    {
+     "rank": 5,
+     "title": "Marshals: Una historia de Yellowstone",
+     "year": 2026,
+     "imdb": "tt36849871",
+     "tmdb": "290856"
+    },
+    {
+     "rank": 6,
+     "title": "Operaciones Especiales: Lioness",
+     "year": 2023,
+     "imdb": "tt13111078",
+     "tmdb": "113962"
+    },
+    {
+     "rank": 7,
+     "title": "Yellowstone",
+     "year": 2018,
+     "imdb": "tt4236770",
+     "tmdb": "73586"
+    },
+    {
+     "rank": 8,
+     "title": "Dexter",
+     "year": 2006,
+     "imdb": "tt0773262",
+     "tmdb": "1405"
+    },
+    {
+     "rank": 9,
+     "title": "La oficina",
+     "year": 2005,
+     "imdb": "tt0386676",
+     "tmdb": "2316"
+    },
+    {
+     "rank": 10,
+     "title": "Twin Peaks",
+     "year": 1990,
+     "imdb": "tt0098936",
+     "tmdb": "1920"
+    },
+    {
+     "rank": 11,
+     "title": "El Chacal",
+     "year": 2024,
+     "imdb": "tt24053860",
+     "tmdb": "222766"
+    },
+    {
+     "rank": 12,
+     "title": "La maldición",
+     "year": 2023,
+     "imdb": "tt13623608",
+     "tmdb": "114655"
+    },
+    {
+     "rank": 13,
+     "title": "The Paper",
+     "year": 2025,
+     "imdb": "tt32159809",
+     "tmdb": "253941"
+    },
+    {
+     "rank": 14,
+     "title": "Mr. Robot",
+     "year": 2015,
+     "imdb": "tt4158110",
+     "tmdb": "62560"
+    },
+    {
+     "rank": 15,
+     "title": " FBI",
+     "year": 2018,
+     "imdb": "tt7491982",
+     "tmdb": "80748"
+    },
+    {
+     "rank": 16,
+     "title": "House",
+     "year": 2004,
+     "imdb": "tt0412142",
+     "tmdb": "1408"
+    },
+    {
+     "rank": 17,
+     "title": "Ley y orden: UVE",
+     "year": 1999,
+     "imdb": "tt0203259",
+     "tmdb": "2734"
+    },
+    {
+     "rank": 18,
+     "title": "La agencia",
+     "year": 2024,
+     "imdb": "tt26656917",
+     "tmdb": "219971"
+    },
+    {
+     "rank": 19,
+     "title": "Hacks",
+     "year": 2021,
+     "imdb": "tt11815682",
+     "tmdb": "124101"
+    },
+    {
+     "rank": 20,
+     "title": "Navy: Investigación criminal",
+     "year": 2003,
+     "imdb": "tt0364845",
+     "tmdb": "4614"
+    },
+    {
+     "rank": 21,
+     "title": "La buena esposa",
+     "year": 2009,
+     "imdb": "tt1442462",
+     "tmdb": "1435"
+    },
+    {
+     "rank": 22,
+     "title": "Landman: Un negocio crudo",
+     "year": 2024,
+     "imdb": "tt14186672",
+     "tmdb": "157741"
+    },
+    {
+     "rank": 23,
+     "title": "Gangs of London",
+     "year": 2020,
+     "imdb": "tt7661390",
+     "tmdb": "85021"
+    },
+    {
+     "rank": 24,
+     "title": "Corrupción en Miami",
+     "year": 1984,
+     "imdb": "tt0086759",
+     "tmdb": "1908"
+    },
+    {
+     "rank": 25,
+     "title": "Maligno",
+     "year": 2019,
+     "imdb": "tt9055008",
+     "tmdb": "86848"
+    },
+    {
+     "rank": 26,
+     "title": "Bates Motel",
+     "year": 2013,
+     "imdb": "tt2188671",
+     "tmdb": "46786"
+    },
+    {
+     "rank": 27,
+     "title": "Rancho Dutton",
+     "year": 2026,
+     "imdb": "tt34991493",
+     "tmdb": "299167"
+    },
+    {
+     "rank": 28,
+     "title": "Mayor of Kingstown",
+     "year": 2021,
+     "imdb": "tt11712058",
+     "tmdb": "97951"
+    },
+    {
+     "rank": 29,
+     "title": "Star Trek: Extraños Nuevos Mundos",
+     "year": 2022,
+     "imdb": "tt12327578",
+     "tmdb": "103516"
+    },
+    {
+     "rank": 30,
+     "title": "Suits: La clave del éxito",
+     "year": 2011,
+     "imdb": "tt1632701",
+     "tmdb": "37680"
+    },
+    {
+     "rank": 31,
+     "title": "The Good Place",
+     "year": 2016,
+     "imdb": "tt4955642",
+     "tmdb": "66573"
+    },
+    {
+     "rank": 32,
+     "title": "La oferta",
+     "year": 2022,
+     "imdb": "tt13111040",
+     "tmdb": "114068"
+    },
+    {
+     "rank": 33,
+     "title": "The Capture",
+     "year": 2019,
+     "imdb": "tt8201186",
+     "tmdb": "93166"
+    },
+    {
+     "rank": 34,
+     "title": "Brooklyn, precinto 99",
+     "year": 2013,
+     "imdb": "tt2467372",
+     "tmdb": "48891"
+    },
+    {
+     "rank": 35,
+     "title": "Oficina de infiltrados",
+     "year": 2015,
+     "imdb": "tt4063800",
+     "tmdb": "62476"
+    },
+    {
+     "rank": 36,
+     "title": "Friday Night Lights",
+     "year": 2006,
+     "imdb": "tt0758745",
+     "tmdb": "4278"
+    },
+    {
+     "rank": 37,
+     "title": "Where the Sun Always Shines",
+     "year": 2025,
+     "imdb": "tt36220283",
+     "tmdb": "294405"
+    },
+    {
+     "rank": 38,
+     "title": " Dexter: New Blood",
+     "year": 2021,
+     "imdb": "tt14164730",
+     "tmdb": "131927"
+    },
+    {
+     "rank": 39,
+     "title": "Downton Abbey",
+     "year": 2010,
+     "imdb": "tt1606375",
+     "tmdb": "33907"
+    },
+    {
+     "rank": 40,
+     "title": " All Her Fault",
+     "year": 2025,
+     "imdb": "tt31314751",
+     "tmdb": "246386"
+    },
+    {
+     "rank": 41,
+     "title": "1923",
+     "year": 2022,
+     "imdb": "tt18335752",
+     "tmdb": "157744"
+    },
+    {
+     "rank": 42,
+     "title": "El affaire",
+     "year": 2014,
+     "imdb": "tt2699110",
+     "tmdb": "61463"
+    },
+    {
+     "rank": 43,
+     "title": "12 monos",
+     "year": 2015,
+     "imdb": "tt3148266",
+     "tmdb": "60948"
+    },
+    {
+     "rank": 44,
+     "title": "SEAL Team",
+     "year": 2017,
+     "imdb": "tt6473344",
+     "tmdb": "71789"
+    },
+    {
+     "rank": 45,
+     "title": "1883",
+     "year": 2021,
+     "imdb": "tt13991232",
+     "tmdb": "118357"
+    },
+    {
+     "rank": 46,
+     "title": "Gomorra",
+     "year": 2014,
+     "imdb": "tt2049116",
+     "tmdb": "61068"
+    },
+    {
+     "rank": 47,
+     "title": "Grimm",
+     "year": 2011,
+     "imdb": "tt1830617",
+     "tmdb": "39351"
+    },
+    {
+     "rank": 48,
+     "title": "The Five-Star Weekend",
+     "year": 2026,
+     "imdb": "tt35587659",
+     "tmdb": "283151"
+    },
+    {
+     "rank": 49,
+     "title": "The Good Fight",
+     "year": 2017,
+     "imdb": "tt5853176",
+     "tmdb": "69158"
+    },
+    {
+     "rank": 50,
+     "title": "Billions",
+     "year": 2016,
+     "imdb": "tt4270492",
+     "tmdb": "62852"
+    },
+    {
+     "rank": 51,
+     "title": "Penny Dreadful",
+     "year": 2014,
+     "imdb": "tt2628232",
+     "tmdb": "54671"
+    },
+    {
+     "rank": 52,
+     "title": "Snowpiercer: Rompenieves",
+     "year": 2020,
+     "imdb": "tt6156584",
+     "tmdb": "79680"
+    },
+    {
+     "rank": 53,
+     "title": "The Death of Bunny Munro",
+     "year": 2025,
+     "imdb": "tt0808224",
+     "tmdb": "279116"
+    },
+    {
+     "rank": 54,
+     "title": "Deadwood",
+     "year": 2004,
+     "imdb": "tt0348914",
+     "tmdb": "1406"
+    },
+    {
+     "rank": 55,
+     "title": "Frasier",
+     "year": 1993,
+     "imdb": "tt0106004",
+     "tmdb": "3452"
+    },
+    {
+     "rank": 56,
+     "title": "Ted",
+     "year": 2024,
+     "imdb": "tt14824792",
+     "tmdb": "201834"
+    },
+    {
+     "rank": 57,
+     "title": "Ray Donovan",
+     "year": 2013,
+     "imdb": "tt2249007",
+     "tmdb": "1423"
+    },
+    {
+     "rank": 58,
+     "title": "Ley y orden",
+     "year": 1990,
+     "imdb": "tt0098844",
+     "tmdb": "549"
+    },
+    {
+     "rank": 59,
+     "title": "Bob Esponja",
+     "year": 1999,
+     "imdb": "tt0206512",
+     "tmdb": "387"
+    },
+    {
+     "rank": 60,
+     "title": "The Madison",
+     "year": 2026,
+     "imdb": "tt33204276",
+     "tmdb": "225891"
+    }
+   ]
+  },
+  "fil": {
+   "movie": [
+    {
+     "rank": 1,
+     "title": "The Act of Killing",
+     "year": 2012,
+     "imdb": "tt2375605",
+     "tmdb": "123678"
+    },
+    {
+     "rank": 2,
+     "title": "Langosta",
+     "year": 2015,
+     "imdb": "tt3464902",
+     "tmdb": "254320"
+    },
+    {
+     "rank": 3,
+     "title": "Sangre en los labios",
+     "year": 2024,
+     "imdb": "tt19637052",
+     "tmdb": "948549"
+    },
+    {
+     "rank": 4,
+     "title": "La decisión de partir",
+     "year": 2022,
+     "imdb": "tt12477480",
+     "tmdb": "705996"
+    },
+    {
+     "rank": 5,
+     "title": "El Cazador",
+     "year": 2014,
+     "imdb": "tt2345737",
+     "tmdb": "157845"
+    },
+    {
+     "rank": 6,
+     "title": "Los hermanos Sisters",
+     "year": 2018,
+     "imdb": "tt4971344",
+     "tmdb": "440161"
+    },
+    {
+     "rank": 7,
+     "title": "Song to Song",
+     "year": 2017,
+     "imdb": "tt2062700",
+     "tmdb": "330947"
+    },
+    {
+     "rank": 8,
+     "title": "Sólo el fin del mundo",
+     "year": 2016,
+     "imdb": "tt4645368",
+     "tmdb": "338189"
+    },
+    {
+     "rank": 9,
+     "title": "Vida de este chico",
+     "year": 1993,
+     "imdb": "tt0108330",
+     "tmdb": "8092"
+    },
+    {
+     "rank": 10,
+     "title": "Love Actually",
+     "year": 2003,
+     "imdb": "tt0314331",
+     "tmdb": "508"
+    },
+    {
+     "rank": 11,
+     "title": "The Holiday (Vacaciones)",
+     "year": 2006,
+     "imdb": "tt0457939",
+     "tmdb": "1581"
+    },
+    {
+     "rank": 12,
+     "title": "Las ocho montañas",
+     "year": 2022,
+     "imdb": "tt14641542",
+     "tmdb": "803700"
+    },
+    {
+     "rank": 13,
+     "title": "Victoria",
+     "year": 2015,
+     "imdb": "tt4226388",
+     "tmdb": "320007"
+    },
+    {
+     "rank": 14,
+     "title": "Prisioneros",
+     "year": 2013,
+     "imdb": "tt1392214",
+     "tmdb": "146233"
+    },
+    {
+     "rank": 15,
+     "title": "Blade Runner",
+     "year": 1982,
+     "imdb": "tt0083658",
+     "tmdb": "78"
+    },
+    {
+     "rank": 16,
+     "title": "Incendios",
+     "year": 2010,
+     "imdb": "tt1255953",
+     "tmdb": "46738"
+    },
+    {
+     "rank": 17,
+     "title": "Orgullo y prejuicio",
+     "year": 2005,
+     "imdb": "tt0414387",
+     "tmdb": "4348"
+    },
+    {
+     "rank": 18,
+     "title": "¡Qué bello es vivir!",
+     "year": 1946,
+     "imdb": "tt0038650",
+     "tmdb": "1585"
+    },
+    {
+     "rank": 19,
+     "title": "El Grinch",
+     "year": 2000,
+     "imdb": "tt0170016",
+     "tmdb": "8871"
+    },
+    {
+     "rank": 20,
+     "title": "La muerte de Stalin",
+     "year": 2017,
+     "imdb": "tt4686844",
+     "tmdb": "402897"
+    },
+    {
+     "rank": 21,
+     "title": "Casa Grande",
+     "year": 2014,
+     "imdb": "tt3474994",
+     "tmdb": "268100"
+    },
+    {
+     "rank": 22,
+     "title": "Eyes wide shut",
+     "year": 1999,
+     "imdb": "tt0120663",
+     "tmdb": "345"
+    },
+    {
+     "rank": 23,
+     "title": "Sentimental",
+     "year": 2020,
+     "imdb": "tt11028768",
+     "tmdb": "717675"
+    },
+    {
+     "rank": 24,
+     "title": "Margin Call",
+     "year": 2011,
+     "imdb": "tt1615147",
+     "tmdb": "50839"
+    },
+    {
+     "rank": 25,
+     "title": "La princesa prometida",
+     "year": 1987,
+     "imdb": "tt0093779",
+     "tmdb": "2493"
+    },
+    {
+     "rank": 26,
+     "title": "¡Olvídate de mí!",
+     "year": 2004,
+     "imdb": "tt0338013",
+     "tmdb": "38"
+    },
+    {
+     "rank": 27,
+     "title": "Cold War",
+     "year": 2018,
+     "imdb": "tt6543652",
+     "tmdb": "440298"
+    },
+    {
+     "rank": 28,
+     "title": "Doce hombres sin piedad",
+     "year": 1957,
+     "imdb": "tt0050083",
+     "tmdb": "389"
+    },
+    {
+     "rank": 29,
+     "title": "Coherencia",
+     "year": 2014,
+     "imdb": "tt2866360",
+     "tmdb": "220289"
+    },
+    {
+     "rank": 30,
+     "title": "Hijos de los hombres",
+     "year": 2006,
+     "imdb": "tt0206634",
+     "tmdb": "9693"
+    },
+    {
+     "rank": 31,
+     "title": "La desaparición",
+     "year": 1988,
+     "imdb": "tt0096163",
+     "tmdb": "8740"
+    },
+    {
+     "rank": 32,
+     "title": "Gremlins",
+     "year": 1984,
+     "imdb": "tt0087363",
+     "tmdb": "927"
+    },
+    {
+     "rank": 33,
+     "title": "El juego del asesino",
+     "year": 2019,
+     "imdb": "tt6533240",
+     "tmdb": "441282"
+    },
+    {
+     "rank": 34,
+     "title": "El imperio de los sentidos",
+     "year": 1976,
+     "imdb": "tt0074102",
+     "tmdb": "5879"
+    },
+    {
+     "rank": 35,
+     "title": "La sustancia",
+     "year": 2024,
+     "imdb": "tt17526714",
+     "tmdb": "933260"
+    },
+    {
+     "rank": 36,
+     "title": "La lista de Schindler",
+     "year": 1993,
+     "imdb": "tt0108052",
+     "tmdb": "424"
+    },
+    {
+     "rank": 37,
+     "title": "Jim Queen",
+     "year": 2026,
+     "imdb": "tt36955518",
+     "tmdb": "1061798"
+    },
+    {
+     "rank": 38,
+     "title": "Mulholland Drive",
+     "year": 2001,
+     "imdb": "tt0166924",
+     "tmdb": "1018"
+    },
+    {
+     "rank": 39,
+     "title": "Notting Hill",
+     "year": 1999,
+     "imdb": "tt0125439",
+     "tmdb": "509"
+    },
+    {
+     "rank": 40,
+     "title": "La copia perfecta",
+     "year": 2026,
+     "imdb": "tt35495035",
+     "tmdb": "1376415"
+    },
+    {
+     "rank": 41,
+     "title": "Un puente lejano",
+     "year": 1977,
+     "imdb": "tt0075784",
+     "tmdb": "5902"
+    },
+    {
+     "rank": 42,
+     "title": "Yo no moriré de amor",
+     "year": 2026,
+     "imdb": "tt29299092",
+     "tmdb": "1446301"
+    },
+    {
+     "rank": 43,
+     "title": "Ella",
+     "year": 2013,
+     "imdb": "tt1798709",
+     "tmdb": "152601"
+    },
+    {
+     "rank": 44,
+     "title": "La pianista",
+     "year": 2001,
+     "imdb": "tt0254686",
+     "tmdb": "1791"
+    },
+    {
+     "rank": 45,
+     "title": "El padrino",
+     "year": 1972,
+     "imdb": "tt0068646",
+     "tmdb": "238"
+    },
+    {
+     "rank": 46,
+     "title": "La vida de Brian",
+     "year": 1979,
+     "imdb": "tt0079470",
+     "tmdb": "583"
+    },
+    {
+     "rank": 47,
+     "title": "Vidas pasadas",
+     "year": 2023,
+     "imdb": "tt13238346",
+     "tmdb": "666277"
+    },
+    {
+     "rank": 48,
+     "title": "El precio del poder",
+     "year": 1983,
+     "imdb": "tt0086250",
+     "tmdb": "111"
+    },
+    {
+     "rank": 49,
+     "title": "Drive. Acción a máxima velocidad",
+     "year": 2011,
+     "imdb": "tt0780504",
+     "tmdb": "64690"
+    },
+    {
+     "rank": 50,
+     "title": "Memento: Recuerdos de un crimen",
+     "year": 2000,
+     "imdb": "tt0209144",
+     "tmdb": "1309570"
+    },
+    {
+     "rank": 51,
+     "title": "Green Book: Una amistad sin fronteras",
+     "year": 2018,
+     "imdb": "tt6966692",
+     "tmdb": "490132"
+    },
+    {
+     "rank": 52,
+     "title": "Anatomía de una caída",
+     "year": 2023,
+     "imdb": "tt17009710",
+     "tmdb": "915935"
+    },
+    {
+     "rank": 53,
+     "title": "Valor sentimental",
+     "year": 2025,
+     "imdb": "tt27714581",
+     "tmdb": "1124566"
+    },
+    {
+     "rank": 54,
+     "title": "Trainspotting: Sin límites",
+     "year": 1996,
+     "imdb": "tt0117951",
+     "tmdb": "627"
+    },
+    {
+     "rank": 55,
+     "title": "Réquiem por un sueño",
+     "year": 2000,
+     "imdb": "tt0180093",
+     "tmdb": "641"
+    },
+    {
+     "rank": 56,
+     "title": "Burning",
+     "year": 2018,
+     "imdb": "tt7282468",
+     "tmdb": "491584"
+    },
+    {
+     "rank": 57,
+     "title": "La huella",
+     "year": 1972,
+     "imdb": "tt0069281",
+     "tmdb": "993"
+    },
+    {
+     "rank": 58,
+     "title": "Balandrau, viento salvaje",
+     "year": 2026,
+     "imdb": "tt35933404",
+     "tmdb": "1442211"
+    },
+    {
+     "rank": 59,
+     "title": "Ida",
+     "year": 2013,
+     "imdb": "tt2718492",
+     "tmdb": "209274"
+    },
+    {
+     "rank": 60,
+     "title": "Skinamarink: El Despertar Del Mal",
+     "year": 2023,
+     "imdb": "tt21307994",
+     "tmdb": "994143"
+    }
+   ],
+   "show": [
+    {
+     "rank": 1,
+     "title": "Todas las criaturas grandes y pequeñas",
+     "year": 2020,
+     "imdb": "tt10590066",
+     "tmdb": "108255"
+    },
+    {
+     "rank": 2,
+     "title": "Nathan al rescate",
+     "year": 2013,
+     "imdb": "tt2297757",
+     "tmdb": "58957"
+    },
+    {
+     "rank": 3,
+     "title": "Twin Peaks",
+     "year": 1990,
+     "imdb": "tt0098936",
+     "tmdb": "1920"
+    },
+    {
+     "rank": 4,
+     "title": "Taboo",
+     "year": 2017,
+     "imdb": "tt3647998",
+     "tmdb": "65708"
+    },
+    {
+     "rank": 5,
+     "title": "Brassic",
+     "year": 2019,
+     "imdb": "tt9174582",
+     "tmdb": "92621"
+    },
+    {
+     "rank": 6,
+     "title": "Merlí",
+     "year": 2015,
+     "imdb": "tt4580372",
+     "tmdb": "62914"
+    },
+    {
+     "rank": 7,
+     "title": "Baron noir (Barón negro)",
+     "year": 2016,
+     "imdb": "tt4835480",
+     "tmdb": "65430"
+    },
+    {
+     "rank": 8,
+     "title": "Friday Night Lights",
+     "year": 2006,
+     "imdb": "tt0758745",
+     "tmdb": "4278"
+    },
+    {
+     "rank": 9,
+     "title": "Érase una vez... la vida",
+     "year": 1987,
+     "imdb": "tt0284735",
+     "tmdb": "2632"
+    },
+    {
+     "rank": 10,
+     "title": "Dune: La leyenda",
+     "year": 2000,
+     "imdb": "tt0142032",
+     "tmdb": "19566"
+    },
+    {
+     "rank": 11,
+     "title": "Noche y dia",
+     "year": 2016,
+     "imdb": "tt5101192",
+     "tmdb": "65497"
+    },
+    {
+     "rank": 12,
+     "title": " Bookish",
+     "year": 2025,
+     "imdb": "tt32066226",
+     "tmdb": "251597"
+    },
+    {
+     "rank": 13,
+     "title": "Shetland",
+     "year": 2013,
+     "imdb": "tt2396135",
+     "tmdb": "46923"
+    },
+    {
+     "rank": 14,
+     "title": "Gone",
+     "year": 2026,
+     "imdb": "tt39019156",
+     "tmdb": "306603"
+    },
+    {
+     "rank": 15,
+     "title": "Such Brave Girls",
+     "year": 2023,
+     "imdb": "tt18974452",
+     "tmdb": "239614"
+    },
+    {
+     "rank": 16,
+     "title": "Los hijos de Dune",
+     "year": 2003,
+     "imdb": "tt0287839",
+     "tmdb": "9156"
+    },
+    {
+     "rank": 17,
+     "title": "Doctor en Alaska",
+     "year": 1990,
+     "imdb": "tt0098878",
+     "tmdb": "4396"
+    },
+    {
+     "rank": 18,
+     "title": "Twin Peaks: El regreso",
+     "year": 2017,
+     "imdb": "tt4093826",
+     "tmdb": "342451"
+    },
+    {
+     "rank": 19,
+     "title": "Endeavour",
+     "year": 2013,
+     "imdb": "tt2701582",
+     "tmdb": "44264"
+    },
+    {
+     "rank": 20,
+     "title": "La reina serpiente",
+     "year": 2022,
+     "imdb": "tt14022350",
+     "tmdb": "118189"
+    },
+    {
+     "rank": 21,
+     "title": "Segunda temporada",
+     "year": 2026,
+     "imdb": "tt38690206",
+     "tmdb": "329439"
+    },
+    {
+     "rank": 22,
+     "title": "Rojo y negro",
+     "year": 2026,
+     "imdb": null,
+     "tmdb": "345086"
+    },
+    {
+     "rank": 23,
+     "title": "Citas",
+     "year": 2015,
+     "imdb": "tt4379450",
+     "tmdb": "62453"
+    },
+    {
+     "rank": 24,
+     "title": "Revancha",
+     "year": 2024,
+     "imdb": "tt26741906",
+     "tmdb": "217606"
+    },
+    {
+     "rank": 25,
+     "title": "La vuelta al mundo de Willy Fog",
+     "year": 1983,
+     "imdb": "tt0135114",
+     "tmdb": "5150"
+    },
+    {
+     "rank": 26,
+     "title": "Agatha Christie: Poirot",
+     "year": 1989,
+     "imdb": "tt0094525",
+     "tmdb": "790"
+    },
+    {
+     "rank": 27,
+     "title": "Grantchester",
+     "year": 2014,
+     "imdb": "tt3747572",
+     "tmdb": "61457"
+    },
+    {
+     "rank": 28,
+     "title": "A Better Man",
+     "year": 2025,
+     "imdb": "tt32146322",
+     "tmdb": "296276"
+    },
+    {
+     "rank": 29,
+     "title": "Vera",
+     "year": 2011,
+     "imdb": "tt1693592",
+     "tmdb": "39185"
+    },
+    {
+     "rank": 30,
+     "title": "Señal",
+     "year": 2016,
+     "imdb": "tt5332206",
+     "tmdb": "64840"
+    },
+    {
+     "rank": 31,
+     "title": "Yo Claudio",
+     "year": 1976,
+     "imdb": "tt0074006",
+     "tmdb": "5487"
+    },
+    {
+     "rank": 32,
+     "title": "Babies",
+     "year": 2026,
+     "imdb": null,
+     "tmdb": "278283"
+    },
+    {
+     "rank": 33,
+     "title": "Dalgliesh",
+     "year": 2021,
+     "imdb": "tt13430420",
+     "tmdb": "137127"
+    },
+    {
+     "rank": 34,
+     "title": "El peso de la justicia",
+     "year": 2026,
+     "imdb": "tt38890306",
+     "tmdb": "314138"
+    },
+    {
+     "rank": 35,
+     "title": "Manhunt",
+     "year": 2019,
+     "imdb": "tt7801964",
+     "tmdb": "85052"
+    },
+    {
+     "rank": 36,
+     "title": "El patíbulo",
+     "year": 2023,
+     "imdb": "tt14676562",
+     "tmdb": "212762"
+    },
+    {
+     "rank": 37,
+     "title": "Inspectora Ellis",
+     "year": 2024,
+     "imdb": "tt30802702",
+     "tmdb": "245746"
+    },
+    {
+     "rank": 38,
+     "title": "La sangre helada",
+     "year": 2021,
+     "imdb": "tt7660970",
+     "tmdb": "86941"
+    },
+    {
+     "rank": 39,
+     "title": "La flor del mal",
+     "year": 2020,
+     "imdb": "tt11691684",
+     "tmdb": "99494"
+    },
+    {
+     "rank": 40,
+     "title": "Virdee",
+     "year": 2025,
+     "imdb": "tt29081720",
+     "tmdb": "233325"
+    },
+    {
+     "rank": 41,
+     "title": "El caso de Laura Stern",
+     "year": 2026,
+     "imdb": "tt39387981",
+     "tmdb": "285650"
+    },
+    {
+     "rank": 42,
+     "title": "Después de la fiesta",
+     "year": 2023,
+     "imdb": "tt23845296",
+     "tmdb": "238005"
+    },
+    {
+     "rank": 43,
+     "title": "La vuelta al mundo en 80 días",
+     "year": 1989,
+     "imdb": "tt0096535",
+     "tmdb": "20580"
+    },
+    {
+     "rank": 44,
+     "title": "Los invasores",
+     "year": 1967,
+     "imdb": "tt0061265",
+     "tmdb": "13881"
+    },
+    {
+     "rank": 45,
+     "title": "David, el gnomo",
+     "year": 1985,
+     "imdb": "tt0283721",
+     "tmdb": "2849"
+    },
+    {
+     "rank": 46,
+     "title": "Autodefensa",
+     "year": 2022,
+     "imdb": "tt22871368",
+     "tmdb": "215336"
+    },
+    {
+     "rank": 47,
+     "title": "Jefes",
+     "year": 1983,
+     "imdb": "tt0084997",
+     "tmdb": "34156"
+    },
+    {
+     "rank": 48,
+     "title": "Una perra andaluza",
+     "year": 2024,
+     "imdb": "tt21852244",
+     "tmdb": null
+    },
+    {
+     "rank": 49,
+     "title": "El uniforme",
+     "year": 2026,
+     "imdb": "tt39392898",
+     "tmdb": "310097"
+    },
+    {
+     "rank": 50,
+     "title": "El caso de Ruth Ellis",
+     "year": 2025,
+     "imdb": "tt28496144",
+     "tmdb": "246770"
+    },
+    {
+     "rank": 51,
+     "title": "Leonard y Hungry Paul",
+     "year": 2025,
+     "imdb": "tt35219844",
+     "tmdb": "292069"
+    },
+    {
+     "rank": 52,
+     "title": "Millennial Mal",
+     "year": 2026,
+     "imdb": "tt37379474",
+     "tmdb": "324056"
+    },
+    {
+     "rank": 53,
+     "title": "Jack el Destripador",
+     "year": 1988,
+     "imdb": "tt0095388",
+     "tmdb": "47510"
+    },
+    {
+     "rank": 54,
+     "title": "Gantz",
+     "year": 2004,
+     "imdb": "tt0434685",
+     "tmdb": "11279"
+    },
+    {
+     "rank": 55,
+     "title": "Putain",
+     "year": 2024,
+     "imdb": "tt28436068",
+     "tmdb": "211655"
+    },
+    {
+     "rank": 56,
+     "title": "Heidi",
+     "year": 1974,
+     "imdb": "tt0070968",
+     "tmdb": "29452"
+    },
+    {
+     "rank": 57,
+     "title": "Carmen Curlers",
+     "year": 2022,
+     "imdb": "tt19383936",
+     "tmdb": "211280"
+    },
+    {
+     "rank": 58,
+     "title": "The Gold",
+     "year": 2023,
+     "imdb": "tt14063678",
+     "tmdb": "218351"
+    },
+    {
+     "rank": 59,
+     "title": "Diarios de la Gran Guerra",
+     "year": 2014,
+     "imdb": "tt3543084",
+     "tmdb": "289188"
+    },
+    {
+     "rank": 60,
+     "title": "Alice y Jack",
+     "year": 2024,
+     "imdb": "tt28625003",
+     "tmdb": "232315"
+    }
+   ]
+  }
+ }
 }

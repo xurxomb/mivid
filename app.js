@@ -189,6 +189,7 @@
       ${tile('t-added', 'w4 rowt', 'Recién añadidas', 'Lo último que ha llegado a las bibliotecas', more('movie|addedAt:desc'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-popm', 'w4 rowt', 'Películas más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-pops', 'w4 rowt', 'Series más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-plat', 'w4 rowt', 'Lo más visto en…', platSub(), '', `${platChips()}<div class="body">${skRail()}</div>`)}
       ${tile('t-foryou', 'w4 rowt', 'Para ti', 'Según lo que has visto, tus favoritos y lo que descartas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-sur', 'w4 surprise', 'Sorpréndeme', 'Una película sin ver, elegida según tus gustos', '', '<div class="body" style="display:contents"></div>')}
       ${tile('t-bec1', 'w4 rowt', 'Porque viste…', '', '', `<div class="body">${skRail()}</div>`)}
@@ -224,6 +225,7 @@
         fill(id, rail(list, true));
       });
     }
+    renderPlat();
     run('t-watch', async () => {
       const list = await trending('top_watchlisted', 24);
       if (!ok()) return; if (!list.length) return hideTile('t-watch');
@@ -288,8 +290,41 @@
     if (list.length) store.set(k, { at: Date.now(), list });
     return list;
   }
-  async function popular(type, n) {
-    const list = await jwPopular(type, 60);
+  // lo mismo, plataforma a plataforma: también viene en data/popular.json
+  const PLATS = [['nfx', 'Netflix'], ['mxx', 'HBO Max'], ['prv', 'Prime Video'], ['dnp', 'Disney+'], ['mp9', 'Movistar Plus+'], ['atp', 'Apple TV'], ['sst', 'SkyShowtime'], ['fil', 'Filmin']];
+  let platData = null, platGen = 0;
+  async function jwPlat(p, type) {
+    if (!platData || Date.now() - platData.at > 6 * 36e5) {
+      const r = await fetch(`data/popular.json?d=${new Date().toISOString().slice(0, 13)}`);
+      if (!r.ok) throw new Error(`ranking ${r.status}`);
+      platData = { at: Date.now(), d: (await r.json()).plat || {} };
+    }
+    return platData.d[p]?.[type] || [];
+  }
+  const platSel = () => { const s = store.get('plat', null) || {}; return { p: PLATS.some((x) => x[0] === s.p) ? s.p : 'nfx', t: s.t === 'show' ? 'show' : 'movie' }; };
+  const platSub = () => 'Ranking de JustWatch en España · solo lo que está en tus bibliotecas';
+  function platChips() {
+    const s = platSel(), chip = (on, k, v, l) => `<button class="chip${on ? ' on' : ''}" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
+    return `<div class="platf"><div class="chips">${chip(s.t === 'movie', 'platt', 'movie', 'Películas')}${chip(s.t === 'show', 'platt', 'show', 'Series')}</div>
+      <div class="chips">${PLATS.map(([k, l]) => chip(s.p === k, 'plat', k, l)).join('')}</div></div>`;
+  }
+  async function renderPlat() {
+    const gen = ++platGen, s = platSel(), name = PLATS.find((x) => x[0] === s.p)[1];
+    const ok = () => gen === platGen && document.getElementById('t-plat');
+    fill('t-plat', skRail());
+    try {
+      const list = await popular(s.t, 30, await jwPlat(s.p, s.t));
+      if (ok()) fill('t-plat', list.length ? rail(list, true) : `<p class="empty">Ninguna de las ${s.t === 'show' ? 'series' : 'películas'} más vistas en ${name} está ahora en tus bibliotecas.</p>`);
+    } catch (e) { if (ok()) fill('t-plat', `<p class="empty">No se pudo cargar: ${esc(e.message)}</p>`); }
+  }
+  function setPlat(t, ch) {
+    store.set('plat', { ...platSel(), ...ch });
+    for (const b of t.parentElement.children) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }
+    t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    renderPlat();
+  }
+  async function popular(type, n, from) {
+    const list = from || await jwPopular(type, 60);
     const guids = new Array(list.length);
     let i = 0;
     await Promise.all(Array.from({ length: 8 }, async () => { while (i < list.length) { const k = i++; guids[k] = await P.plexGuid(list[k], type).catch(() => null); } }));
@@ -985,12 +1020,14 @@
 
   function bind() {
     document.addEventListener('click', async (e) => {
-      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur],[data-svsort],[data-svg]');
+      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-plat],[data-platt],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur],[data-svsort],[data-svg]');
       if (!t) return;
       const d = t.dataset;
       if (d.act) return act(t, d);
       if (d.view) return setView(d.view);
       if (d.sid && d.rk) { e.preventDefault(); return openItem(d.sid, d.rk); }
+      if (d.plat) return setPlat(t, { p: d.plat });
+      if (d.platt) return setPlat(t, { t: d.platt });
       if (d.favtype) { S.favType = d.favtype; return renderFav(); }
       if (d.favunw) { S.favUnw = !S.favUnw; return renderFav(); }
       if (d.sur != null) { S.sur = d.sur || null; store.set('sur', S.sur); return surprise(); }
