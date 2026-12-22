@@ -143,6 +143,7 @@
   }
   const byRating = (a, b) => (b.ar || 0) - (a.ar || 0);
   // «película de verdad»: fuera documentales, conciertos, stand-up, deporte y cosas de menos de una hora
+  const NO_ADULT = /^american underdog$/i;
   const NO_CINE_G = /docu|concert|concierto|music|música|stand-up|comedy special|sport|deporte|reality|short|corto/i;
   const NO_CINE_S = /docu|sport|deporte|concert|concierto|music|música|stand.?up|cams|ppv|bollywood|international|internacional|tv show|series/i;
   const cine = (x) => x.type === 'movie' && !x.genres.some((g) => NO_CINE_G.test(g)) && !NO_CINE_S.test(x.sec || '') && !(x.dur && x.dur < 60 * 6e4);
@@ -229,6 +230,7 @@
       ${tile('t-gems', 'w4 rowt', 'Joyas sin ver', 'Películas con 7,8 o más en IMDb, una selección distinta cada vez', more('movie|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más de nota y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-stats', 'w4 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
+      ${tile('t-adult', 'w4 rowt', 'Para adultos', 'Calificadas X o con sexo explícito', '', `<div class="body">${skRail()}</div>`)}
     </section>`;
     app.classList.add('anim');
     const ok = () => gen === homeGen && S.view === 'inicio';
@@ -273,6 +275,13 @@
     run('t-series', async () => {
       const list = await across('/library/all?type=2&unwatched=1&audienceRating>>=8&audienceRating<<=9.3&year>>=2008&sort=random', 40);
       if (ok()) fill('t-series', rail(fresh(list.filter((x) => !x.part), 30).sort(byRating)));
+    });
+    run('t-adult', async () => {
+      // calificación X (o «Adults Only») o género «Adult»; algunas etiquetas X están mal puestas y van fuera a mano
+      const rs = await Promise.all([across('/library/all?type=1&contentRating=X,es/X,AO', 200), across('/library/all?type=1&genre=Adult', 200)]);
+      const list = uniq(rs.flat()).filter((x) => !NO_ADULT.test(x.title)).sort((a, b) => (b.year || 0) - (a.year || 0));
+      if (!ok()) return; if (!list.length) return hideTile('t-adult');
+      fill('t-adult', rail(list), `${list.length} película${list.length === 1 ? '' : 's'} en tus bibliotecas`);
     });
     run('t-added', async () => {
       const list = await across('/library/all?type=1&unwatched=1&sort=addedAt:desc', 90);
