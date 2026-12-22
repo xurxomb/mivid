@@ -54,13 +54,15 @@
   const secId = (s) => `${s.sid}|${s.key}`;
   const visibleSecs = (type) => SECS.filter((s) => s.type === type && !HIDE_SECTIONS.test(s.title));
 
+  const RTA = /^rottentomatoes:/;
   function it(m, sid) {
     const show = m.type === 'show';
     const leaf = m.leafCount || 0, vleaf = m.viewedLeafCount || 0;
     const local = m.type === 'movie' && VIS.get(m.guid);
     return {
       sid, rk: m.ratingKey, guid: m.guid || `${sid}:${m.ratingKey}`, type: m.type, title: m.title, year: m.year,
-      ar: m.audienceRating, dur: m.duration, thumb: m.thumb, art: m.art, sec: m.librarySectionTitle || '',
+      // algún servidor compartido guarda como nota la del público de Rotten Tomatoes (96 % → 9,6): esa no vale como nota de IMDb
+      ar: RTA.test(m.audienceRatingImage || '') ? null : m.audienceRating, rta: RTA.test(m.audienceRatingImage || ''), dur: m.duration, thumb: m.thumb, art: m.art, sec: m.librarySectionTitle || '',
       added: m.addedAt || 0, lv: m.lastViewedAt || (local ? local.at : 0), oaa: m.originallyAvailableAt || '',
       genres: (m.Genre || []).map((g) => g.tag).filter((g) => g && !DROP_GENRES.has(g)),
       seen: show ? leaf > 0 && vleaf >= leaf : (m.viewCount || 0) > 0 || !!local,
@@ -80,15 +82,19 @@
       if (!cur) { map.set(k, { ...x, vers: [x] }); continue; }
       cur.vers.push(x);
       cur.seen = cur.seen || x.seen;
+      const ar = cur.ar ?? x.ar;
       if (cur.k4 && !x.k4) Object.assign(cur, { ...x, vers: cur.vers, seen: cur.seen, k4: true });
       else cur.k4 = cur.k4 || x.k4;
+      cur.ar = ar; cur.rta = cur.ar == null && (cur.rta || x.rta);
     }
     return [...map.values()];
   }
   async function fetchList(sid, path, size = 40, start = 0) {
     const r = await P.api(sid, `${path}${path.includes('?') ? '&' : '?'}X-Plex-Container-Start=${start}&X-Plex-Container-Size=${size}`);
     const mc = r.MediaContainer || {};
-    return { items: (mc.Metadata || []).filter((m) => !HIDE_SECTIONS.test(m.librarySectionTitle || '')).map((m) => it(m, sid)), total: mc.totalSize ?? mc.size ?? 0 };
+    // si la lista filtra u ordena por nota, la de Rotten Tomatoes la descoloca: esas copias fuera
+    const porNota = /audienceRating/.test(path);
+    return { items: (mc.Metadata || []).filter((m) => !HIDE_SECTIONS.test(m.librarySectionTitle || '')).map((m) => it(m, sid)).filter((x) => !(porNota && x.rta)), total: mc.totalSize ?? mc.size ?? 0 };
   }
   async function across(path, size = 40, servers = live()) {
     const rs = await Promise.all(servers.map((s) => fetchList(s.id, path, size).catch(() => ({ items: [] }))));
