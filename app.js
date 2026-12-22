@@ -766,7 +766,7 @@
       d.at = Date.now(); store.set(ck, d);
     }
     if (sheetFor !== key || !d.r || !$('#sheet .notas')) return;
-    const b = `<a class="badge tk" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Trakt · ${n1(d.r)} de 10 · ${num(d.v)} votos">★ ${n1(d.r)} Trakt</a>`;
+    const b = `<a class="badge tk" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Trakt · ${n1(d.r)} de 10 · ${num(d.v)} votos" aria-label="Trakt ${n1(d.r)}"><img class="tki" src="tk.png" alt="" width="18" height="18">${n1(d.r)}</a>`;
     const imdbB = $('#sheet .notas .badge.r');
     if (imdbB) imdbB.insertAdjacentHTML('afterend', b); else $('#sheet .notas').insertAdjacentHTML('afterbegin', b);
     metaFit();
@@ -825,7 +825,7 @@
     const tmdb = de(/^themoviedb:/) || main(/^themoviedb:/);
     const rt = SHOW_RT && de(/^rottentomatoes:/, 'critic');
     const out = [];
-    if (imdb) out.push(`<span class="badge r">★ ${n1(imdb.value)} IMDb</span>`);
+    if (imdb) out.push(`<span class="badge r im" title="IMDb · ${n1(imdb.value)} de 10"><img class="imi" src="imdb.svg" alt="IMDb" width="32" height="16">${n1(imdb.value)}</span>`);
     else if (tmdb) out.push(`<span class="badge r">★ ${n1(tmdb.value)} TMDB</span>`);
     else if (m.audienceRating) out.push(`<span class="badge r">★ ${n1(m.audienceRating)}</span>`);
     if (rt) {
