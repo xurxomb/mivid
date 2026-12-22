@@ -407,6 +407,15 @@ button.pzoom:focus-visible .poster { outline: 2px solid var(--lime); outline-off
 #zoom.off .zbg { opacity: 0; }
 #zoom img { position: absolute; object-fit: cover; border-radius: 18px; transition: transform .34s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 30px 80px -20px #000; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
+#trailer { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+#trailer .zbg { position: absolute; inset: 0; background: rgba(6, 3, 2, .94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; transition: opacity .28s; }
+#trailer.on .zbg { opacity: 1; }
+#trailer .tbox { position: relative; width: min(100%, 1100px, calc((100vh - 120px) * 16 / 9)); opacity: 0; transform: scale(.94); transition: opacity .28s, transform .34s cubic-bezier(.2, .8, .2, 1); }
+#trailer.on .tbox { opacity: 1; transform: none; }
+#trailer video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; box-shadow: 0 30px 80px -20px #000; }
+#trailer p { margin: 12px 4px 0; font-size: 13px; color: var(--t2, rgba(255, 255, 255, .6)); text-align: center; }
+#trailer .close { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 1; }
+
 /* ---------- revisión de diseño ---------- */
 /* tarjetas arriba del todo aunque el título ocupe una o dos líneas (un botón centra su contenido) */
 .card { align-self: start; }

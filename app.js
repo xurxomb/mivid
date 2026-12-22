@@ -150,6 +150,7 @@
   // ---------- piezas de interfaz ----------
   const I = {
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    film: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     nope: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
@@ -838,10 +839,11 @@
     sheetFor = `${sid}|${rk}`;
     openSheet('<div class="hero"><div class="skel" style="min-height:240px"></div><div><p class="empty">Cargando…</p></div></div>');
     try {
-      const r = await P.api(sid, `/library/metadata/${rk}?includeGuids=1`);
+      const r = await P.api(sid, `/library/metadata/${rk}?includeGuids=1&includeExtras=1`);
       const m = r.MediaContainer.Metadata[0]; if (sheetFor !== `${sid}|${rk}`) return;
       const x = it(m, sid);
       const show = m.type === 'show';
+      const tr = trailer(m);
       const tags = (k, n = 8) => (m[k] || []).slice(0, n).map((t) => t.tag).join(', ');
       const res = (m.Media || []).map((v) => v.videoResolution).filter(Boolean)[0];
       // tres líneas: datos (año, duración, edad, resolución) · notas · géneros
@@ -873,6 +875,7 @@
         <div class="dbody">
           <div class="acts">
             <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" data-psid="${esc(sid)}" data-prk="${esc(rk)}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
+            ${tr ? `<button class="pill" data-act="trailer" data-src="${esc(P.media(sid, tr.key))}" data-ttl="${esc(tr.t)}">${ico('film')}Tráiler</button>` : ''}
             <a class="pill fa" href="${esc(faUrl(m))}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Buscar en FilmAffinity"><b>FA</b>FilmAffinity</a>
             ${show ? '' : `<button class="pill${x.seen ? ' on' : ''}" data-act="seen" data-guid="${esc(x.guid)}" data-title="${esc(m.title)}" data-seen="${x.seen ? 1 : 0}">${ico('check')}${x.seen ? 'Vista' : 'Marcar como vista'}</button>`}
             <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(m.title)}" data-ftype="${esc(m.type)}" data-fyear="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
@@ -1085,6 +1088,7 @@
         case 'retry': connect(true); break;
         case 'close': closeSheet(); break;
         case 'zoom': openZoom(t); break;
+        case 'trailer': openTrailer(d.src, d.ttl); break;
     case 'more': t.previousElementSibling?.classList.remove('clamp'); t.remove(); break;
     case 'person': {
           const sid = (sheetFor || '').split('|')[0]; if (!sid) return;
@@ -1159,6 +1163,36 @@
       if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
       else if (e.key === '/' && $('#sheet').hidden && !/input|textarea/i.test(document.activeElement?.tagName || '') && P.connected()) { e.preventDefault(); openSearch(); }
     });
+  }
+
+  // ---------- tráiler ----------
+  // De los extras de Plex: primero el doblado al castellano, si no el que dé Plex (suele ser en inglés con subtítulos quemados no)
+  function trailer(m) {
+    const src = (e) => e.Media?.[0]?.Part?.[0]?.key || '';
+    const ok = (m.Extras?.Metadata || []).filter((e) => (e.subtype === 'trailer' || +e.extraType === 1) && (/^\/services\/iva\//.test(src(e)) || /^(mp4|mov|m4v)$/.test(e.Media?.[0]?.container || '')));
+    const t = ok.find((e) => /spanish\/spain|castellano|español|espanol/i.test(e.title || '')) || ok.find((e) => /spanish/i.test(e.title || ''))
+      || ok.find((e) => /^\/services\/iva\//.test(src(e))) || ok[0];
+    return t ? { key: src(t), t: t.title || 'Tráiler' } : null;
+  }
+  function openTrailer(src, ttl) {
+    if (!src || $('#trailer')) return;
+    const z = document.createElement('div');
+    z.id = 'trailer';
+    z.innerHTML = `<div class="zbg"></div><div class="tbox"><video src="${esc(src)}" controls autoplay playsinline preload="auto"></video><p>${esc(ttl || '')}</p></div><button class="rbtn close" aria-label="Cerrar el tráiler">${ico('x')}</button>`;
+    document.body.append(z);
+    const v = z.querySelector('video');
+    v.addEventListener('error', () => { toast('No se ha podido cargar el tráiler'); close(); }, { once: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => z.classList.add('on')));
+    const close = () => {
+      if (!z.isConnected || z.classList.contains('off')) return;
+      document.removeEventListener('keydown', onKey, true);
+      v.pause(); z.classList.remove('on'); z.classList.add('off');
+      setTimeout(() => { v.removeAttribute('src'); v.load(); z.remove(); }, 280);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    z.querySelector('.zbg').addEventListener('click', close);
+    z.querySelector('.close').addEventListener('click', close);
   }
 
   // ---------- póster en grande ----------
