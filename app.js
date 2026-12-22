@@ -143,7 +143,6 @@
   }
   const byRating = (a, b) => (b.ar || 0) - (a.ar || 0);
   // «película de verdad»: fuera documentales, conciertos, stand-up, deporte y cosas de menos de una hora
-  const NO_ADULT = /^american underdog$/i;
   const NO_CINE_G = /docu|concert|concierto|music|música|stand-up|comedy special|sport|deporte|reality|short|corto/i;
   const NO_CINE_S = /docu|sport|deporte|concert|concierto|music|música|stand.?up|cams|ppv|bollywood|international|internacional|tv show|series/i;
   const cine = (x) => x.type === 'movie' && !x.genres.some((g) => NO_CINE_G.test(g)) && !NO_CINE_S.test(x.sec || '') && !(x.dur && x.dur < 60 * 6e4);
@@ -230,7 +229,8 @@
       ${tile('t-gems', 'w4 rowt', 'Joyas sin ver', 'Películas con 7,8 o más en IMDb, una selección distinta cada vez', more('movie|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más de nota y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-stats', 'w4 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
-      ${tile('t-adult', 'w4 rowt', 'Para adultos', 'Calificadas X o con sexo explícito', '', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-aaam', 'w4 rowt', 'Películas AAA', 'Cine erótico desde 1990', '', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-aaas', 'w4 rowt', 'Series AAA', 'Series eróticas desde 1990', '', `<div class="body">${skRail()}</div>`)}
     </section>`;
     app.classList.add('anim');
     const ok = () => gen === homeGen && S.view === 'inicio';
@@ -276,18 +276,26 @@
       const list = await across('/library/all?type=2&unwatched=1&audienceRating>>=8&audienceRating<<=9.3&year>>=2008&sort=random', 40);
       if (ok()) fill('t-series', rail(fresh(list.filter((x) => !x.part), 30).sort(byRating)));
     });
-    run('t-adult', async () => {
-      // calificación X (o «Adults Only») o género «Adult»; algunas etiquetas X están mal puestas y van fuera a mano
-      const rs = await Promise.all([across('/library/all?type=1&contentRating=X,es/X,AO', 200), across('/library/all?type=1&genre=Adult', 200)]);
-      const list = uniq(rs.flat()).filter((x) => !NO_ADULT.test(x.title)).sort((a, b) => (b.year || 0) - (a.year || 0));
-      if (!ok()) return; if (!list.length) return hideTile('t-adult');
-      fill('t-adult', rail(list), `${list.length} película${list.length === 1 ? '' : 's'} en tus bibliotecas`);
-    });
+    run('t-aaam', () => renderAAA('movie', 't-aaam', ok));
+    run('t-aaas', () => renderAAA('show', 't-aaas', ok));
     run('t-added', async () => {
       const list = await across('/library/all?type=1&unwatched=1&sort=addedAt:desc', 90);
       list.sort((a, b) => b.added - a.added);
       if (ok()) fill('t-added', rail(fresh(list.filter(cine), 30)));
     });
+  }
+
+  // Películas y Series AAA: selección revisada a mano (data/aaa.json, identificadores de Plex); las etiquetas de Plex no sirven para esto
+  let aaaList = null;
+  async function renderAAA(type, id, ok) {
+    aaaList = aaaList || fetch('data/aaa.json').then((r) => { if (!r.ok) throw new Error(`lista ${r.status}`); return r.json(); }).catch((e) => { aaaList = null; throw e; });
+    const ids = (await aaaList)[type] || [], trozos = [];
+    for (let i = 0; i < ids.length; i += 50) trozos.push(ids.slice(i, i + 50).map((x) => `plex://${type}/${x}`).join(','));
+    const rs = await Promise.all(trozos.map((t) => across(`/library/all?type=${type === 'show' ? 2 : 1}&guid=${encodeURIComponent(t)}`, 300)));
+    const list = uniq(rs.flat()).filter((x) => !S.nope.has(x.guid)).sort((a, b) => (b.year || 0) - (a.year || 0));
+    if (!ok()) return; if (!list.length) return hideTile(id);
+    const n = list.length, uno = n === 1;
+    fill(id, rail(list), type === 'show' ? `${n} ${uno ? 'serie erótica' : 'series eróticas'} desde 1990` : `${n} ${uno ? 'película erótica' : 'películas eróticas'} desde 1990`);
   }
 
   // Lo más popular en España según JustWatch (lo que más se consulta esta semana), cruzado con tus bibliotecas.
