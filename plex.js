@@ -162,6 +162,16 @@
   }
   const setWatch = (guid, on) => req(`https://discover.provider.plex.tv/actions/${on ? 'addToWatchlist' : 'removeFromWatchlist'}?ratingKey=${encodeURIComponent(String(guid).split('/').pop())}`, { method: 'PUT', token: get('token') });
 
+  // nombre corto de Plex (p. ej. «dune-part-two-2024»): con él, watch.plex.tv abre la ficha en la app de Plex
+  async function slug(guid) {
+    const map = get('slugs') || {};
+    if (guid in map) return map[guid];
+    const r = await req(`https://discover.provider.plex.tv/library/metadata/${encodeURIComponent(String(guid).split('/').pop())}`, { token: get('token'), timeout: 12000 });
+    const s = r?.MediaContainer?.Metadata?.[0]?.slug;
+    const v = /^[a-z0-9][a-z0-9-]*$/.test(s || '') ? s : '';
+    const m2 = get('slugs') || {}; m2[guid] = v; set('slugs', m2);
+    return v;
+  }
   // De un id de IMDb o TMDB al identificador de Plex (se guarda: no cambia nunca)
   async function plexGuid(ext, type) {
     const map = get('gmap') || {};
@@ -191,5 +201,5 @@
   // marcar como vista / no vista (solo cambia TU estado en ese servidor)
   const scrobble = (sid, rk, seen) => api(sid, `/:/${seen ? 'scrobble' : 'unscrobble'}?identifier=com.plexapp.plugins.library&key=${rk}`);
 
-  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, plexGuid, watchlist, setWatch, img, plexUrl, appUrl, scrobble };
+  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, plexGuid, watchlist, setWatch, img, plexUrl, appUrl, slug, scrobble };
 })();

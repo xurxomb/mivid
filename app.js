@@ -733,6 +733,7 @@
   // abierta desde la pantalla de inicio del iPhone: un enlace sin pestaña nueva se abre en el navegador de iOS
   // por encima de la app (con «OK» para volver), en vez de saltar a Safari
   const IOS_APP = !!navigator.standalone;
+  const MOVIL = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
   const FA_API = '';
   // Metacritic (Metascore de la crítica) por el id de IMDb, a través del mismo Worker (que lleva la clave de OMDb)
   const MC_API = 'https://mivid-fa.xurxomoba.workers.dev/mc';
@@ -892,12 +893,18 @@
         $('#dSim').innerHTML = list.length ? rail(list) : '<p class="empty">Plex no tiene parecidas para esta.</p>';
       }).catch(() => { if ($('#dSim')) $('#dSim').innerHTML = '<p class="empty">No se pudieron cargar.</p>'; });
       // otras versiones de la misma película o serie
+      // en el móvil, «Ver en Plex» va a watch.plex.tv/<tipo>/<slug>: la app de Plex lo abre en la ficha
+      let watch = '';
+      const ponWatch = () => { if (watch && sheetFor === `${sid}|${rk}`) $$('#sheet a[data-prk]').forEach((a) => { a.href = watch; a.dataset.watch = 1; }); };
+      const pg = /^plex:\/\/(movie|show)\/[0-9a-f]+$/.exec(m.guid || '');
+      if (MOVIL && pg) P.slug(m.guid).then((sl) => { if (sl) { watch = `https://watch.plex.tv/${pg[1]}/${sl}`; ponWatch(); } }).catch(() => {});
       if (m.guid) {
         Promise.all(live().map((s) => fetchList(s.id, `/library/all?guid=${encodeURIComponent(m.guid)}`, 10).catch(() => ({ items: [] })))).then((rs) => {
           if (sheetFor !== `${sid}|${rk}`) return;
           const v = rs.flatMap((q) => q.items);
           if (v.length < 2) return;
           $('#dVers').innerHTML = `<h3>Disponible en</h3><div class="vers">${v.map((o) => `<a class="chip${o.sid === sid && String(o.rk) === String(rk) ? ' on' : ''}" href="${esc(P.plexUrl(o.sid, o.rk))}" data-psid="${esc(o.sid)}" data-prk="${esc(o.rk)}" target="_blank" rel="noopener">${esc(o.sec)}${o.k4 ? ' · 4K' : ''}</a>`).join('')}</div>`;
+          ponWatch();
         });
       }
     } catch (e) {
@@ -1020,10 +1027,9 @@
 
   function bind() {
     // «Ver en Plex» en el móvil: abre la ficha en la app de Plex; si no está instalada, lo avisa
-    const MOVIL = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
     document.addEventListener('click', (e) => {
       const a = MOVIL && e.target.closest('a[data-prk]');
-      if (!a) return;
+      if (!a || a.dataset.watch) return;   // con watch.plex.tv el enlace normal ya abre la app
       e.preventDefault(); e.stopImmediatePropagation();
       const t0 = Date.now();
       const tm = setTimeout(() => { if (document.visibilityState === 'visible' && Date.now() - t0 < 4000) toast('No se ha abierto la app de Plex: ¿está instalada?'); }, 2500);
