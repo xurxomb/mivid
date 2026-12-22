@@ -129,6 +129,10 @@
     });
   }
   const byRating = (a, b) => (b.ar || 0) - (a.ar || 0);
+  // «película de verdad»: fuera documentales, conciertos, stand-up, deporte y cosas de menos de una hora
+  const NO_CINE_G = /docu|concert|concierto|music|música|stand-up|comedy special|sport|deporte|reality|short|corto/i;
+  const NO_CINE_S = /docu|sport|deporte|concert|concierto|music|música|stand.?up|cams|ppv/i;
+  const cine = (x) => x.type === 'movie' && !x.genres.some((g) => NO_CINE_G.test(g)) && !NO_CINE_S.test(x.sec || '') && !(x.dur && x.dur < 60 * 6e4);
 
   async function genresOf(sec) {
     const id = secId(sec);
@@ -197,17 +201,15 @@
       ${tile('t-deck', 'w4 rowt', 'Seguir viendo', 'Lo que tienes empezado', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-fav', 'w4 rowt', 'Tus favoritos', 'Tu lista «Para ver» de Plex', '<button class="more" data-view="fav">Ver todos</button>', `<div class="body">${skRail()}</div>`)}
       ${tile('t-added', 'w4 rowt', 'Recién añadidas', 'Lo último que ha llegado a las bibliotecas', more('movie|addedAt:desc'), `<div class="body">${skRail()}</div>`)}
-      ${tile('t-popm', 'w4 rowt', 'Películas más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-pops', 'w4 rowt', 'Series más populares en España', 'Ranking de JustWatch de esta semana · solo las que están en tus bibliotecas', '', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-popm', 'w4 rowt', popTitle('movie'), popSub('movie'), '', `${popChips('movie')}<div class="body">${skRail()}</div>`)}
+      ${tile('t-pops', 'w4 rowt', popTitle('show'), popSub('show'), '', `${popChips('show')}<div class="body">${skRail()}</div>`)}
       ${tile('t-plat', 'w4 rowt', 'Lo más visto en…', platSub(), '', `${platChips()}<div class="body">${skRail()}</div>`)}
       ${tile('t-foryou', 'w4 rowt', 'Para ti', 'Según lo que has visto, tus favoritos y lo que descartas', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-sur', 'w4 surprise', 'Sorpréndeme', 'Una película sin ver, elegida según tus gustos', '', '<div class="body" style="display:contents"></div>')}
-      ${tile('t-bec1', 'w4 rowt', 'Porque viste…', '', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-watch', 'w4 rowt', 'Lo más guardado para ver', 'Lo que más gente ha añadido a su lista esta semana', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-new', 'w4 rowt', 'Estrenos sin ver', `Películas de ${YEAR - 1} y ${YEAR} con nota de 6,3 o más`, more('movie|originallyAvailableAt:desc|new'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-gems', 'w4 rowt', 'Joyas sin ver', 'Películas con 7,8 o más en IMDb, una selección distinta cada vez', more('movie|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más de nota y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
-      ${tile('t-bec2', 'w4 rowt', 'Porque viste…', '', '', `<div class="body">${skRail()}</div>`)}
       ${tile('t-stats', 'w4 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
     </section>`;
     app.classList.add('anim');
@@ -227,14 +229,7 @@
       fill('t-fav', avail.length ? rail(avail.slice(0, 30)) : '<p class="empty">Ninguno de tus favoritos está todavía en tus bibliotecas.</p>',
         `${avail.length} en tus bibliotecas${missing.length ? ` · ${missing.length} aún no están` : ''}`);
     });
-    for (const [id, type] of [['t-popm', 'movie'], ['t-pops', 'show']]) {
-      run(id, async () => {
-        const list = await popular(type, 30);
-        if (!ok()) return;
-        if (!list.length) return fill(id, '<p class="empty">Ninguna de las más populares está ahora en tus bibliotecas.</p>');
-        fill(id, rail(list, true));
-      });
-    }
+    renderPop('movie'); renderPop('show');
     renderPlat();
     run('t-watch', async () => {
       const list = await trending('top_watchlisted', 24);
@@ -242,19 +237,9 @@
       fill('t-watch', rail(list));
     });
     run('t-foryou', async () => {
-      const { items, because } = await forYou();
+      const { items } = await forYou();
       if (!ok()) return;
       fill('t-foryou', rail(items.slice(0, 30)));
-      // «Porque viste…»: una película y una serie de lo último que has visto
-      const pickM = because.find((x) => x.type === 'movie'), pickS = because.find((x) => x.type === 'show');
-      for (const [id, b] of [['t-bec1', pickM || because[0]], ['t-bec2', pickS || because[1]]]) {
-        if (!b) { hideTile(id); continue; }
-        const sim = fresh((await fetchList(b.sid, `/library/metadata/${b.rk}/similar`, 30).catch(() => ({ items: [] }))).items, 24);
-        if (!ok()) return;
-        const el = document.getElementById(id); if (!el) continue;
-        el.querySelector('h3').innerHTML = `Porque viste «${esc(b.title)}»<small>${b.type === 'show' ? 'Series' : 'Películas'} parecidas que aún no has visto</small>`;
-        if (!sim.length) hideTile(id); else fill(id, rail(sim));
-      }
     });
     run('t-stats', async () => { const h = await statsHtml(); if (ok()) fill('t-stats', h); });
     surprise();
@@ -264,8 +249,8 @@
       if (ok()) fill('t-new', rail(fresh(list, 30)));
     });
     run('t-gems', async () => {
-      const list = await across(`/library/all?type=1&unwatched=1&audienceRating>>=7.8&audienceRating<<=9.3&year<<=${YEAR - 2}&sort=random`, 40);
-      if (ok()) fill('t-gems', rail(fresh(list, 30).sort(byRating)));
+      const list = await across(`/library/all?type=1&unwatched=1&audienceRating>>=7.8&audienceRating<<=9.3&year<<=${YEAR - 2}&sort=random`, 70);
+      if (ok()) fill('t-gems', rail(fresh(list.filter(cine), 30).sort(byRating)));
     });
     run('t-series', async () => {
       const list = await across('/library/all?type=2&unwatched=1&audienceRating>>=8&audienceRating<<=9.3&year>>=2008&sort=random', 40);
@@ -281,14 +266,16 @@
   // Lo más popular en España según JustWatch (lo que más se consulta esta semana), cruzado con tus bibliotecas.
   // JustWatch da los ids de IMDb/TMDB; Plex los traduce a su identificador y con él se busca en tus servidores.
   const JW_Q = 'query GetPopularTitles($country: Country!, $first: Int!, $filter: TitleFilter, $language: Language!) { popularTitles(country: $country, first: $first, filter: $filter) { edges { node { content(country: $country, language: $language) { title originalReleaseYear externalIds { imdbId tmdbId } } } } } }';
-  async function jwPopular(type, first = 60) {
-    const k = `jw.${type}`, c = store.get(k, null);
+  async function jwPopular(type, first = 60, pais = 'es') {
+    const k = `jw.${pais === 'us' ? 'us.' : ''}${type}`, c = store.get(k, null);
     if (c && Date.now() - c.at < 6 * 36e5) return c.list;
     // la lista la deja cada mañana GitHub Actions en data/popular.json (JustWatch no deja preguntarle desde otra web)
     try {
       const d = await fetch(`data/popular.json?d=${new Date().toISOString().slice(0, 13)}`).then((x) => (x.ok ? x.json() : null));
-      if (d?.[type]?.length) { store.set(k, { at: Date.now(), list: d[type] }); return d[type]; }
-    } catch { /* sigue: preguntamos a JustWatch directamente */ }
+      const l = pais === 'us' ? d?.us?.[type] : d?.[type];
+      if (l?.length) { store.set(k, { at: Date.now(), list: l }); return l; }
+      if (pais === 'us') return [];
+    } catch { if (pais === 'us') return []; /* sigue: preguntamos a JustWatch directamente */ }
     const r = await fetch('https://apis.justwatch.com/graphql', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ operationName: 'GetPopularTitles', query: JW_Q, variables: { country: 'ES', language: 'es', first, filter: { objectTypes: [type === 'show' ? 'SHOW' : 'MOVIE'] } } }),
@@ -332,6 +319,29 @@
     for (const b of t.parentElement.children) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }
     t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     renderPlat();
+  }
+  // filas «más populares»: España o EE. UU., cada una con su elección guardada
+  const PAISES = [['es', 'España'], ['us', 'EE. UU.']];
+  const popPais = (type) => ((store.get('popr', null) || {})[type] === 'us' ? 'us' : 'es');
+  const popTitle = (type) => `${type === 'show' ? 'Series' : 'Películas'} más populares en ${PAISES.find((p) => p[0] === popPais(type))[1]}`;
+  const popSub = () => 'Lo más buscado en JustWatch estos días · solo lo que está en tus bibliotecas';
+  const popChips = (type) => `<div class="platf"><div class="chips">${PAISES.map(([k, l]) => `<button class="chip${popPais(type) === k ? ' on' : ''}" data-popr="${type}:${k}" aria-pressed="${popPais(type) === k}">${l}</button>`).join('')}</div></div>`;
+  const popGen = { movie: 0, show: 0 };
+  async function renderPop(type) {
+    const id = type === 'show' ? 't-pops' : 't-popm', gen = ++popGen[type], pais = popPais(type);
+    const ok = () => gen === popGen[type] && document.getElementById(id);
+    fill(id, skRail());
+    try {
+      const list = await popular(type, 30, await jwPopular(type, 60, pais));
+      if (ok()) fill(id, list.length ? rail(list, true) : '<p class="empty">Ninguna de las más populares está ahora en tus bibliotecas.</p>');
+    } catch (e) { if (ok()) fill(id, `<p class="empty">No se pudo cargar: ${esc(e.message)}</p>`); }
+  }
+  function setPop(t, type, pais) {
+    store.set('popr', { ...(store.get('popr', null) || {}), [type]: pais });
+    for (const b of t.parentElement.children) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }
+    const h = document.getElementById(type === 'show' ? 't-pops' : 't-popm')?.querySelector('h3');
+    if (h) h.firstChild.textContent = popTitle(type);
+    renderPop(type);
   }
   async function popular(type, n, from) {
     const list = from || await jwPopular(type, 60);
@@ -1050,7 +1060,7 @@
       location.href = P.appUrl(a.dataset.psid, a.dataset.prk);
     }, true);
     document.addEventListener('click', async (e) => {
-      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-plat],[data-platt],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur],[data-svsort],[data-svg]');
+      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-plat],[data-platt],[data-popr],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur],[data-svsort],[data-svg]');
       if (!t) return;
       const d = t.dataset;
       if (d.act) return act(t, d);
@@ -1058,6 +1068,7 @@
       if (d.sid && d.rk) { e.preventDefault(); return openItem(d.sid, d.rk); }
       if (d.plat) return setPlat(t, { p: d.plat });
       if (d.platt) return setPlat(t, { t: d.platt });
+      if (d.popr) { const [ty, pa] = d.popr.split(':'); return setPop(t, ty, pa); }
       if (d.favtype) { S.favType = d.favtype; return renderFav(); }
       if (d.favunw) { S.favUnw = !S.favUnw; return renderFav(); }
       if (d.sur != null) { S.sur = d.sur || null; store.set('sur', S.sur); return surprise(); }
