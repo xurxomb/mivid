@@ -184,10 +184,12 @@
     return `${s.uri}/photo/:/transcode?${new URLSearchParams({ width: w, height: h, minSize: 1, upscale: 1, url: path, 'X-Plex-Token': s.token })}`;
   }
   // abrir en la app o la web de Plex
+  // la app de Plex (iPhone, iPad, Android) abre la ficha con este enlace
+  const appUrl = (sid, rk) => `plex://preplay/?metadataKey=${encodeURIComponent('/library/metadata/' + rk)}&server=${sid}`;
   const plexUrl = (sid, rk) => `https://app.plex.tv/desktop/#!/server/${sid}/details?key=${encodeURIComponent('/library/metadata/' + rk)}`;
 
   // marcar como vista / no vista (solo cambia TU estado en ese servidor)
   const scrobble = (sid, rk, seen) => api(sid, `/:/${seen ? 'scrobble' : 'unscrobble'}?identifier=com.plexapp.plugins.library&key=${rk}`);
 
-  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, plexGuid, watchlist, setWatch, img, plexUrl, scrobble };
+  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, plexGuid, watchlist, setWatch, img, plexUrl, appUrl, scrobble };
 })();

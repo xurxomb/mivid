@@ -862,7 +862,7 @@
         <div class="hero"><div class="bg" style="${art ? `background-image:url('${esc(art)}')` : ''}"></div><button class="pzoom" data-act="zoom" data-big="${esc(P.img(sid, x.type === 'episode' ? (x.gpThumb || x.thumb) : x.thumb, 1000, 1500))}" aria-label="Ver el póster en grande">${poster(x)}</button><div><h2>${esc(m.title)}</h2>${m.tagline ? `<p class="tagline">${esc(m.tagline)}</p>` : ''}${meta}</div></div>
         <div class="dbody">
           <div class="acts">
-            <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
+            <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" data-psid="${esc(sid)}" data-prk="${esc(rk)}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
             <a class="pill fa" href="${esc(faUrl(m))}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Buscar en FilmAffinity"><b>FA</b>FilmAffinity</a>
             ${show ? '' : `<button class="pill${x.seen ? ' on' : ''}" data-act="seen" data-guid="${esc(x.guid)}" data-title="${esc(m.title)}" data-seen="${x.seen ? 1 : 0}">${ico('check')}${x.seen ? 'Vista' : 'Marcar como vista'}</button>`}
             <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(m.title)}" data-ftype="${esc(m.type)}" data-fyear="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
@@ -897,7 +897,7 @@
           if (sheetFor !== `${sid}|${rk}`) return;
           const v = rs.flatMap((q) => q.items);
           if (v.length < 2) return;
-          $('#dVers').innerHTML = `<h3>Disponible en</h3><div class="vers">${v.map((o) => `<a class="chip${o.sid === sid && String(o.rk) === String(rk) ? ' on' : ''}" href="${esc(P.plexUrl(o.sid, o.rk))}" target="_blank" rel="noopener">${esc(o.sec)}${o.k4 ? ' · 4K' : ''}</a>`).join('')}</div>`;
+          $('#dVers').innerHTML = `<h3>Disponible en</h3><div class="vers">${v.map((o) => `<a class="chip${o.sid === sid && String(o.rk) === String(rk) ? ' on' : ''}" href="${esc(P.plexUrl(o.sid, o.rk))}" data-psid="${esc(o.sid)}" data-prk="${esc(o.rk)}" target="_blank" rel="noopener">${esc(o.sec)}${o.k4 ? ' · 4K' : ''}</a>`).join('')}</div>`;
         });
       }
     } catch (e) {
@@ -1019,6 +1019,17 @@
   }
 
   function bind() {
+    // «Ver en Plex» en el móvil: abre la ficha en la app de Plex; si no está instalada, lo avisa
+    const MOVIL = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    document.addEventListener('click', (e) => {
+      const a = MOVIL && e.target.closest('a[data-prk]');
+      if (!a) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const t0 = Date.now();
+      const tm = setTimeout(() => { if (document.visibilityState === 'visible' && Date.now() - t0 < 4000) toast('No se ha abierto la app de Plex: ¿está instalada?'); }, 2500);
+      document.addEventListener('visibilitychange', () => clearTimeout(tm), { once: true });
+      location.href = P.appUrl(a.dataset.psid, a.dataset.prk);
+    }, true);
     document.addEventListener('click', async (e) => {
       const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-plat],[data-platt],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur],[data-svsort],[data-svg]');
       if (!t) return;
