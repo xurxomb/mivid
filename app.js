@@ -1140,7 +1140,7 @@
           const c = t.closest('.card'); if (!c || t.classList.contains('busy')) break;
           const on = !t.classList.contains('on');
           t.classList.add('busy');
-          try { const inPlex = await setSeen({ guid: c.dataset.guid, sid: c.dataset.sid, rk: c.dataset.rk, title: c.title }, on); toast(!on ? 'Marcada como no vista' : inPlex ? 'Vista, también en Plex' : 'Vista, guardada solo en MiVID'); }
+          try { const inPlex = await setSeen({ guid: c.dataset.guid, sid: c.dataset.sid, rk: c.dataset.rk, title: c.title }, on); toast(!on ? 'Marcada como no vista' : inPlex ? 'Marcada como vista' : 'Vista, guardada solo en MiVID'); }
           catch (err) { toast(`No se pudo: ${err.message}`); }
           finally { t.classList.remove('busy'); }
           break;
@@ -1157,7 +1157,7 @@
             const lbl = on ? 'Quitar de favoritos' : 'Añadir a favoritos';
             $$('.qa.fav').forEach((b) => { if (b.dataset.guid === g) { b.classList.toggle('on', on); b.title = lbl; b.setAttribute('aria-label', lbl); } });
             $$('#sheet .pill.heart').forEach((b) => { if (b.dataset.guid === g) { b.classList.toggle('on', on); b.innerHTML = `${ico('heart')}${on ? 'En favoritos' : 'Añadir a favoritos'}`; } });
-            toast(on ? 'Añadida a favoritos (también en tu lista de Plex)' : 'Quitada de favoritos');
+            toast(on ? 'Añadida a favoritos' : 'Quitada de favoritos');
           } catch (err) { toast(`No se pudo: ${err.message}`); }
           finally { t.classList.remove('busy'); }
           break;
@@ -1180,7 +1180,7 @@
             const inPlex = await setSeen({ guid: d.guid, sid, rk, title: d.title }, now);
             t.dataset.seen = now ? '1' : '0'; t.classList.toggle('on', now);
             t.innerHTML = `${ico('check')}${now ? 'Vista' : 'Marcar como vista'}`;
-            toast(!now ? 'Marcada como no vista' : inPlex ? 'Vista, también en Plex' : 'Vista, guardada solo en MiVID');
+            toast(!now ? 'Marcada como no vista' : inPlex ? 'Marcada como vista' : 'Vista, guardada solo en MiVID');
           } catch (err) { toast(`No se pudo: ${err.message}`); }
           finally { t.classList.remove('busy'); }
           break;
