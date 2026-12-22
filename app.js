@@ -55,6 +55,15 @@
   const visibleSecs = (type) => SECS.filter((s) => s.type === type && !HIDE_SECTIONS.test(s.title));
 
   const RTA = /^rottentomatoes:/;
+  // calidad de imagen de la mejor versión: 4K, HD (720/1080) o SD
+  const QR = { SD: 1, HD: 2, '4K': 3 };
+  function calidad(m) {
+    if (m.type !== 'movie') return '';
+    const rs = (m.Media || []).map((v) => String(v.videoResolution || '').toLowerCase());
+    if (rs.includes('4k') || /4k|2160/i.test(m.librarySectionTitle || '')) return '4K';
+    if (rs.some((r) => r === '1080' || r === '720')) return 'HD';
+    return rs.some(Boolean) ? 'SD' : '';
+  }
   // para esas, la nota de IMDb solo viene en la ficha: se pide en segundo plano y se guarda 30 días
   const IMR = store.get('imdbr', {}) || {};
   const imdbOf = (g) => { const v = g && IMR[g]; return v && Date.now() - v[1] < 30 * 864e5 ? v[0] : undefined; };
@@ -73,6 +82,7 @@
       dir: (m.Director || []).map((g) => g.tag), cast: (m.Role || []).slice(0, 4).map((g) => g.tag),
       prog: show ? (leaf ? vleaf / leaf : 0) : (m.viewOffset && m.duration ? m.viewOffset / m.duration : 0),
       k4: (m.Media || []).some((x) => x.videoResolution === '4k') || /4k/i.test(m.librarySectionTitle || ''),
+      q: calidad(m),
       gp: m.grandparentRatingKey, gpTitle: m.grandparentTitle, gpThumb: m.grandparentThumb, epi: m.type === 'episode' ? (m.parentIndex != null && m.index != null ? `T${m.parentIndex} · E${m.index}` : m.title || '') : '',
     };
   }
@@ -89,6 +99,8 @@
       if (cur.k4 && !x.k4) Object.assign(cur, { ...x, vers: cur.vers, seen: cur.seen, k4: true });
       else cur.k4 = cur.k4 || x.k4;
       cur.ar = ar; cur.rta = cur.ar == null && (cur.rta || x.rta);
+      cur.q = [cur.q, x.q].sort((a, b) => (QR[b] || 0) - (QR[a] || 0))[0] || '';
+      if (cur.k4) cur.q = '4K';
     }
     return [...map.values()];
   }
@@ -124,8 +136,9 @@
       if (c.dataset.guid !== guid) return;
       const po = c.querySelector('.poster'); if (!po) return;
       po.querySelectorAll('.flag.seen, .flag.part, .prog').forEach((e) => e.remove());
-      if (on) po.insertAdjacentHTML('beforeend', `<span class="flag seen">${ico('check')}Vista</span>`);
-      const mk = c.querySelector('.mk'); if (mk) { mk.classList.toggle('on', on); mk.title = on ? 'Quitar de vistas' : 'Marcar como vista'; }
+      const mk = c.querySelector('.qv, .mk');
+      if (mk) { mk.classList.toggle('on', on); mk.title = on ? 'Quitar de vistas' : 'Marcar como vista'; mk.setAttribute('aria-label', mk.title); }
+      else if (on) po.insertAdjacentHTML('beforeend', `<span class="flag seen">${ico('check')}Vista</span>`);
     });
   }
   const byRating = (a, b) => (b.ar || 0) - (a.ar || 0);
@@ -168,20 +181,25 @@
   };
   const ico = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
-  function poster(x, w = 300, h = 450) {
+  function poster(x, w = 300, h = 450, acts = false) {
     const thumb = x.type === 'episode' ? (x.gpThumb || x.thumb) : x.thumb;
     const src = P.img(x.sid, thumb, w, h);
     return `<span class="poster">${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="ph">${esc(x.type === 'episode' ? x.gpTitle : x.title)}</span>`
-      + `${x.seen ? `<span class="flag seen">${ico('check')}Vista</span>` : x.part ? '<span class="flag part">A medias</span>' : ''}`
+      + (acts ? qaBtns(x) : `${x.seen ? `<span class="flag seen">${ico('check')}Vista</span>` : x.part ? '<span class="flag part">A medias</span>' : ''}`
       + `${x.k4 ? '<span class="flag k4">4K</span>' : ''}`
-      + `${FAV.has(x.guid) ? `<span class="flag fav">${ico('heart')}</span>` : ''}`
+      + `${FAV.has(x.guid) ? `<span class="flag fav">${ico('heart')}</span>` : ''}`)
       + `${x.part && x.prog ? `<span class="prog"><b style="width:${Math.round(x.prog * 100)}%"></b></span>` : ''}</span>`;
+  }
+  function qaBtns(x) {
+    const fav = FAV.has(x.guid), canFav = String(x.guid).startsWith('plex://') && x.type !== 'episode';
+    return (canFav ? `<span class="qa fav${fav ? ' on' : ''}" role="button" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(x.title)}" data-ftype="${esc(x.type)}" data-fyear="${esc(x.year || '')}" title="${fav ? 'Quitar de favoritos' : 'Añadir a favoritos'}" aria-label="${fav ? 'Quitar de favoritos' : 'Añadir a favoritos'}">${ico('heart')}</span>` : '')
+      + (x.type === 'movie' ? `<span class="qa qv${x.seen ? ' on' : ''}" role="button" data-act="mark" title="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}" aria-label="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}">${ico('check')}</span>` : '');
   }
   function card(x, rank) {
     const title = x.type === 'episode' ? x.gpTitle : x.title;
-    const meta = x.type === 'episode' ? `<span>${esc(x.epi)}</span>` : `${x.year ? `<span>${x.year}</span>` : ''}${x.ar ? `<span class="r">${n1(x.ar)}</span>` : ''}`;
+    const meta = x.type === 'episode' ? `<span>${esc(x.epi)}</span>` : `${x.year ? `<span>${x.year}</span>` : ''}${x.ar ? `<span class="r">${n1(x.ar)}</span>` : ''}${x.q ? `<span class="q${x.q === '4K' ? ' k' : ''}">${x.q}</span>` : ''}`;
     const open = x.type === 'episode' && x.gp ? x.gp : x.rk;
-    return `<button class="card${S.nope.has(x.guid) ? ' nope' : ''}"${x.rta && !x.ar && imdbOf(x.guid) === undefined ? ' data-imdb' : ''} data-guid="${esc(x.guid)}" data-sid="${esc(x.sid)}" data-rk="${esc(open)}" title="${esc(title)}">${rank ? `<span class="rank${rank > 9 ? ' two' : ''}">${rank}</span>` : ''}${poster(x)}${x.type === 'movie' ? `<span class="mk${x.seen ? ' on' : ''}" role="button" data-act="mark" title="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}">${ico('check')}</span>` : ''}<span class="ct">${esc(title)}</span><span class="cm">${meta}</span>${x.why ? `<span class="why">${esc(x.why)}</span>` : ''}</button>`;
+    return `<button class="card${S.nope.has(x.guid) ? ' nope' : ''}"${x.rta && !x.ar && imdbOf(x.guid) === undefined ? ' data-imdb' : ''} data-guid="${esc(x.guid)}" data-sid="${esc(x.sid)}" data-rk="${esc(open)}" title="${esc(title)}">${rank ? `<span class="rank${rank > 9 ? ' two' : ''}">${rank}</span>` : ''}${poster(x, 300, 450, true)}<span class="ct">${esc(title)}</span><span class="cm">${meta}</span>${x.why ? `<span class="why">${esc(x.why)}</span>` : ''}</button>`;
   }
   const rail = (list, ranked) => list.length ? `<div class="rail${ranked ? ' ranked' : ''}">${list.map((x, i) => card(x, ranked ? (x.rank || i + 1) : 0)).join('')}</div>` : '<p class="empty">Nada por aquí todavía.</p>';
   const skRail = () => `<div class="skrail">${'<i></i>'.repeat(9)}</div>`;
@@ -1136,9 +1154,9 @@
             if (on) FAV.set(g, { guid: g, title: d.ftitle, type: d.ftype, year: Number(d.fyear) || null });
             else FAV.delete(g);
             store.set('favs', [...FAV.values()]); TASTE = null;
-            t.classList.toggle('on', on);
-            t.innerHTML = `${ico('heart')}${on ? 'En favoritos' : 'Añadir a favoritos'}`;
-            $$('.card').forEach((c) => { if (c.dataset.guid !== g) return; c.querySelector('.flag.fav')?.remove(); if (on) c.querySelector('.poster')?.insertAdjacentHTML('beforeend', `<span class="flag fav">${ico('heart')}</span>`); });
+            const lbl = on ? 'Quitar de favoritos' : 'Añadir a favoritos';
+            $$('.qa.fav').forEach((b) => { if (b.dataset.guid === g) { b.classList.toggle('on', on); b.title = lbl; b.setAttribute('aria-label', lbl); } });
+            $$('#sheet .pill.heart').forEach((b) => { if (b.dataset.guid === g) { b.classList.toggle('on', on); b.innerHTML = `${ico('heart')}${on ? 'En favoritos' : 'Añadir a favoritos'}`; } });
             toast(on ? 'Añadida a favoritos (también en tu lista de Plex)' : 'Quitada de favoritos');
           } catch (err) { toast(`No se pudo: ${err.message}`); }
           finally { t.classList.remove('busy'); }

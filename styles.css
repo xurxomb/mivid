@@ -417,6 +417,20 @@ button.pzoom:focus-visible .poster { outline: 2px solid var(--lime); outline-off
 #trailer p { margin: 12px 4px 0; font-size: 13px; color: var(--t2, rgba(255, 255, 255, .6)); text-align: center; }
 #trailer .close { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 1; }
 
+/* botones de la tarjeta (estilo cristal): ♥ arriba a la izquierda, ✓ arriba a la derecha */
+.qa { position: absolute; z-index: 3; top: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(12, 8, 6, .42); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); transition: background .2s, box-shadow .2s, transform .25s var(--spring); }
+.qa::after { content: ''; position: absolute; inset: -7px; }   /* zona de toque cómoda */
+.qa svg { width: 15px; height: 15px; }
+.qa.fav { left: 8px; } .qa.qv { right: 8px; }
+.qa:hover { background: rgba(12, 8, 6, .7); }
+.qa:active { transform: scale(.88); }
+.qa.fav.on { background: #e0566e; box-shadow: none; } .qa.fav.on svg { fill: currentColor; }
+.qa.qv.on { background: #3f9a5e; box-shadow: none; }
+.qa.busy { opacity: .5; pointer-events: none; }
+.card .cm .q { color: var(--t3); padding: 0 5px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); font-size: .9em; line-height: 1.5; }
+.card .cm .q.k { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+@media (max-width: 640px) { .qa { width: 28px; height: 28px; top: 7px; } .qa.fav { left: 7px; } .qa.qv { right: 7px; } .qa svg { width: 14px; height: 14px; } }
+
 /* ---------- revisión de diseño ---------- */
 /* tarjetas arriba del todo aunque el título ocupe una o dos líneas (un botón centra su contenido) */
 .card { align-self: start; }
