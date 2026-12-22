@@ -749,16 +749,16 @@
   // Trakt: nota del público para las series, por su id de IMDb (o TMDB/TVDB), a través del mismo Worker
   const TK_API = 'https://mivid-fa.xurxomoba.workers.dev/tk';
   async function tkNote(m, key) {
-    if (!TK_API || m.type !== 'show') return;
+    if (!TK_API || (m.type !== 'show' && m.type !== 'movie')) return;
     const ids = {};
     for (const g of [...(m.Guid || []).map((x) => x.id), m.guid]) {
       const r = /^(?:com\.plexapp\.agents\.)?(imdb|tmdb|themoviedb|tvdb|thetvdb):\/\/(tt\d+|\d+)/.exec(g || '');
       if (r) ids[{ themoviedb: 'tmdb', thetvdb: 'tvdb' }[r[1]] || r[1]] ??= r[2];
     }
     if (!ids.imdb && !ids.tmdb && !ids.tvdb) return;
-    const q = new URLSearchParams({ k: 'show' });
+    const q = new URLSearchParams({ k: m.type });
     if (ids.imdb) q.set('i', ids.imdb); if (ids.tmdb) q.set('tmdb', ids.tmdb); if (ids.tvdb) q.set('tvdb', ids.tvdb);
-    const ck = `tk:${ids.imdb || ids.tmdb || ids.tvdb}`;
+    const ck = `tk:${m.type === 'movie' ? 'm:' : ''}${ids.imdb || ids.tmdb || ids.tvdb}`;
     let d = store.get(ck, null);
     if (!d || Date.now() - d.at > (d.none ? 3 : 7) * 864e5) {
       try { d = await (await fetch(`${TK_API}?${q}`)).json(); } catch { return; }
