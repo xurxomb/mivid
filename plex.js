@@ -139,6 +139,8 @@
         out.push({ sid: s.id, server: s.name, owned: s.owned, key: d.key, title: d.title, type: d.type, size: c?.MediaContainer?.totalSize ?? 0 });
       }));
     }));
+    const antes = get('novid')?.ids || [];
+    for (const id of antes) if (!(servers || []).some((s) => s.id === id && s.uri)) novid.add(id);
     set('novid', { ids: [...novid], at: Date.now() });
     return out.sort((a, b) => (a.type > b.type ? 1 : a.type < b.type ? -1 : b.size - a.size));
   }

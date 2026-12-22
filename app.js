@@ -131,7 +131,7 @@
   const byRating = (a, b) => (b.ar || 0) - (a.ar || 0);
   // «película de verdad»: fuera documentales, conciertos, stand-up, deporte y cosas de menos de una hora
   const NO_CINE_G = /docu|concert|concierto|music|música|stand-up|comedy special|sport|deporte|reality|short|corto/i;
-  const NO_CINE_S = /docu|sport|deporte|concert|concierto|music|música|stand.?up|cams|ppv/i;
+  const NO_CINE_S = /docu|sport|deporte|concert|concierto|music|música|stand.?up|cams|ppv|bollywood|international|internacional|tv show|series/i;
   const cine = (x) => x.type === 'movie' && !x.genres.some((g) => NO_CINE_G.test(g)) && !NO_CINE_S.test(x.sec || '') && !(x.dur && x.dur < 60 * 6e4);
 
   async function genresOf(sec) {
@@ -257,9 +257,9 @@
       if (ok()) fill('t-series', rail(fresh(list.filter((x) => !x.part), 30).sort(byRating)));
     });
     run('t-added', async () => {
-      const list = await across('/library/all?type=1&unwatched=1&sort=addedAt:desc', 40);
+      const list = await across('/library/all?type=1&unwatched=1&sort=addedAt:desc', 90);
       list.sort((a, b) => b.added - a.added);
-      if (ok()) fill('t-added', rail(fresh(list, 30)));
+      if (ok()) fill('t-added', rail(fresh(list.filter(cine), 30)));
     });
   }
 
@@ -1019,6 +1019,7 @@
     $('#srvName').textContent = on.length ? on.map((s) => s.name).join(' · ') : 'Sin servidor';
     $('#srvDot').className = `dot${!on.length ? ' bad' : on.length < sv.length ? ' warn' : ''}`;
     $('.macpill').title = sv.map((s) => `${s.name}${s.owned ? ' (tuyo)' : ' (compartido)'}${s.uri ? '' : ' · sin conexión'}`).join('\n');
+    $('.macpill').dataset.act = 'servers';
     const t = (type) => visibleSecs(type).reduce((n, s) => n + s.size, 0);
     $('#sub').innerHTML = `<span class="ln"><b>${num(t('movie'))}</b> películas</span><span class="sep"> · </span><span class="ln"><b>${num(t('show'))}</b> series</span>`;
   }
@@ -1100,6 +1101,7 @@
         case 'retry': connect(true); break;
         case 'close': closeSheet(); break;
         case 'zoom': openZoom(t); break;
+        case 'servers': { const sv = P.servers(); toast(sv.length ? sv.map((s) => `${s.uri ? '●' : '○'} ${s.name}${s.uri ? '' : ': sin conexión'}`).join('   ') : 'Sin servidores'); break; }
         case 'trailer': openTrailer(d.src, d.ttl); break;
     case 'more': t.previousElementSibling?.classList.remove('clamp'); t.remove(); break;
     case 'person': {
