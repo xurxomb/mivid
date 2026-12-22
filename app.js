@@ -55,6 +55,9 @@
   const visibleSecs = (type) => SECS.filter((s) => s.type === type && !HIDE_SECTIONS.test(s.title));
 
   const RTA = /^rottentomatoes:/;
+  // para esas, la nota de IMDb solo viene en la ficha: se pide en segundo plano y se guarda 30 días
+  const IMR = store.get('imdbr', {}) || {};
+  const imdbOf = (g) => { const v = g && IMR[g]; return v && Date.now() - v[1] < 30 * 864e5 ? v[0] : undefined; };
   function it(m, sid) {
     const show = m.type === 'show';
     const leaf = m.leafCount || 0, vleaf = m.viewedLeafCount || 0;
@@ -62,7 +65,7 @@
     return {
       sid, rk: m.ratingKey, guid: m.guid || `${sid}:${m.ratingKey}`, type: m.type, title: m.title, year: m.year,
       // algún servidor compartido guarda como nota la del público de Rotten Tomatoes (96 % → 9,6): esa no vale como nota de IMDb
-      ar: RTA.test(m.audienceRatingImage || '') ? null : m.audienceRating, rta: RTA.test(m.audienceRatingImage || ''), dur: m.duration, thumb: m.thumb, art: m.art, sec: m.librarySectionTitle || '',
+      ar: RTA.test(m.audienceRatingImage || '') ? (imdbOf(m.guid) ?? null) : m.audienceRating, rta: RTA.test(m.audienceRatingImage || ''), dur: m.duration, thumb: m.thumb, art: m.art, sec: m.librarySectionTitle || '',
       added: m.addedAt || 0, lv: m.lastViewedAt || (local ? local.at : 0), oaa: m.originallyAvailableAt || '',
       genres: (m.Genre || []).map((g) => g.tag).filter((g) => g && !DROP_GENRES.has(g)),
       seen: show ? leaf > 0 && vleaf >= leaf : (m.viewCount || 0) > 0 || !!local,
@@ -173,7 +176,7 @@
     const title = x.type === 'episode' ? x.gpTitle : x.title;
     const meta = x.type === 'episode' ? `<span>${esc(x.epi)}</span>` : `${x.year ? `<span>${x.year}</span>` : ''}${x.ar ? `<span class="r">${n1(x.ar)}</span>` : ''}`;
     const open = x.type === 'episode' && x.gp ? x.gp : x.rk;
-    return `<button class="card${S.nope.has(x.guid) ? ' nope' : ''}" data-guid="${esc(x.guid)}" data-sid="${esc(x.sid)}" data-rk="${esc(open)}" title="${esc(title)}">${rank ? `<span class="rank${rank > 9 ? ' two' : ''}">${rank}</span>` : ''}${poster(x)}${x.type === 'movie' ? `<span class="mk${x.seen ? ' on' : ''}" role="button" data-act="mark" title="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}">${ico('check')}</span>` : ''}<span class="ct">${esc(title)}</span><span class="cm">${meta}</span>${x.why ? `<span class="why">${esc(x.why)}</span>` : ''}</button>`;
+    return `<button class="card${S.nope.has(x.guid) ? ' nope' : ''}"${x.rta && !x.ar && imdbOf(x.guid) === undefined ? ' data-imdb' : ''} data-guid="${esc(x.guid)}" data-sid="${esc(x.sid)}" data-rk="${esc(open)}" title="${esc(title)}">${rank ? `<span class="rank${rank > 9 ? ' two' : ''}">${rank}</span>` : ''}${poster(x)}${x.type === 'movie' ? `<span class="mk${x.seen ? ' on' : ''}" role="button" data-act="mark" title="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}">${ico('check')}</span>` : ''}<span class="ct">${esc(title)}</span><span class="cm">${meta}</span>${x.why ? `<span class="why">${esc(x.why)}</span>` : ''}</button>`;
   }
   const rail = (list, ranked) => list.length ? `<div class="rail${ranked ? ' ranked' : ''}">${list.map((x, i) => card(x, ranked ? (x.rank || i + 1) : 0)).join('')}</div>` : '<p class="empty">Nada por aquí todavía.</p>';
   const skRail = () => `<div class="skrail">${'<i></i>'.repeat(9)}</div>`;
@@ -1346,6 +1349,27 @@
     addEventListener('touchend', end, { passive: true });
     addEventListener('touchcancel', end, { passive: true });
   }
+
+  // tarjetas sin nota de IMDb (la de su servidor era de Rotten Tomatoes): se piden de 3 en 3 y se pintan al llegar
+  const imQ = new Map(); let imRun = 0, imSave = 0;
+  function pideImdb() {
+    $$('.card[data-imdb]').forEach((c) => { c.removeAttribute('data-imdb'); if (imdbOf(c.dataset.guid) === undefined) imQ.set(c.dataset.guid, [c.dataset.sid, c.dataset.rk]); });
+    while (imRun < 3 && imQ.size) {
+      const [g, [sid, rk]] = imQ.entries().next().value; imQ.delete(g); imRun++;
+      P.api(sid, `/library/metadata/${rk}`).then((r) => {
+        const im = (r.MediaContainer?.Metadata?.[0]?.Rating || []).find((x) => /^imdb:/.test(x.image || ''));
+        IMR[g] = [im ? +im.value : 0, Date.now()];
+        clearTimeout(imSave); imSave = setTimeout(() => {
+          const ks = Object.keys(IMR);
+          if (ks.length > 4000) { const keep = new Set(ks.sort((a, b) => IMR[b][1] - IMR[a][1]).slice(0, 4000)); ks.forEach((k) => { if (!keep.has(k)) IMR[k] = undefined; }); }
+          store.set('imdbr', IMR);
+        }, 800);
+        if (im) $$(`.card[data-guid="${CSS.escape(g)}"] .cm`).forEach((cm) => { if (!cm.querySelector('.r')) cm.insertAdjacentHTML('beforeend', `<span class="r">${n1(+im.value)}</span>`); });
+      }).catch(() => {}).finally(() => { imRun--; pideImdb(); });
+    }
+  }
+  let imT = 0;
+  new MutationObserver(() => { clearTimeout(imT); imT = setTimeout(pideImdb, 250); }).observe(document.body, { childList: true, subtree: true });
 
   async function boot() {
     bind();
