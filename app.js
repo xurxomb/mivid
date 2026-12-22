@@ -785,7 +785,7 @@
       d.at = Date.now(); store.set(ck, d);
     }
     if (sheetFor !== key || !d.ms || !$('#sheet .notas')) return;
-    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)"><img class="mci" src="mc.png" alt="" width="20" height="20"><span><b${d.ms > 70 ? ' class="hi"' : ''}>${d.ms}</b> Metacritic</span></a>`;
+    const b = `<a class="badge mc" href="${esc(d.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Metacritic · Metascore ${d.ms} de 100 (crítica)" aria-label="Metacritic ${d.ms}"><img class="mci" src="mc.png" alt="" width="20" height="20"><span><b${d.ms > 70 ? ' class="hi"' : ''}>${d.ms}</b></span></a>`;
     $('#sheet .notas').insertAdjacentHTML('beforeend', b);
     metaFit();
   }
