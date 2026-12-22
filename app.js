@@ -229,8 +229,8 @@
       ${tile('t-gems', 'w4 rowt', 'Joyas sin ver', 'Películas con 7,8 o más en IMDb, una selección distinta cada vez', more('movie|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más de nota y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
       ${tile('t-stats', 'w4 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
-      ${tile('t-aaam', 'w4 rowt', 'Películas AAA', 'Cine erótico desde 1990', '', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-aaas', 'w4 rowt', 'Series AAA', 'Series eróticas desde 1990', '', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-aaam', 'w4 rowt', 'Películas AAA', 'Cine erótico desde 1990', '<button class="more" data-act="aaaall" data-t="movie">Ver todo</button>', `<div class="body">${skRail()}</div>`)}
+      ${tile('t-aaas', 'w4 rowt', 'Series AAA', 'Series eróticas desde 1990', '<button class="more" data-act="aaaall" data-t="show">Ver todo</button>', `<div class="body">${skRail()}</div>`)}
     </section>`;
     app.classList.add('anim');
     const ok = () => gen === homeGen && S.view === 'inicio';
@@ -287,15 +287,46 @@
 
   // Películas y Series AAA: selección revisada a mano (data/aaa.json, identificadores de Plex); las etiquetas de Plex no sirven para esto
   let aaaList = null;
-  async function renderAAA(type, id, ok) {
+  async function aaaItems(type) {
     aaaList = aaaList || fetch('data/aaa.json').then((r) => { if (!r.ok) throw new Error(`lista ${r.status}`); return r.json(); }).catch((e) => { aaaList = null; throw e; });
     const ids = (await aaaList)[type] || [], trozos = [];
     for (let i = 0; i < ids.length; i += 50) trozos.push(ids.slice(i, i + 50).map((x) => `plex://${type}/${x}`).join(','));
     const rs = await Promise.all(trozos.map((t) => across(`/library/all?type=${type === 'show' ? 2 : 1}&guid=${encodeURIComponent(t)}`, 300)));
-    const list = uniq(rs.flat()).filter((x) => !S.nope.has(x.guid)).sort((a, b) => (b.year || 0) - (a.year || 0));
+    return uniq(rs.flat()).filter((x) => !S.nope.has(x.guid)).sort((a, b) => (b.year || 0) - (a.year || 0));
+  }
+  async function renderAAA(type, id, ok) {
+    const list = await aaaItems(type);
     if (!ok()) return; if (!list.length) return hideTile(id);
     const n = list.length, uno = n === 1;
     fill(id, rail(list), type === 'show' ? `${n} ${uno ? 'serie erótica' : 'series eróticas'} desde 1990` : `${n} ${uno ? 'película erótica' : 'películas eróticas'} desde 1990`);
+  }
+
+  // «Ver todo»: la selección AAA a pantalla completa
+  let aaaGen = 0, AAAL = [];
+  S.aaa = { t: 'movie', sort: 'year', unw: false };
+  async function renderAAAll() {
+    const gen = ++aaaGen; AAAL = [];
+    $('#app').innerHTML = `<section class="tile filters"><div class="frow"><div class="chips" id="aaaT"></div></div><div class="frow"><b>Orden</b><div class="chips" id="aaaS"></div></div></section>
+      <section class="tile list-tile"><div class="th"><h3><span id="aaaH"></span><small id="aaaC">Cargando…</small></h3></div><div class="grid" id="aaaG"></div></section>`;
+    $('#app').classList.remove('anim');
+    paintAAA(false);
+    try {
+      const l = await aaaItems(S.aaa.t);
+      if (gen !== aaaGen || S.view !== 'aaa') return;
+      AAAL = l; paintAAA(true);
+    } catch (e) { if (gen === aaaGen && $('#aaaC')) $('#aaaC').textContent = `No se pudo cargar: ${e.message}`; }
+  }
+  function paintAAA(listo) {
+    if (!$('#aaaG')) return;
+    const v = S.aaa, chip = (on, k, val, l) => `<button class="chip${on ? ' on' : ''}" data-act="aaa" data-k="${k}" data-v="${val}" aria-pressed="${on}">${l}</button>`;
+    $('#aaaH').textContent = v.t === 'show' ? 'Series AAA' : 'Películas AAA';
+    $('#aaaT').innerHTML = '<button class="chip" data-view="inicio">‹ Volver</button>' + chip(v.t === 'movie', 't', 'movie', 'Películas') + chip(v.t === 'show', 't', 'show', 'Series') + chip(v.unw, 'unw', '1', 'Sin ver');
+    $('#aaaS').innerHTML = [['year', 'Más nuevas'], ['ar', 'Mejor valoradas'], ['title', 'Título']].map(([k, l]) => chip(v.sort === k, 'sort', k, l)).join('');
+    if (!listo) return;
+    const l = AAAL.filter((x) => !v.unw || !x.seen);
+    l.sort(v.sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'es') : v.sort === 'ar' ? byRating : (a, b) => (b.year || 0) - (a.year || 0));
+    $('#aaaG').innerHTML = l.length ? l.map((x) => card(x)).join('') : '<p class="empty">Nada por aquí con este filtro.</p>';
+    $('#aaaC').textContent = `${num(l.length)} ${l.length === 1 ? 'título' : 'títulos'}${v.unw ? ' sin ver' : ''}`;
   }
 
   // Lo más popular en España según JustWatch (lo que más se consulta esta semana), cruzado con tus bibliotecas.
@@ -1026,14 +1057,14 @@
 
   // ---------- montaje ----------
   function setView(v) {
-    S.view = v; store.set('view', v);
+    S.view = v; store.set('view', v === 'aaa' ? 'inicio' : v);
     $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
     render();
     scrollTo({ top: 0 });
   }
   function render() {
     if (!SECS.length) return;
-    if (S.view === 'inicio') renderHome(); else if (S.view === 'fav') renderFav(); else if (S.view === 'seen') renderSeen(); else renderExplore(S.view);
+    if (S.view === 'inicio') renderHome(); else if (S.view === 'fav') renderFav(); else if (S.view === 'seen') renderSeen(); else if (S.view === 'aaa') renderAAAll(); else renderExplore(S.view);
   }
   function renderLogin(msg = '') {
     document.body.classList.add('out');
@@ -1152,6 +1183,11 @@
           catch (err) { t.classList.remove('busy'); toast(`No se pudo: ${err.message}`); }
           break;
         }
+        case 'aaaall': S.aaa = { t: d.t, sort: 'year', unw: false }; setView('aaa'); break;
+        case 'aaa':
+          if (d.k === 't') { if (S.aaa.t !== d.v) { S.aaa.t = d.v; renderAAAll(); } break; }
+          if (d.k === 'unw') S.aaa.unw = !S.aaa.unw; else S.aaa.sort = d.v;
+          paintAAA(AAAL.length > 0); break;
         case 'svmore': S.sv.n += 120; paintSeenList(); break;
         case 'mark': {
           const c = t.closest('.card'); if (!c || t.classList.contains('busy')) break;
