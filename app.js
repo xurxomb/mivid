@@ -914,6 +914,7 @@
         Promise.all(live().map((s) => fetchList(s.id, `/library/all?guid=${encodeURIComponent(m.guid)}`, 10).catch(() => ({ items: [] })))).then((rs) => {
           if (sheetFor !== `${sid}|${rk}`) return;
           const v = rs.flatMap((q) => q.items);
+          if (!tr?.en) otroTrailer(v.filter((o) => o.sid !== sid), `${sid}|${rk}`);
           if (v.length < 2) return;
           $('#dVers').innerHTML = `<h3>Disponible en</h3><div class="vers">${v.map((o) => `<a class="chip${o.sid === sid && String(o.rk) === String(rk) ? ' on' : ''}" href="${esc(P.plexUrl(o.sid, o.rk))}" data-psid="${esc(o.sid)}" data-prk="${esc(o.rk)}" target="_blank" rel="noopener">${esc(o.sec)}${o.k4 ? ' · 4K' : ''}</a>`).join('')}</div>`;
           ponWatch();
@@ -1166,13 +1167,25 @@
   }
 
   // ---------- tráiler ----------
-  // De los extras de Plex: primero el doblado al castellano, si no el que dé Plex (suele ser en inglés con subtítulos quemados no)
+  // De los extras de Plex: el original en inglés (los doblados llevan «Spanish/Spain…», «French…» en el título)
+  const DOBLADO = /\((?:[a-z]+\/)?(?:spanish|french|german|italian|portuguese|japanese|korean|russian|polish|dutch|turkish)\b|castellano|español|doblad/i;
   function trailer(m) {
     const src = (e) => e.Media?.[0]?.Part?.[0]?.key || '';
     const ok = (m.Extras?.Metadata || []).filter((e) => (e.subtype === 'trailer' || +e.extraType === 1) && (/^\/services\/iva\//.test(src(e)) || /^(mp4|mov|m4v)$/.test(e.Media?.[0]?.container || '')));
-    const t = ok.find((e) => /spanish\/spain|castellano|español|espanol/i.test(e.title || '')) || ok.find((e) => /spanish/i.test(e.title || ''))
-      || ok.find((e) => /^\/services\/iva\//.test(src(e))) || ok[0];
-    return t ? { key: src(t), t: t.title || 'Tráiler' } : null;
+    const en = ok.filter((e) => !DOBLADO.test(e.title || ''));
+    const t = en.find((e) => /^\/services\/iva\//.test(src(e))) || en[0] || ok[0];
+    return t ? { key: src(t), t: t.title || 'Tráiler', en: !DOBLADO.test(t.title || '') } : null;
+  }
+  async function otroTrailer(copias, key) {
+    for (const o of copias) {
+      const r = await P.api(o.sid, `/library/metadata/${o.rk}?includeExtras=1`).catch(() => null);
+      const t = r && trailer(r.MediaContainer?.Metadata?.[0] || {});
+      if (!t?.en || sheetFor !== key) continue;
+      const html = `<button class="pill" data-act="trailer" data-src="${esc(P.media(o.sid, t.key))}" data-ttl="${esc(t.t)}">${ico('film')}Tráiler</button>`;
+      const b = $('#sheet [data-act="trailer"]');
+      if (b) b.outerHTML = html; else $('#sheet .acts a.pill.lime')?.insertAdjacentHTML('afterend', html);
+      return;
+    }
   }
   function openTrailer(src, ttl) {
     if (!src || $('#trailer')) return;
