@@ -28,6 +28,7 @@
     </div>
     <div class="tools">
       <span class="macpill" title="Servidores de Plex"><img src="icon.svg" alt=""><span id="srvName">Plex</span><i class="dot" id="srvDot"></i></span>
+      <button id="fondoBtn" class="rbtn big" aria-label="Cambiar el fondo"><i class="cine-chip" aria-hidden="true"></i></button>
       <button id="searchBtn" class="rbtn big" aria-label="Buscar" title="Buscar (/)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
       </button>
@@ -66,6 +67,8 @@
 
   <div id="sheet" class="sheet" hidden></div>
   <div id="toast" class="toast" role="status"></div>
+  <script src="fondo.js"></script>
+  <script>FondoCine.app({ clave: 'mivid.fondo', inicial: 'hongkong', boton: '#fondoBtn', viejo: '.room' });</script>
   <script src="plex.js" defer></script>
   <script src="app.js" defer></script>
 </body>

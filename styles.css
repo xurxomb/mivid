@@ -454,3 +454,11 @@ h1, h2, h3, h4, .th h3 small, .empty, .tagline, .card .why, .phead p, .login p {
   .stats .mini small { font-size: 12px; line-height: 1.25; }
   .stats .mini b { font-size: 24px; }
 }
+
+/* ---------- fondo de cine (fondo.js): los cristales cogen el tono de la escena ---------- */
+html[data-cine] { background: var(--cine-3); --tile: color-mix(in srgb, color-mix(in srgb, var(--cine-3) 88%, var(--cine-1)) 64%, transparent); }
+html[data-cine] .room { visibility: hidden; }
+html[data-cine] .sheet .panel { background: color-mix(in srgb, color-mix(in srgb, var(--cine-3) 92%, var(--cine-1)) 91%, transparent); }
+html[data-cine] .sbox { background: color-mix(in srgb, color-mix(in srgb, var(--cine-3) 92%, var(--cine-1)) 93%, transparent); }
+/* en el móvil el servidor se queda en su icono con el punto encima, para que quepan los cuatro botones y el recuento */
+@media (max-width: 640px) { .macpill { position: relative; width: 46px; padding: 0; justify-content: center; } .macpill .dot { position: absolute; right: 2px; bottom: 2px; width: 10px; height: 10px; box-shadow: 0 0 0 2px rgba(0, 0, 0, .55); } }
