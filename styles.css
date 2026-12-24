@@ -462,3 +462,26 @@ html[data-cine] .sheet .panel { background: color-mix(in srgb, color-mix(in srgb
 html[data-cine] .sbox { background: color-mix(in srgb, color-mix(in srgb, var(--cine-3) 92%, var(--cine-1)) 93%, transparent); }
 /* en el móvil el servidor se queda en su icono con el punto encima, para que quepan los cuatro botones y el recuento */
 @media (max-width: 640px) { .macpill { position: relative; width: 46px; padding: 0; justify-content: center; } .macpill .dot { position: absolute; right: 2px; bottom: 2px; width: 10px; height: 10px; box-shadow: 0 0 0 2px rgba(0, 0, 0, .55); } }
+
+/* ---------- iPhone grande (18 Pro Max: 440 × 956) y márgenes de la isla ---------- */
+:root { --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); --velo: var(--cine-3, #070302); }
+/* al deslizar, lo que pasa por debajo de la hora y la isla se funde en vez de chocar */
+body::before { content: ''; position: fixed; z-index: 30; inset: 0 0 auto; height: calc(var(--safe-t) * 1.25); pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--velo) 92%, transparent) 45%, color-mix(in srgb, var(--velo) 55%, transparent) 78%, transparent); }
+/* tumbado: nada queda debajo de la isla, y la cabecera ocupa menos */
+@media (orientation: landscape) and (max-height: 500px) {
+  .top { padding: 14px max(20px, var(--safe-r)) 12px max(20px, var(--safe-l)); }
+  .ttl h1 { font-size: 34px; } .ttl p { margin-top: 4px; font-size: 14px; }
+  .app { padding: 0 max(20px, var(--safe-r)) 0 max(20px, var(--safe-l)); gap: 12px; }
+  .foot { padding-left: max(20px, var(--safe-l)); padding-right: max(20px, var(--safe-r)); }
+  .nav { padding: 0 max(20px, var(--safe-r)) 0 max(20px, var(--safe-l)); margin-bottom: 12px; }
+  .bento { gap: 12px; }
+  .sheet { place-items: end center; }
+  .sheet .panel { width: calc(100% - max(16px, var(--safe-l)) - max(16px, var(--safe-r))); max-height: calc(100dvh - 10px); border-radius: 26px 26px 0 0; }
+  .hero { grid-template-columns: 104px minmax(0, 1fr); gap: 18px; min-height: 0; padding: 34px 76px 16px 22px; border-radius: 26px 26px 0 0; } .hero h2 { font-size: 28px; }
+}
+/* en un móvil ancho: tres carteles enteros y un trozo claro del cuarto */
+@media (min-width: 420px) and (max-width: 640px) { .rail:not(.ranked) { grid-auto-columns: calc((100% - 30px) / 3.25); } }
+/* la cabecera de la ficha se funde con el color de la escena */
+html[data-cine] .hero .bg { -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 98%); mask-image: linear-gradient(180deg, #000 25%, transparent 98%); }
+html[data-cine] .hero .bg::after { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--cine-3) 60%, transparent)); }
