@@ -485,3 +485,10 @@ body::before { content: ''; position: fixed; z-index: 30; inset: 0 0 auto; heigh
 /* la cabecera de la ficha se funde con el color de la escena */
 html[data-cine] .hero .bg { -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 98%); mask-image: linear-gradient(180deg, #000 25%, transparent 98%); }
 html[data-cine] .hero .bg::after { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--cine-3) 60%, transparent)); }
+
+/* ---------- botones de cristal líquido (cristal.js pone el filo, la luz y los muelles; aquí, el color de cada vidrio) ---------- */
+.pill.lime, .rbtn.lime { background-color: color-mix(in srgb, var(--lime) 90%, transparent); }
+.chip.on { background-color: color-mix(in srgb, var(--lime) 90%, transparent); }
+.seg .cr-lente { background-color: color-mix(in srgb, var(--lime) 90%, transparent); }
+.seg button.on { background: none; }
+.qa.fav.on { background-color: rgba(224, 86, 110, .86); } .qa.qv.on, .mk.on { background-color: rgba(63, 154, 94, .86); }
