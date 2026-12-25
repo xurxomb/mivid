@@ -306,7 +306,7 @@
   S.aaa = { t: 'movie', sort: 'year', unw: false };
   async function renderAAAll() {
     const gen = ++aaaGen; AAAL = [];
-    $('#app').innerHTML = `<section class="tile filters"><div class="frow"><div class="chips" id="aaaT"></div></div><div class="frow"><b>Orden</b><div class="chips" id="aaaS"></div></div></section>
+    $('#app').innerHTML = `<section class="tile filters"><div class="fila"><button class="chip" data-view="inicio">‹ Volver</button><div class="chips uno" id="aaaT" data-barra="aaat"></div><span id="aaaU"></span></div><div class="frow"><b>Orden</b><div class="chips uno" id="aaaS" data-barra="aaas"></div></div></section>
       <section class="tile list-tile"><div class="th"><h3><span id="aaaH"></span><small id="aaaC">Cargando…</small></h3></div><div class="grid" id="aaaG"></div></section>`;
     $('#app').classList.remove('anim');
     paintAAA(false);
@@ -320,7 +320,8 @@
     if (!$('#aaaG')) return;
     const v = S.aaa, chip = (on, k, val, l) => `<button class="chip${on ? ' on' : ''}" data-act="aaa" data-k="${k}" data-v="${val}" aria-pressed="${on}">${l}</button>`;
     $('#aaaH').textContent = v.t === 'show' ? 'Series AAA' : 'Películas AAA';
-    $('#aaaT').innerHTML = '<button class="chip" data-view="inicio">‹ Volver</button>' + chip(v.t === 'movie', 't', 'movie', 'Películas') + chip(v.t === 'show', 't', 'show', 'Series') + chip(v.unw, 'unw', '1', 'Sin ver');
+    $('#aaaU').outerHTML = chip(v.unw, 'unw', '1', 'Sin ver').replace('<button', '<button id="aaaU"');
+    $('#aaaT').innerHTML = chip(v.t === 'movie', 't', 'movie', 'Películas') + chip(v.t === 'show', 't', 'show', 'Series');
     $('#aaaS').innerHTML = [['year', 'Más nuevas'], ['ar', 'Mejor valoradas'], ['title', 'Título']].map(([k, l]) => chip(v.sort === k, 'sort', k, l)).join('');
     if (!listo) return;
     const l = AAAL.filter((x) => !v.unw || !x.seen);
@@ -368,8 +369,8 @@
   const platSub = () => 'Ranking de JustWatch en España · solo lo que está en tus bibliotecas';
   function platChips() {
     const s = platSel(), chip = (on, k, v, l) => `<button class="chip${on ? ' on' : ''}" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
-    return `<div class="platf"><div class="chips">${chip(s.t === 'movie', 'platt', 'movie', 'Películas')}${chip(s.t === 'show', 'platt', 'show', 'Series')}</div>
-      <div class="chips">${PLATS.map(([k, l]) => chip(s.p === k, 'plat', k, l)).join('')}</div></div>`;
+    return `<div class="platf"><div class="chips uno" data-barra="platt">${chip(s.t === 'movie', 'platt', 'movie', 'Películas')}${chip(s.t === 'show', 'platt', 'show', 'Series')}</div>
+      <div class="chips uno" data-barra="plat">${PLATS.map(([k, l]) => chip(s.p === k, 'plat', k, l)).join('')}</div></div>`;
   }
   async function renderPlat() {
     const gen = ++platGen, s = platSel(), name = PLATS.find((x) => x[0] === s.p)[1];
@@ -391,7 +392,7 @@
   const popPais = (type) => ((store.get('popr', null) || {})[type] === 'us' ? 'us' : 'es');
   const popTitle = (type) => `${type === 'show' ? 'Series' : 'Películas'} más populares en ${PAISES.find((p) => p[0] === popPais(type))[1]}`;
   const popSub = () => 'Lo más buscado en JustWatch estos días · solo lo que está en tus bibliotecas';
-  const popChips = (type) => `<div class="platf"><div class="chips">${PAISES.map(([k, l]) => `<button class="chip${popPais(type) === k ? ' on' : ''}" data-popr="${type}:${k}" aria-pressed="${popPais(type) === k}">${l}</button>`).join('')}</div></div>`;
+  const popChips = (type) => `<div class="platf"><div class="chips uno" data-barra="popr-${type}">${PAISES.map(([k, l]) => `<button class="chip${popPais(type) === k ? ' on' : ''}" data-popr="${type}:${k}" aria-pressed="${popPais(type) === k}">${l}</button>`).join('')}</div></div>`;
   const popGen = { movie: 0, show: 0 };
   async function renderPop(type) {
     const id = type === 'show' ? 't-pops' : 't-popm', gen = ++popGen[type], pais = popPais(type);
@@ -458,7 +459,7 @@
     const gen = ++favGen;
     const app = $('#app');
     const ft = S.favType || 'all';
-    app.innerHTML = `<section class="tile filters"><div class="chips">${[['all', 'Todo'], ['movie', 'Películas'], ['show', 'Series']].map(([k, l]) => `<button class="chip${ft === k ? ' on' : ''}" data-favtype="${k}">${l}</button>`).join('')}<button class="chip${S.favUnw ? ' on' : ''}" data-favunw="1">Sin ver</button></div></section>
+    app.innerHTML = `<section class="tile filters"><div class="fila"><div class="chips uno" data-barra="favtype">${[['all', 'Todo'], ['movie', 'Películas'], ['show', 'Series']].map(([k, l]) => `<button class="chip${ft === k ? ' on' : ''}" data-favtype="${k}">${l}</button>`).join('')}</div><button class="chip${S.favUnw ? ' on' : ''}" data-favunw="1">Sin ver</button></div></section>
       <section class="tile list-tile"><div class="th"><h3>En tus bibliotecas<small id="favCount">Cargando…</small></h3></div><div class="grid" id="favGrid"></div></section>
       <section class="tile list-tile" id="favMissT" hidden><div class="th"><h3>Aún no están en tus bibliotecas<small>Siguen en tu lista de Plex: te avisarán cuando lleguen</small></h3></div><div class="grid" id="favMiss"></div></section>`;
     app.classList.remove('anim');
@@ -615,7 +616,7 @@
   async function renderSeen() {
     const gen = ++seenGen, app = $('#app');
     S.sv = { ...S.sv, q: '', g: '', n: 120 };
-    app.innerHTML = `<section class="tile filters"><div class="sbox vq">${ico('search')}<input id="vq" type="search" placeholder="Buscar entre tus vistas" autocomplete="off" enterkeyhint="search"></div><div class="frow"><b>Orden</b><div class="chips" id="svSort"></div></div><div class="frow"><b>Género</b><div class="chips" id="svGen"></div></div></section>
+    app.innerHTML = `<section class="tile filters"><div class="sbox vq">${ico('search')}<input id="vq" type="search" placeholder="Buscar entre tus vistas" autocomplete="off" enterkeyhint="search"></div><div class="frow"><b>Orden</b><div class="chips uno" id="svSort" data-barra="svsort"></div></div><div class="frow"><b>Género</b><div class="chips uno" id="svGen" data-barra="svgen"></div></div></section>
       <section class="tile list-tile"><div class="th"><h3>Películas vistas<small id="svCount">Cargando…</small></h3></div><div class="grid" id="svGrid"></div><div class="loadmore" id="svMore"></div></section>`;
     app.classList.remove('anim');
     try {
@@ -660,7 +661,7 @@
   let surPick = null, surLast = [];
   async function surprise() {
     const el = document.getElementById('t-sur'); if (!el) return;
-    const opts = `<div class="opts">${['', ...SUR_GENRES].map((g) => `<button class="chip${(S.sur || '') === g ? ' on' : ''}" data-sur="${esc(g)}">${g || 'Cualquiera'}</button>`).join('')}</div>`;
+    const opts = `<div class="opts chips uno" data-barra="sur">${['', ...SUR_GENRES].map((g) => `<button class="chip${(S.sur || '') === g ? ' on' : ''}" data-sur="${esc(g)}">${g || 'Cualquiera'}</button>`).join('')}</div>`;
     const body = el.querySelector('.body');
     body.innerHTML = `${opts}<div class="pick"><span class="skel" style="min-height:138px;border-radius:12px"></span><div><p>Buscando…</p></div></div>`;
     try {
@@ -725,11 +726,11 @@
     const years = f.decade ? Array.from({ length: 10 }, (_, i) => f.decade + i).filter((y) => y <= YEAR).reverse() : [];
     app.innerHTML = `
       <section class="tile filters">
-        <div class="chips">${secs.map((s) => chip('data-sec', secId(s), esc(s.title.replace(/^(Películas|Series)\s*-\s*/i, '')), secId(s) === secId(sec), ` <small>${num(s.size)}</small>`)).join('')}</div>
-        <div class="frow"><b>Género</b><div class="chips">${chip('data-genre', '', 'Todos', !f.genre)}${genres.map((g) => chip('data-genre', g.id, esc(g.name), String(f.genre) === String(g.id))).join('')}</div></div>
-        <div class="frow"><b>Años</b><div class="chips">${chip('data-decade', '', 'Todos', !f.decade)}${decades.map((d) => chip('data-decade', d, d >= 2000 ? `Años ${d}` : `Años ${String(d).slice(2)}`, f.decade === d)).join('')}</div></div>
-        ${years.length ? `<div class="frow"><b>Año</b><div class="chips">${chip('data-year', '', 'Toda la década', !f.year)}${years.map((y) => chip('data-year', y, y, f.year === y)).join('')}</div></div>` : ''}
-        <div class="frow"><b>Orden</b><div class="chips">${SORTS.map(([k, l]) => chip('data-sort', k, l, f.sort === k)).join('')}</div></div>
+        <div class="chips uno" data-barra="sec-${type}">${secs.map((s) => chip('data-sec', secId(s), esc(s.title.replace(/^(Películas|Series)\s*-\s*/i, '')), secId(s) === secId(sec), ` <small>${num(s.size)}</small>`)).join('')}</div>
+        <div class="frow"><b>Género</b><div class="chips uno" data-barra="genre">${chip('data-genre', '', 'Todos', !f.genre)}${genres.map((g) => chip('data-genre', g.id, esc(g.name), String(f.genre) === String(g.id))).join('')}</div></div>
+        <div class="frow"><b>Años</b><div class="chips uno" data-barra="decade">${chip('data-decade', '', 'Todos', !f.decade)}${decades.map((d) => chip('data-decade', d, d >= 2000 ? `Años ${d}` : `Años ${String(d).slice(2)}`, f.decade === d)).join('')}</div></div>
+        ${years.length ? `<div class="frow"><b>Año</b><div class="chips uno" data-barra="year">${chip('data-year', '', 'Toda la década', !f.year)}${years.map((y) => chip('data-year', y, y, f.year === y)).join('')}</div></div>` : ''}
+        <div class="frow"><b>Orden</b><div class="chips uno" data-barra="sort">${SORTS.map(([k, l]) => chip('data-sort', k, l, f.sort === k)).join('')}</div></div>
         <div class="frow"><b>Filtros</b><div class="chips">
           ${chip('data-tog', 'unw', 'Sin ver', f.unw)}${chip('data-tog', 'good', '★ 7 o más', f.good)}${type === 'movie' ? chip('data-tog', 'short', 'Menos de 1 h 45', f.short) : ''}
         </div></div>

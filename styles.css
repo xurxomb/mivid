@@ -486,9 +486,28 @@ body::before { content: ''; position: fixed; z-index: 30; inset: 0 0 auto; heigh
 html[data-cine] .hero .bg { -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 98%); mask-image: linear-gradient(180deg, #000 25%, transparent 98%); }
 html[data-cine] .hero .bg::after { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--cine-3) 60%, transparent)); }
 
-/* ---------- botones de cristal líquido (cristal.js pone el filo, la luz y los muelles; aquí, el color de cada vidrio) ---------- */
-.pill.lime, .rbtn.lime { background-color: color-mix(in srgb, var(--lime) 90%, transparent); }
-.chip.on { background-color: color-mix(in srgb, var(--lime) 90%, transparent); }
-.seg .cr-lente { background-color: color-mix(in srgb, var(--lime) 90%, transparent); }
-.seg button.on { background: none; }
-.qa.fav.on { background-color: rgba(224, 86, 110, .86); } .qa.qv.on, .mk.on { background-color: rgba(63, 154, 94, .86); }
+/* ---------- cristal pulido (cristal.js pone el reflejo, el filo, la luz y los muelles; aquí, el color de cada vidrio) ---------- */
+:root { --vidrio: rgb(255 255 255 / .05); --vidrio-lente: rgb(255 255 255 / .14); }
+html[data-cine] { --t2: rgba(255, 255, 255, .72); --t3: rgba(255, 255, 255, .52); --line: rgba(255, 255, 255, .1); }
+/* las casillas dejan ver el fondo: brillo arriba y un velo del tono más oscuro para que se lea */
+html[data-cine] .tile, html[data-cine] .note { background: linear-gradient(180deg, rgb(255 255 255 / .08), rgb(255 255 255 / .02) 100px), color-mix(in srgb, var(--cine-3) 36%, transparent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-cine] .tile:not(.bad) { box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 1px rgb(255 255 255 / .09), 0 20px 40px -28px rgb(0 0 0 / .6); }
+:is(.macpill, .rbtn:not(.lime, .armed, .close), .pill:not(.lime, .armed, .on)) { background-color: var(--vidrio) !important; }
+.macpill, .rbtn.big { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.pill.lime, .rbtn.lime { background-color: color-mix(in srgb, var(--lime) 84%, transparent); }
+.tile .more:not(.link), .chip:not(.on) { background-color: var(--vidrio); }
+.chip.on { background-color: color-mix(in srgb, var(--lime) 84%, transparent); }
+.qa.fav.on { background-color: rgba(224, 86, 110, .82); } .qa.qv.on, .mk.on { background-color: rgba(63, 154, 94, .82); }
+
+/* barras continuas: una sola pieza de cristal; las opciones no tienen caja y la lente se desliza entre ellas */
+.seg, .chips.uno { background-color: var(--vidrio); } .seg { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.cr-lente { background-color: var(--vidrio-lente); }
+.chips.uno { display: flex; flex-wrap: nowrap; justify-self: start; flex: 0 1 auto; width: fit-content; max-width: 100%; margin: 0; padding: 4px; gap: 0; border-radius: 99px; overflow-x: auto; overflow-y: hidden; -webkit-mask-image: none; mask-image: none; }
+.chips.uno .chip, .chips.uno .chip.on, .seg button.on { background: none; } .chips.uno .chip { height: 36px; }
+.seg button:is(.on, .cr-cerca), .chips.uno .chip:is(.on, .cr-cerca) { color: var(--lime); }
+.cr-viaja .on { cursor: grab; touch-action: pan-y; } .cr-coge, .cr-coge * { cursor: grabbing !important; }
+.seg button, .chips.uno .chip { -webkit-user-select: none; user-select: none; }
+html[data-cine] .filters .sbox { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; } .filters .sbox input { background: rgb(0 0 0 / .22); }
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; } .surprise .opts.uno { margin-bottom: 2px; }
+@media (max-width: 640px) { .frow > .chips.uno { align-self: flex-start; } .chips:not(.uno) { padding-right: 1px; -webkit-mask-image: none; mask-image: none; } }
+@media (prefers-reduced-transparency: reduce) { html[data-cine] :is(.tile, .note, .seg, .chips.uno) { background: var(--cine-3) !important; backdrop-filter: none; -webkit-backdrop-filter: none; } }

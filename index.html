@@ -73,7 +73,8 @@
   <script src="fondo.js"></script>
   <script>FondoCine.app({ clave: 'mivid.fondo', inicial: 'hongkong', boton: '#fondoBtn', viejo: '.room' });</script>
   <script src="cristal.js"></script>
-  <script>Cristal.app({ botones: '.rbtn, .pill, .macpill, .chip, .qa, .mk, .tile .more:not(.link)', barras: '.seg', lentes: '.cr-lente' }); Cristal.viaja(document.querySelector('.seg'), 'button.on');</script>
+  <script>Cristal.app({ botones: '.rbtn, .pill, .macpill, .chips:not(.uno) > .chip, .vers .chip, .fila > .chip, .qa, .mk, .tile .more:not(.link)', barras: '.seg, .chips.uno', lentes: '.cr-lente', brillo: true });
+    Cristal.viaja(document.querySelector('.seg'), 'button.on', 'button'); Cristal.barras({ sel: '.chips.uno', on: '.chip.on', op: '.chip' });</script>
   <script src="plex.js" defer></script>
   <script src="app.js" defer></script>
 </body>
