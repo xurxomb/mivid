@@ -197,8 +197,17 @@
     return (canFav ? `<span class="qa fav${fav ? ' on' : ''}" role="button" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(x.title)}" data-ftype="${esc(x.type)}" data-fyear="${esc(x.year || '')}" title="${fav ? 'Quitar de favoritos' : 'Añadir a favoritos'}" aria-label="${fav ? 'Quitar de favoritos' : 'Añadir a favoritos'}">${ico('heart')}</span>` : '')
       + (x.type === 'movie' && !x.falta ? `<span class="qa qv${x.seen ? ' on' : ''}" role="button" data-act="mark" title="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}" aria-label="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}">${ico('check')}</span>` : '');
   }
+  // lo que no está en ninguna biblioteca: su ficha se abre igual, con los datos públicos de Plex
+  const FUERA = 'cine', idFuera = (g) => String(g).split('/').pop(), cartelJW = (x) => `https://images.justwatch.com${x.cartel}`;
+  const GEN_ES = { Action: 'Acción', Adventure: 'Aventura', Animation: 'Animación', Biography: 'Biografía', Children: 'Infantil', Comedy: 'Comedia', Crime: 'Crimen', Documentary: 'Documental', Drama: 'Drama', Family: 'Familiar', Fantasy: 'Fantasía', History: 'Historia', Horror: 'Terror', Music: 'Música', Musical: 'Musical', Mystery: 'Misterio', Romance: 'Romance', 'Sci-Fi': 'Ciencia ficción', 'Science Fiction': 'Ciencia ficción', Short: 'Corto', Sport: 'Deporte', Suspense: 'Suspense', Thriller: 'Thriller', War: 'Bélica' };
+  async function datosFuera(id) {
+    const l = [...PUESTA].filter(([k]) => k.startsWith('cine-')).flatMap(([, g]) => g.l).find((x) => x.falta && idFuera(x.guid) === id);
+    const m = id.startsWith('jw:') ? (l && { guid: l.guid, type: 'movie', title: l.title, year: l.year, originallyAvailableAt: l.oaa }) : await P.ficha(id);
+    if (!m) throw new Error('No encuentro sus datos');
+    return { ...m, thumb: m.thumb || (l?.cartel ? cartelJW(l) : ''), Genre: (m.Genre || []).map((g) => ({ ...g, tag: GEN_ES[g.tag] || g.tag })), enCines: !!l };
+  }
   function card(x, rank) {
-    if (x.falta) return `<a class="card falta" href="https://www.justwatch.com${esc(x.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="${esc(x.title)}"><span class="poster">${x.cartel ? `<img src="https://images.justwatch.com${esc(x.cartel)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="ph">${esc(x.title)}</span>${qaBtns(x)}</span><span class="ct">${esc(x.title)}</span><span class="cm"><span>${x.year || ''}</span><span class="q">En cines</span></span></a>`;
+    if (x.falta) return `<button class="card falta" data-sid="${FUERA}" data-rk="${esc(idFuera(x.guid))}" data-guid="${esc(x.guid)}" title="${esc(x.title)}"><span class="poster">${x.cartel ? `<img src="${esc(cartelJW(x))}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="ph">${esc(x.title)}</span>${qaBtns(x)}</span><span class="ct">${esc(x.title)}</span><span class="cm"><span>${x.year || ''}</span><span class="q">En cines</span></span></button>`;
     const title = x.type === 'episode' ? x.gpTitle : x.title;
     const meta = x.type === 'episode' ? `<span>${esc(x.epi)}</span>` : `${x.year ? `<span>${x.year}</span>` : ''}${x.ar ? `<span class="r">${n1(x.ar)}</span>` : ''}${x.q ? `<span class="q${x.q === '4K' ? ' k' : ''}">${x.q}</span>` : ''}`;
     const open = x.type === 'episode' && x.gp ? x.gp : x.rk;
@@ -261,12 +270,12 @@
     return platData.d;
   }
   const jwPlat = async (p, type) => (await ranking()).plat?.[p]?.[type] || [];
-  // En cartelera: salen todas; las que aún no están en tus bibliotecas llevan a su ficha de JustWatch
+  // En cartelera: salen todas, también las que aún no están en tus bibliotecas
   async function cartelera(pais) {
     const list = (await ranking()).cine?.[pais] || [], { guids, byG } = await cruza(list, 'movie');
     return list.map((x, k) => {
       const f = byG.get(guids[k]);
-      return f ? { ...f, rank: x.rank } : { falta: 1, guid: guids[k] || `jw:${x.imdb || x.tmdb}`, type: 'movie', title: x.title, ts: x.title, year: x.year, oaa: x.date, added: 0, rank: x.rank, cartel: x.img, url: x.url, genres: [], vers: [], seen: false };
+      return f ? { ...f, rank: x.rank } : { falta: 1, guid: guids[k] || `jw:${x.imdb || x.tmdb}`, type: 'movie', title: x.title, ts: x.title, year: x.year, oaa: x.date, added: 0, rank: x.rank, cartel: x.img, genres: [], vers: [], seen: false };
     });
   }
   async function cruza(list, type) {
@@ -334,7 +343,7 @@
       $('#favCount').textContent = `${a.length} ${a.length === 1 ? 'título' : 'títulos'}${S.favUnw ? ' sin ver' : ''}`;
       if (m.length) {
         $('#favMissT').hidden = false;
-        $('#favMiss').innerHTML = m.map((x) => `<a class="card" href="https://watch.plex.tv/${x.type === 'show' ? 'show' : 'movie'}/${encodeURIComponent(x.slug || '')}" target="_blank" rel="noopener"><span class="poster">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="ph">${esc(x.title)}</span><span class="flag fav">${ico('heart')}</span></span><span class="ct">${esc(x.title)}</span><span class="cm">${x.year ? `<span>${x.year}</span>` : ''}<span>${x.type === 'show' ? 'Serie' : 'Película'}</span></span></a>`).join('');
+        $('#favMiss').innerHTML = m.map((x) => `<button class="card" data-sid="${FUERA}" data-rk="${esc(idFuera(x.guid))}" data-guid="${esc(x.guid)}"><span class="poster">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="ph">${esc(x.title)}</span><span class="flag fav">${ico('heart')}</span></span><span class="ct">${esc(x.title)}</span><span class="cm">${x.year ? `<span>${x.year}</span>` : ''}<span>${x.type === 'show' ? 'Serie' : 'Película'}</span></span></button>`).join('');
       }
     } catch (e) { $('#favCount').textContent = `No se pudo cargar: ${e.message}`; }
   }
@@ -1183,8 +1192,8 @@
     sheetFor = `${sid}|${rk}`;
     openSheet('<div class="hero"><div class="skel" style="min-height:240px"></div><div><p class="empty">Cargando…</p></div></div>');
     try {
-      const r = await P.api(sid, `/library/metadata/${rk}?includeGuids=1&includeExtras=1`);
-      const m = r.MediaContainer.Metadata[0]; if (sheetFor !== `${sid}|${rk}`) return;
+      const fuera = sid === FUERA;
+      const m = fuera ? await datosFuera(rk) : (await P.api(sid, `/library/metadata/${rk}?includeGuids=1&includeExtras=1`)).MediaContainer.Metadata[0]; if (sheetFor !== `${sid}|${rk}`) return;
       const x = it(m, sid);
       const show = m.type === 'show';
       const tr = trailer(m);
@@ -1193,20 +1202,21 @@
       // tres líneas: datos (año, duración, edad, resolución) · notas · géneros
       const datos = [
         m.year && `<span class="badge">${m.year}</span>`,
-        show ? `<span class="badge">${m.childCount || 0} temp. · ${m.leafCount || 0} ep.</span>` : (m.duration && `<span class="badge">${mins(m.duration)}</span>`),
+        show ? (!fuera || m.childCount) && `<span class="badge">${m.childCount || 0} temp.${m.leafCount || !fuera ? ` · ${m.leafCount || 0} ep.` : ''}</span>` : (m.duration && `<span class="badge">${mins(m.duration)}</span>`),
         m.contentRating && `<span class="badge">${esc(m.contentRating.replace(/^es\//, ''))}</span>`,
         res && `<span class="badge">${res === '4k' ? '4K' : /^\d+$/.test(res) ? res + 'p' : esc(res.toUpperCase())}</span>`,
+        fuera && `<span class="badge">${m.enCines ? 'En cines' : 'Aún no está en tu Plex'}</span>`,
       ].filter(Boolean).join('');
       const generos = x.genres.slice(0, 4).map((g) => `<span class="badge">${esc(g)}</span>`).join('');
       const meta = `<div class="meta">${datos}</div><div class="meta notas">${notas(m).join('')}</div>${generos ? `<div class="meta gen">${generos}</div>` : ''}`;
       const art = P.img(sid, m.art, 1600, 900);
       const nope = S.nope.has(x.guid);
-      const prog = show && m.leafCount ? `<div class="dsec"><h3>Tu progreso</h3><div class="ext"><div class="row"><b>${m.viewedLeafCount || 0} de ${m.leafCount} episodios</b><small>${Math.round((m.viewedLeafCount || 0) / m.leafCount * 100)} %</small></div><div class="meter"><b style="width:${Math.round((m.viewedLeafCount || 0) / m.leafCount * 100)}%"></b></div></div></div>` : '';
+      const prog = show && m.leafCount && !fuera ? `<div class="dsec"><h3>Tu progreso</h3><div class="ext"><div class="row"><b>${m.viewedLeafCount || 0} de ${m.leafCount} episodios</b><small>${Math.round((m.viewedLeafCount || 0) / m.leafCount * 100)} %</small></div><div class="meter"><b style="width:${Math.round((m.viewedLeafCount || 0) / m.leafCount * 100)}%"></b></div></div></div>` : '';
       // reparto en círculos con foto: primero quien dirige y luego los actores principales
       const foto = (t) => !t ? '' : /^https?:/.test(t) ? t : P.img(sid, t, 160, 160);
       const people = [
-        ...(m.Director || []).slice(0, 2).map((p) => ({ n: p.tag, r: 'Dirección', t: foto(p.thumb), dir: true, id: p.id, tk: p.tagKey })),
-        ...(m.Role || []).slice(0, 10).map((p) => ({ n: p.tag, r: p.role || '', t: foto(p.thumb), id: p.id, tk: p.tagKey })),
+        ...(m.Director || []).slice(0, 2).map((p) => ({ n: p.tag, r: 'Dirección', t: foto(p.thumb), dir: true, id: p.id, tk: p.tagKey || (fuera ? p.id : '') })),
+        ...(m.Role || []).slice(0, 10).map((p) => ({ n: p.tag, r: p.role || '', t: foto(p.thumb), id: p.id, tk: p.tagKey || (fuera ? p.id : '') })),
       ].filter((p) => p.n);
       const ini = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
       const cast = people.length ? `<div class="cast" aria-label="Reparto">${people.map((p) => `<button class="per${p.dir ? ' dir' : ''}" data-act="person" data-pid="${esc(p.id ?? '')}" data-kind="${p.dir ? 'director' : 'actor'}" data-name="${esc(p.n)}" data-tk="${esc(p.tk || '')}" data-thumb="${esc(p.t)}" data-from="${esc(rk)}" title="Ver todo de ${esc(p.n)}"><span class="ph" aria-hidden="true">${esc(ini(p.n))}${p.t ? `<img src="${esc(p.t)}" alt="" loading="lazy" decoding="async">` : ''}</span><b>${esc(p.n)}</b>${p.r ? `<small>${esc(p.r)}</small>` : ''}</button>`).join('')}</div>` : '';
@@ -1218,11 +1228,11 @@
         <div class="hero"><div class="bg" style="${art ? `background-image:url('${esc(art)}')` : ''}"></div><button class="pzoom" data-act="zoom" data-big="${esc(P.img(sid, x.type === 'episode' ? (x.gpThumb || x.thumb) : x.thumb, 1000, 1500))}" aria-label="Ver el póster en grande">${poster(x)}</button><div><h2>${esc(m.title)}</h2>${m.tagline ? `<p class="tagline">${esc(m.tagline)}</p>` : ''}${meta}</div></div>
         <div class="dbody">
           <div class="acts">
-            <a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" data-psid="${esc(sid)}" data-prk="${esc(rk)}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>
-            ${tr ? `<button class="pill" data-act="trailer" data-src="${esc(P.media(sid, tr.key))}" data-ttl="${esc(tr.t)}">${ico('film')}Tráiler</button>` : ''}
+            ${fuera ? '' : `<a class="pill lime" href="${esc(P.plexUrl(sid, rk))}" data-psid="${esc(sid)}" data-prk="${esc(rk)}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a>`}
+            ${tr ? `<button class="pill${fuera ? ' lime' : ''}" data-act="trailer" data-src="${esc(tr.url ? tr.key : P.media(sid, tr.key))}" data-ttl="${esc(tr.t)}">${ico('film')}Tráiler</button>` : ''}
             <a class="pill fa" href="${esc(faUrl(m))}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="Buscar en FilmAffinity"><b>FA</b>FilmAffinity</a>
-            ${show ? '' : `<button class="pill${x.seen ? ' on' : ''}" data-act="seen" data-guid="${esc(x.guid)}" data-title="${esc(m.title)}" data-seen="${x.seen ? 1 : 0}">${ico('check')}${x.seen ? 'Vista' : 'Marcar como vista'}</button>`}
-            <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(m.title)}" data-ftype="${esc(m.type)}" data-fyear="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
+            ${show || fuera ? '' : `<button class="pill${x.seen ? ' on' : ''}" data-act="seen" data-guid="${esc(x.guid)}" data-title="${esc(m.title)}" data-seen="${x.seen ? 1 : 0}">${ico('check')}${x.seen ? 'Vista' : 'Marcar como vista'}</button>`}
+            <button class="pill heart${FAV.has(x.guid) ? ' on' : ''}" ${x.guid.startsWith('jw:') ? 'hidden ' : ''}data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(m.title)}" data-ftype="${esc(m.type)}" data-fyear="${esc(m.year || '')}">${ico('heart')}${FAV.has(x.guid) ? 'En favoritos' : 'Añadir a favoritos'}</button>
             <button class="pill${nope ? ' on' : ''}" data-act="nope" data-guid="${esc(x.guid)}">${ico('nope')}No me interesa</button>
           </div>
           ${m.summary ? `<p class="summary${m.summary.length > 300 ? ' clamp' : ''}">${esc(m.summary)}</p>${m.summary.length > 300 ? '<button class="link more" data-act="more">Leer más</button>' : ''}` : ''}
@@ -1230,7 +1240,7 @@
           ${prog}
           ${facts ? `<div class="facts">${facts}</div>` : ''}
           <div class="dsec" id="dVers"></div>
-          <div class="dsec"><h3>${show ? 'Series parecidas' : 'Películas parecidas'}</h3><div id="dSim">${skRail()}</div></div>
+          ${fuera ? '' : `<div class="dsec"><h3>${show ? 'Series parecidas' : 'Películas parecidas'}</h3><div id="dSim">${skRail()}</div></div>`}
         </div>`;
       $('#sheet .panel').scrollTop = 0;
       metaFit();
@@ -1243,7 +1253,7 @@
       mcNote(m, `${sid}|${rk}`);
       tkNote(m, `${sid}|${rk}`);
       // similares
-      fetchList(sid, `/library/metadata/${rk}/similar`, 30).then((s) => {
+      if (!fuera) fetchList(sid, `/library/metadata/${rk}/similar`, 30).then((s) => {
         if (sheetFor !== `${sid}|${rk}`) return;
         const list = uniq(s.items);
         $('#dSim').innerHTML = list.length ? rail(list) : '<p class="empty">Plex no tiene parecidas para esta.</p>';
@@ -1258,8 +1268,8 @@
         Promise.all(live().map((s) => fetchList(s.id, `/library/all?guid=${encodeURIComponent(m.guid)}`, 10).catch(() => ({ items: [] })))).then((rs) => {
           if (sheetFor !== `${sid}|${rk}`) return;
           const v = rs.flatMap((q) => q.items);
-          if (!tr?.en) otroTrailer(v.filter((o) => o.sid !== sid), `${sid}|${rk}`);
-          if (v.length < 2) return;
+          if (!tr?.en && !fuera) otroTrailer(v.filter((o) => o.sid !== sid), `${sid}|${rk}`);
+          if (v.length < (fuera ? 1 : 2)) return;
           $('#dVers').innerHTML = `<h3>Disponible en</h3><div class="vers">${v.map((o) => `<a class="chip${o.sid === sid && String(o.rk) === String(rk) ? ' on' : ''}" href="${esc(P.plexUrl(o.sid, o.rk))}" data-psid="${esc(o.sid)}" data-prk="${esc(o.rk)}" target="_blank" rel="noopener">${esc(o.sec)}${o.k4 ? ' · 4K' : ''}</a>`).join('')}</div>`;
           ponWatch();
         });
@@ -1403,7 +1413,7 @@
       const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-vt],[data-fila],[data-lista]');
       if (!t) return;
       const d = t.dataset;
-      if (d.act) { if (t.closest('a.falta')) e.preventDefault(); return act(t, d); }
+      if (d.act) return act(t, d);
       if (d.view) return setView(d.view);
       if (d.lista) return abre({ lista: d.lista });
       if (d.fila) {
@@ -1518,13 +1528,14 @@
 
   // ---------- tráiler ----------
   // De los extras de Plex: el original en inglés (los doblados llevan «Spanish/Spain…», «French…» en el título)
-  const DOBLADO = /\((?:[a-z]+\/)?(?:spanish|french|german|italian|portuguese|japanese|korean|russian|polish|dutch|turkish)\b|castellano|español|doblad/i;
+  const DOBLADO = /\((?:[a-z]+\/)?(?:spanish|french|german|italian|portuguese|japanese|korean|russian|polish|dutch|turkish|latin america)\b|castellano|español|doblad/i;
   function trailer(m) {
-    const src = (e) => e.Media?.[0]?.Part?.[0]?.key || '';
-    const ok = (m.Extras?.Metadata || []).filter((e) => (e.subtype === 'trailer' || +e.extraType === 1) && (/^\/services\/iva\//.test(src(e)) || /^(mp4|mov|m4v)$/.test(e.Media?.[0]?.container || '')));
+    const HLS = !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl'), url = (e) => (HLS && /^https:/.test(e.Media?.[0]?.url || '') ? e.Media[0].url : '');   // las de fuera llegan con su dirección
+    const src = (e) => url(e) || e.Media?.[0]?.Part?.[0]?.key || '';
+    const ok = (m.Extras?.Metadata || []).filter((e) => (e.subtype === 'trailer' || +e.extraType === 1) && (url(e) || /^\/services\/iva\//.test(src(e)) || /^(mp4|mov|m4v)$/.test(e.Media?.[0]?.container || '')));
     const en = ok.filter((e) => !DOBLADO.test(e.title || ''));
     const t = en.find((e) => /^\/services\/iva\//.test(src(e))) || en[0] || ok[0];
-    return t ? { key: src(t), t: t.title || 'Tráiler', en: !DOBLADO.test(t.title || '') } : null;
+    return t ? { key: src(t), url: !!url(t), t: t.title || 'Tráiler', en: !DOBLADO.test(t.title || '') } : null;
   }
   async function otroTrailer(copias, key) {
     for (const o of copias) {

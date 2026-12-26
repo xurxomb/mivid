@@ -19,10 +19,10 @@
   const HDR = { Accept: 'application/json', 'X-Plex-Product': 'MiVid', 'X-Plex-Client-Identifier': cid, 'X-Plex-Device-Name': 'MiVid', 'X-Plex-Language': 'es' };
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  async function req(url, { method = 'GET', token, timeout = 25000 } = {}) {
+  async function req(url, { method = 'GET', token, timeout = 25000, idioma } = {}) {
     const c = new AbortController(); const t = setTimeout(() => c.abort(), timeout);
     try {
-      const r = await fetch(url, { method, signal: c.signal, headers: token ? { ...HDR, 'X-Plex-Token': token } : HDR });
+      const r = await fetch(url, { method, signal: c.signal, headers: { ...HDR, ...(token && { 'X-Plex-Token': token }), ...(idioma && { 'X-Plex-Language': idioma }) } });
       if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
       const txt = await r.text();
       return txt ? JSON.parse(txt) : {};
@@ -199,9 +199,26 @@
     return g;
   }
 
+  // la ficha de Plex de algo que no está en ninguna biblioteca (cartelera, lista «Para ver»), con sus tráileres
+  async function ficha(id) {
+    const u = `https://discover.provider.plex.tv/library/metadata/${encodeURIComponent(id)}`, o = { token: get('token'), timeout: 12000 };
+    // en español Plex solo da los tráileres doblados: se piden primero los originales
+    const extras = (idioma) => req(`${u}/extras?X-Plex-Container-Start=0&X-Plex-Container-Size=50`, { ...o, idioma }).then((r) => r.MediaContainer).catch(() => null);
+    const [a, b] = await Promise.all([req(`${u}?includeGuids=1`, o), extras('en').then((e) => (e?.Metadata?.some((x) => x.subtype === 'trailer') ? e : extras('es')))]);
+    const m = a?.MediaContainer?.Metadata?.[0]; if (!m) throw new Error('Plex no tiene su ficha');
+    return { ...m, Extras: b || {} };
+  }
+  // sus imágenes no pasan por ningún servidor: se piden ya reducidas a TMDB o a Plex
+  function deFuera(url, w, h) {
+    if (url.includes('image.tmdb.org')) return url.replace('/t/p/original/', `/t/p/${w > 1000 ? 'w1280' : w > 500 ? 'w780' : 'w500'}/`);
+    return url.includes('plex.tv') ? `https://images.plex.tv/photo?${new URLSearchParams({ width: w, height: h, minSize: 1, upscale: 1, url })}` : url;
+  }
+
   // imágenes redimensionadas por el propio servidor
   function img(sid, path, w = 300, h = 450) {
-    const s = byId(sid); if (!s || !s.uri || !path) return '';
+    const s = byId(sid);
+    if (!s && /^https:/.test(path || '')) return deFuera(path, w, h);
+    if (!s || !s.uri || !path) return '';
     return `${s.uri}/photo/:/transcode?${new URLSearchParams({ width: w, height: h, minSize: 1, upscale: 1, url: path, 'X-Plex-Token': s.token })}`;
   }
   // un vídeo del servidor (los tráileres de Plex: /services/iva/… redirige a su MP4)
@@ -217,5 +234,5 @@
   // marcar como vista / no vista (solo cambia TU estado en ese servidor)
   const scrobble = (sid, rk, seen) => api(sid, `/:/${seen ? 'scrobble' : 'unscrobble'}?identifier=com.plexapp.plugins.library&key=${rk}`);
 
-  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, plexGuid, watchlist, setWatch, img, media, plexUrl, appUrl, slug, scrobble };
+  window.MiVidPlex = { connected, login, resumeLogin, logout, loadServers, servers: () => servers || [], api, sections, discover, plexGuid, watchlist, setWatch, ficha, img, media, plexUrl, appUrl, slug, scrobble };
 })();
