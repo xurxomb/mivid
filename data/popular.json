@@ -1,6 +1,6 @@
 {
  "source": "JustWatch · España",
- "updated": "2026-12-26T11:43:01.008Z",
+ "updated": "2026-12-26T12:45:18.397Z",
  "movie": [
   {
    "rank": 1,
@@ -985,989 +985,619 @@
    "tmdb": "2190"
   }
  ],
- "us": {
-  "movie": [
+ "cine": {
+  "es": [
    {
     "rank": 1,
-    "title": "You Can See Everything",
+    "title": "Puedes verlo todo",
     "year": 2026,
+    "date": "2026-10-16",
     "imdb": "tt45368240",
-    "tmdb": "1765072"
+    "tmdb": "1765072",
+    "img": "/poster/358561374/s332/ver-para-creer.jpg",
+    "url": "/es/pelicula/ver-para-creer"
    },
    {
     "rank": 2,
-    "title": "The Odyssey",
+    "title": "La bola negra",
     "year": 2026,
-    "imdb": "tt33764258",
-    "tmdb": "1368337"
+    "date": "2026-09-25",
+    "imdb": "tt35511966",
+    "tmdb": "1422041",
+    "img": "/poster/350985376/s332/la-bola-negra-2026.jpg",
+    "url": "/es/pelicula/la-bola-negra-2026"
    },
    {
     "rank": 3,
-    "title": "Spider-Man: Brand New Day",
+    "title": "Vengadores: Doomsday",
     "year": 2026,
-    "imdb": "tt22084616",
-    "tmdb": "969681"
+    "date": "2026-12-15",
+    "imdb": "tt21357150",
+    "tmdb": "1003596",
+    "img": "/poster/359443656/s332/vengadores-la-dinastia-kang.jpg",
+    "url": "/es/pelicula/vengadores-la-dinastia-kang"
    },
    {
     "rank": 4,
-    "title": "Elf",
-    "year": 2003,
-    "imdb": "tt0319343",
-    "tmdb": "10719"
+    "title": "Los juegos del hambre: Amanecer en la cosecha",
+    "year": 2026,
+    "date": "2026-11-18",
+    "imdb": "tt32558705",
+    "tmdb": "1300968",
+    "img": "/poster/358259728/s332/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+    "url": "/es/pelicula/los-juegos-del-hambre-amanecer-en-la-cosecha"
    },
    {
     "rank": 5,
-    "title": "Home Alone",
-    "year": 1990,
-    "imdb": "tt0099785",
-    "tmdb": "771"
-   },
-   {
-    "rank": 6,
-    "title": "How the Grinch Stole Christmas",
-    "year": 2000,
-    "imdb": "tt0170016",
-    "tmdb": "8871"
-   },
-   {
-    "rank": 7,
-    "title": "Dune",
-    "year": 2021,
-    "imdb": "tt1160419",
-    "tmdb": "438631"
-   },
-   {
-    "rank": 8,
-    "title": "National Lampoon's Christmas Vacation",
-    "year": 1989,
-    "imdb": "tt0097958",
-    "tmdb": "5825"
-   },
-   {
-    "rank": 9,
-    "title": "Rudolph the Red-Nosed Reindeer",
-    "year": 1964,
-    "imdb": "tt0058536",
-    "tmdb": "13382"
-   },
-   {
-    "rank": 10,
-    "title": "Coyote vs. Acme",
-    "year": 2026,
-    "imdb": "tt1756855",
-    "tmdb": "1204680"
-   },
-   {
-    "rank": 11,
-    "title": "The Holiday",
-    "year": 2006,
-    "imdb": "tt0457939",
-    "tmdb": "1581"
-   },
-   {
-    "rank": 12,
-    "title": "Die Hard",
-    "year": 1988,
-    "imdb": "tt0095016",
-    "tmdb": "562"
-   },
-   {
-    "rank": 13,
-    "title": "Waves",
-    "year": 2019,
-    "imdb": "tt8653518",
-    "tmdb": "533444"
-   },
-   {
-    "rank": 14,
-    "title": "Resident Evil",
-    "year": 2026,
-    "imdb": "tt35538033",
-    "tmdb": "1423191"
-   },
-   {
-    "rank": 15,
-    "title": "Wildwood",
-    "year": 2026,
-    "imdb": "tt2056785",
-    "tmdb": "791523"
-   },
-   {
-    "rank": 16,
-    "title": "LA BOLA NEGRA",
-    "year": 2026,
-    "imdb": "tt35511966",
-    "tmdb": "1422041"
-   },
-   {
-    "rank": 17,
-    "title": "The Invite",
-    "year": 2026,
-    "imdb": "tt14173636",
-    "tmdb": "950028"
-   },
-   {
-    "rank": 18,
-    "title": "Under the Silver Lake",
-    "year": 2018,
-    "imdb": "tt5691670",
-    "tmdb": "396461"
-   },
-   {
-    "rank": 19,
-    "title": "The Muppet Christmas Carol",
-    "year": 1992,
-    "imdb": "tt0104940",
-    "tmdb": "10437"
-   },
-   {
-    "rank": 20,
-    "title": "The Grinch",
-    "year": 2018,
-    "imdb": "tt2709692",
-    "tmdb": "360920"
-   },
-   {
-    "rank": 21,
-    "title": "After Yang",
-    "year": 2022,
-    "imdb": "tt8633464",
-    "tmdb": "585378"
-   },
-   {
-    "rank": 22,
-    "title": "It's a Wonderful Life",
-    "year": 1946,
-    "imdb": "tt0038650",
-    "tmdb": "1585"
-   },
-   {
-    "rank": 23,
-    "title": "Heart of the Beast",
-    "year": 2026,
-    "imdb": "tt7526136",
-    "tmdb": "1263337"
-   },
-   {
-    "rank": 24,
-    "title": "Digger",
-    "year": 2026,
-    "imdb": "tt31450459",
-    "tmdb": "1248832"
-   },
-   {
-    "rank": 25,
-    "title": "Violent Night",
-    "year": 2022,
-    "imdb": "tt12003946",
-    "tmdb": "899112"
-   },
-   {
-    "rank": 26,
-    "title": "Wild Horse Nine",
-    "year": 2026,
-    "imdb": "tt15799564",
-    "tmdb": "891621"
-   },
-   {
-    "rank": 27,
-    "title": "A Most Violent Year",
-    "year": 2014,
-    "imdb": "tt2937898",
-    "tmdb": "241239"
-   },
-   {
-    "rank": 28,
-    "title": "Primetime",
-    "year": 2026,
-    "imdb": "tt34206385",
-    "tmdb": "1375441"
-   },
-   {
-    "rank": 29,
-    "title": "Sing Sing",
-    "year": 2024,
-    "imdb": "tt28479262",
-    "tmdb": "1155828"
-   },
-   {
-    "rank": 30,
-    "title": "Project Hail Mary",
-    "year": 2026,
-    "imdb": "tt12042730",
-    "tmdb": "687163"
-   },
-   {
-    "rank": 31,
-    "title": "I Play Rocky",
-    "year": 2026,
-    "imdb": "tt11995650",
-    "tmdb": "1286656"
-   },
-   {
-    "rank": 32,
-    "title": "How the Grinch Stole Christmas!",
-    "year": 1966,
-    "imdb": "tt0060345",
-    "tmdb": "13377"
-   },
-   {
-    "rank": 33,
-    "title": "Obsession",
-    "year": 2026,
-    "imdb": "tt37287335",
-    "tmdb": "1339713"
-   },
-   {
-    "rank": 34,
-    "title": "The Man with the Bag",
-    "year": 2026,
-    "imdb": "tt16995302",
-    "tmdb": "1137888"
-   },
-   {
-    "rank": 35,
-    "title": "Paper Tiger",
-    "year": 2026,
-    "imdb": "tt34385689",
-    "tmdb": "1381273"
-   },
-   {
-    "rank": 36,
-    "title": "Sasquatch Sunset",
-    "year": 2024,
-    "imdb": "tt30180830",
-    "tmdb": "1015634"
-   },
-   {
-    "rank": 37,
-    "title": "The Holdovers",
-    "year": 2023,
-    "imdb": "tt14849194",
-    "tmdb": "840430"
-   },
-   {
-    "rank": 38,
-    "title": "The Hunger Games",
-    "year": 2012,
-    "imdb": "tt1392170",
-    "tmdb": "70160"
-   },
-   {
-    "rank": 39,
-    "title": "The Debut",
-    "year": 2026,
-    "imdb": "tt34718200",
-    "tmdb": "1391239"
-   },
-   {
-    "rank": 40,
-    "title": "The End of Oak Street",
-    "year": 2026,
-    "imdb": "tt27165187",
-    "tmdb": "1101383"
-   },
-   {
-    "rank": 41,
-    "title": "Dune: Part Two",
-    "year": 2024,
-    "imdb": "tt15239678",
-    "tmdb": "693134"
-   },
-   {
-    "rank": 42,
-    "title": "Love Actually",
-    "year": 2003,
-    "imdb": "tt0314331",
-    "tmdb": "508"
-   },
-   {
-    "rank": 43,
-    "title": "The Dog Stars",
-    "year": 2026,
-    "imdb": "tt21285562",
-    "tmdb": "1384216"
-   },
-   {
-    "rank": 44,
-    "title": "Planes, Trains and Automobiles",
-    "year": 1987,
-    "imdb": "tt0093748",
-    "tmdb": "2609"
-   },
-   {
-    "rank": 45,
-    "title": "The Art of Self-Defense",
-    "year": 2019,
-    "imdb": "tt7339248",
-    "tmdb": "480001"
-   },
-   {
-    "rank": 46,
     "title": "Club Kid",
     "year": 2026,
+    "date": "2026-11-04",
     "imdb": "tt38058097",
-    "tmdb": "1585239"
-   },
-   {
-    "rank": 47,
-    "title": "Fjord",
-    "year": 2026,
-    "imdb": "tt35410859",
-    "tmdb": "1401459"
-   },
-   {
-    "rank": 48,
-    "title": "The Return",
-    "year": 2024,
-    "imdb": "tt19861162",
-    "tmdb": "975511"
-   },
-   {
-    "rank": 49,
-    "title": "White Christmas",
-    "year": 1954,
-    "imdb": "tt0047673",
-    "tmdb": "13368"
-   },
-   {
-    "rank": 50,
-    "title": "Street Fighter",
-    "year": 2026,
-    "imdb": "tt27419420",
-    "tmdb": "1153576"
-   },
-   {
-    "rank": 51,
-    "title": "Avengers: Doomsday",
-    "year": 2026,
-    "imdb": "tt21357150",
-    "tmdb": "1003596"
-   },
-   {
-    "rank": 52,
-    "title": "The Only Living Pickpocket in New York",
-    "year": 2026,
-    "imdb": "tt36482679",
-    "tmdb": "1458099"
-   },
-   {
-    "rank": 53,
-    "title": "The Hunger Games: Sunrise on the Reaping",
-    "year": 2026,
-    "imdb": "tt32558705",
-    "tmdb": "1300968"
-   },
-   {
-    "rank": 54,
-    "title": "Pawn Sacrifice",
-    "year": 2015,
-    "imdb": "tt1596345",
-    "tmdb": "245698"
-   },
-   {
-    "rank": 55,
-    "title": "Disclosure Day",
-    "year": 2026,
-    "imdb": "tt15047880",
-    "tmdb": "1275779"
-   },
-   {
-    "rank": 56,
-    "title": "The Assistant",
-    "year": 2020,
-    "imdb": "tt9000224",
-    "tmdb": "627463"
-   },
-   {
-    "rank": 57,
-    "title": "A Christmas Story",
-    "year": 1983,
-    "imdb": "tt0085334",
-    "tmdb": "850"
-   },
-   {
-    "rank": 58,
-    "title": "Hundreds of Beavers",
-    "year": 2024,
-    "imdb": "tt12818328",
-    "tmdb": "1019939"
-   },
-   {
-    "rank": 59,
-    "title": "Tetsuo: The Iron Man",
-    "year": 1989,
-    "imdb": "tt0096251",
-    "tmdb": "41428"
-   },
-   {
-    "rank": 60,
-    "title": "Disobedience",
-    "year": 2018,
-    "imdb": "tt6108178",
-    "tmdb": "419743"
-   },
-   {
-    "rank": 61,
-    "title": "Nosferatu",
-    "year": 1922,
-    "imdb": "tt0013442",
-    "tmdb": "653"
-   },
-   {
-    "rank": 62,
-    "title": "Wicker",
-    "year": 2026,
-    "imdb": "tt29611136",
-    "tmdb": "1195803"
-   },
-   {
-    "rank": 63,
-    "title": "I'm Your Man",
-    "year": 2021,
-    "imdb": "tt13087796",
-    "tmdb": "795813"
-   },
-   {
-    "rank": 64,
-    "title": "Ray Gunn",
-    "year": 2026,
-    "imdb": "tt18270542",
-    "tmdb": "940009"
-   },
-   {
-    "rank": 65,
-    "title": "A Charlie Brown Christmas",
-    "year": 1965,
-    "imdb": "tt0059026",
-    "tmdb": "13187"
-   },
-   {
-    "rank": 66,
-    "title": "Behemoth!",
-    "year": 2026,
-    "imdb": "tt36415529",
-    "tmdb": "1452168"
-   },
-   {
-    "rank": 67,
-    "title": "Possible Love",
-    "year": 2026,
-    "imdb": "tt37803364",
-    "tmdb": "1483525"
-   },
-   {
-    "rank": 68,
-    "title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
-    "year": 2026,
-    "imdb": "tt36408401",
-    "tmdb": "1457866"
-   },
-   {
-    "rank": 69,
-    "title": "Teenage Sex and Death at Camp Miasma",
-    "year": 2026,
-    "imdb": "tt35298123",
-    "tmdb": "1240889"
-   },
-   {
-    "rank": 70,
-    "title": "Runner",
-    "year": 2026,
-    "imdb": "tt31349844",
-    "tmdb": "1377237"
-   },
-   {
-    "rank": 71,
-    "title": "Hotel Mumbai",
-    "year": 2019,
-    "imdb": "tt5461944",
-    "tmdb": "416144"
-   },
-   {
-    "rank": 72,
-    "title": "Close",
-    "year": 2022,
-    "imdb": "tt9660502",
-    "tmdb": "901563"
-   },
-   {
-    "rank": 73,
-    "title": "Clayface",
-    "year": 2026,
-    "imdb": "tt34890576",
-    "tmdb": "1400940"
-   },
-   {
-    "rank": 74,
-    "title": "Stop Making Sense",
-    "year": 1984,
-    "imdb": "tt0088178",
-    "tmdb": "24128"
-   },
-   {
-    "rank": 75,
-    "title": "Locke",
-    "year": 2014,
-    "imdb": "tt2692904",
-    "tmdb": "210479"
-   },
-   {
-    "rank": 76,
-    "title": "Verity",
-    "year": 2026,
-    "imdb": "tt32261958",
-    "tmdb": "1283515"
-   },
-   {
-    "rank": 77,
-    "title": "A Different Man",
-    "year": 2024,
-    "imdb": "tt21097228",
-    "tmdb": "989662"
-   },
-   {
-    "rank": 78,
-    "title": "One Life",
-    "year": 2023,
-    "imdb": "tt13097932",
-    "tmdb": "760774"
-   },
-   {
-    "rank": 79,
-    "title": "Swiss Army Man",
-    "year": 2016,
-    "imdb": "tt4034354",
-    "tmdb": "347031"
-   },
-   {
-    "rank": 80,
-    "title": "The Hunger Games: The Ballad of Songbirds & Snakes",
-    "year": 2023,
-    "imdb": "tt10545296",
-    "tmdb": "695721"
-   }
-  ],
-  "show": [
-   {
-    "rank": 1,
-    "title": "FROM",
-    "year": 2022,
-    "imdb": "tt9813792",
-    "tmdb": "124364"
-   },
-   {
-    "rank": 2,
-    "title": "Blade Runner 2099",
-    "year": 2026,
-    "imdb": "tt18224594",
-    "tmdb": "171802"
-   },
-   {
-    "rank": 3,
-    "title": "Percy Jackson and the Olympians",
-    "year": 2023,
-    "imdb": "tt12324366",
-    "tmdb": "103540"
-   },
-   {
-    "rank": 4,
-    "title": "The Story of Film: An Odyssey",
-    "year": 2011,
-    "imdb": "tt2044056",
-    "tmdb": "45571"
-   },
-   {
-    "rank": 5,
-    "title": "Nocturne",
-    "year": 2026,
-    "imdb": "tt26598805",
-    "tmdb": "292741"
+    "tmdb": "1585239",
+    "img": "/poster/355335874/s332/club-kid.jpg",
+    "url": "/es/pelicula/club-kid"
    },
    {
     "rank": 6,
-    "title": "Only Murders in the Building",
-    "year": 2021,
-    "imdb": "tt11691774",
-    "tmdb": "107113"
+    "title": "Caballo Salvaje Nueve",
+    "year": 2026,
+    "date": "2026-10-30",
+    "imdb": "tt15799564",
+    "tmdb": "891621",
+    "img": "/poster/356514752/s332/wild-horse-nine.jpg",
+    "url": "/es/pelicula/wild-horse-nine"
    },
    {
     "rank": 7,
-    "title": "The Gilded Age",
-    "year": 2022,
-    "imdb": "tt4406178",
-    "tmdb": "81723"
+    "title": "Las nuevas desventuras de Cliff Booth",
+    "year": 2026,
+    "date": "2026-11-25",
+    "imdb": "tt36408401",
+    "tmdb": "1457866",
+    "img": "/poster/357754367/s332/the-adventures-of-cliff-booth.jpg",
+    "url": "/es/pelicula/the-adventures-of-cliff-booth"
    },
    {
     "rank": 8,
-    "title": "DIG",
+    "title": "El director",
     "year": 2026,
-    "imdb": "tt36843594",
-    "tmdb": "290826"
+    "date": "2026-11-20",
+    "imdb": "tt38454494",
+    "tmdb": "1550356",
+    "img": "/poster/356351054/s332/el-director.jpg",
+    "url": "/es/pelicula/el-director"
    },
    {
     "rank": 9,
-    "title": "Bad Monkey",
-    "year": 2024,
-    "imdb": "tt15203646",
-    "tmdb": "130853"
+    "title": "Dune: Parte tres",
+    "year": 2026,
+    "date": "2026-12-15",
+    "imdb": "tt31378509",
+    "tmdb": "1170608",
+    "img": "/poster/347338887/s332/dune-part-three.jpg",
+    "url": "/es/pelicula/dune-part-three"
    },
    {
     "rank": 10,
-    "title": "Yellowjackets",
-    "year": 2021,
-    "imdb": "tt11041332",
-    "tmdb": "117488"
+    "title": "Ray Gunn",
+    "year": 2026,
+    "date": "2026-12-03",
+    "imdb": "tt18270542",
+    "tmdb": "940009",
+    "img": "/poster/359021082/s332/ray-gunn.jpg",
+    "url": "/es/pelicula/ray-gunn"
    },
    {
     "rank": 11,
-    "title": "The Body",
+    "title": "Hope",
     "year": 2026,
-    "imdb": "tt8014982",
-    "tmdb": "291507"
+    "date": "2026-07-15",
+    "imdb": "tt27369017",
+    "tmdb": "1058424",
+    "img": "/poster/355781152/s332/hope-2026.jpg",
+    "url": "/es/pelicula/hope-2026"
    },
    {
     "rank": 12,
-    "title": "MobLand",
-    "year": 2025,
-    "imdb": "tt31510819",
-    "tmdb": "247718"
+    "title": "Wildwood: El bosque salvaje",
+    "year": 2026,
+    "date": "2026-10-19",
+    "imdb": "tt2056785",
+    "tmdb": "791523",
+    "img": "/poster/359165825/s332/wildwood.jpg",
+    "url": "/es/pelicula/wildwood"
    },
    {
     "rank": 13,
-    "title": "12 12 12",
+    "title": "Fatherland",
     "year": 2026,
-    "imdb": "tt32375763",
-    "tmdb": "254630"
+    "date": "2026-06-19",
+    "imdb": "tt37304295",
+    "tmdb": "1437696",
+    "img": "/poster/358259886/s332/fatherland-2026.jpg",
+    "url": "/es/pelicula/fatherland-2026"
    },
    {
     "rank": 14,
-    "title": "Stick",
-    "year": 2025,
-    "imdb": "tt31710249",
-    "tmdb": "248830"
+    "title": "Ruega por nosotras",
+    "year": 2026,
+    "date": "2026-11-06",
+    "imdb": "tt37729109",
+    "tmdb": "1522071",
+    "img": "/poster/355271742/s332/ruega-por-nosotras-2026.jpg",
+    "url": "/es/pelicula/ruega-por-nosotras-2026"
    },
    {
     "rank": 15,
-    "title": "The Lord of the Rings: The Rings of Power",
-    "year": 2022,
-    "imdb": "tt7631058",
-    "tmdb": "84773"
+    "title": "Yo Soy Rocky",
+    "year": 2026,
+    "date": "2026-11-06",
+    "imdb": "tt11995650",
+    "tmdb": "1286656",
+    "img": "/poster/358276001/s332/yo-soy-rocky.jpg",
+    "url": "/es/pelicula/yo-soy-rocky"
    },
    {
     "rank": 16,
-    "title": "Dexter: Resurrection",
-    "year": 2025,
-    "imdb": "tt33043892",
-    "tmdb": "259909"
+    "title": "Fiordo",
+    "year": 2026,
+    "date": "2026-06-13",
+    "imdb": "tt35410859",
+    "tmdb": "1401459",
+    "img": "/poster/359594198/s332/fjord.jpg",
+    "url": "/es/pelicula/fjord"
    },
    {
     "rank": 17,
-    "title": "The Hunting Wives",
-    "year": 2025,
-    "imdb": "tt31038430",
-    "tmdb": "244447"
+    "title": "Adolescencia, sexo y muerte en campamento Miasma",
+    "year": 2026,
+    "date": "2026-08-06",
+    "imdb": "tt35298123",
+    "tmdb": "1240889",
+    "img": "/poster/346688893/s332/adolescencia-sexo-y-muerte-en-camp-miasma.jpg",
+    "url": "/es/pelicula/adolescencia-sexo-y-muerte-en-camp-miasma"
    },
    {
     "rank": 18,
-    "title": "Trinity",
+    "title": "El mal padre",
     "year": 2026,
-    "imdb": "tt37433759",
-    "tmdb": "294607"
+    "date": "2026-11-20",
+    "imdb": "tt43662678",
+    "tmdb": "1736705",
+    "img": "/poster/356325672/s332/el-mal-padre-2026.jpg",
+    "url": "/es/pelicula/el-mal-padre-2026"
    },
    {
     "rank": 19,
-    "title": "Tulsa King",
-    "year": 2022,
-    "imdb": "tt16358384",
-    "tmdb": "153312"
+    "title": "Scrooge y los fantasmas de la Navidad",
+    "year": 2026,
+    "date": "2026-11-11",
+    "imdb": "tt38773219",
+    "tmdb": "1567605",
+    "img": "/poster/355175122/s332/scrooge-y-los-fantasmas-de-la-navidad.jpg",
+    "url": "/es/pelicula/scrooge-y-los-fantasmas-de-la-navidad"
    },
    {
     "rank": 20,
-    "title": "Pride and Prejudice",
+    "title": "Ahora los suegros son ellos",
     "year": 2026,
-    "imdb": "tt36475261",
-    "tmdb": "288672"
+    "date": "2026-11-25",
+    "imdb": "tt34966140",
+    "tmdb": "1400336",
+    "img": "/poster/358231520/s332/focker-in-law.jpg",
+    "url": "/es/pelicula/focker-in-law"
    },
    {
     "rank": 21,
-    "title": "Cupertino",
+    "title": "Cómo robar un banco",
     "year": 2026,
-    "imdb": "tt33270224",
-    "tmdb": "303630"
+    "date": "2026-11-10",
+    "imdb": "tt35866986",
+    "tmdb": "1437511",
+    "img": "/poster/356788997/s332/how-to-rob-a-bank-2026.jpg",
+    "url": "/es/pelicula/how-to-rob-a-bank-2026"
    },
    {
     "rank": 22,
-    "title": "The Lowdown",
-    "year": 2025,
-    "imdb": "tt31289994",
-    "tmdb": "273247"
+    "title": "Oro sin ley",
+    "year": 2026,
+    "date": "2026-09-16",
+    "imdb": "tt10794054",
+    "tmdb": "1433583",
+    "img": "/poster/357215679/s332/the-weight.jpg",
+    "url": "/es/pelicula/the-weight"
    },
    {
     "rank": 23,
-    "title": "The Rainmaker",
-    "year": 2025,
-    "imdb": "tt6151526",
-    "tmdb": "256711"
+    "title": "Hechizo: Bienvenidos a Hexe",
+    "year": 2026,
+    "date": "2026-11-25",
+    "imdb": "tt38077943",
+    "tmdb": "1538497",
+    "img": "/poster/354786884/s332/hexed.jpg",
+    "url": "/es/pelicula/hexed"
    },
    {
     "rank": 24,
-    "title": "Black Doves",
-    "year": 2024,
-    "imdb": "tt27995113",
-    "tmdb": "225385"
+    "title": "Licantropo",
+    "year": 2026,
+    "date": "2026-12-24",
+    "imdb": "tt35514120",
+    "tmdb": "1421903",
+    "img": "/poster/348296196/s332/werwulf.jpg",
+    "url": "/es/pelicula/werwulf"
    },
    {
     "rank": 25,
-    "title": "The Good Daughter",
+    "title": "Godzilla Minus Zero",
     "year": 2026,
-    "imdb": "tt31842126",
-    "tmdb": "249565"
+    "date": "2026-11-03",
+    "imdb": "tt34384661",
+    "tmdb": "1381071",
+    "img": "/poster/356702272/s332/godzilla-minus-zero.jpg",
+    "url": "/es/pelicula/godzilla-minus-zero"
    },
    {
     "rank": 26,
-    "title": "VisionQuest",
+    "title": "Rose",
     "year": 2026,
-    "imdb": "tt23112594",
-    "tmdb": "213375"
+    "date": "2026-04-17",
+    "imdb": "tt25399154",
+    "tmdb": "1176962",
+    "img": "/poster/358151161/s332/rose-2026.jpg",
+    "url": "/es/pelicula/rose-2026"
    },
    {
     "rank": 27,
-    "title": "Slow Horses",
-    "year": 2022,
-    "imdb": "tt5875444",
-    "tmdb": "95480"
+    "title": "Sacamantecas",
+    "year": 2026,
+    "date": "2026-11-06",
+    "imdb": null,
+    "tmdb": "1371661",
+    "img": "/poster/347905304/s332/sacamantecas-2026.jpg",
+    "url": "/es/pelicula/sacamantecas-2026"
    },
    {
     "rank": 28,
-    "title": "Strike",
-    "year": 2017,
-    "imdb": "tt4276618",
-    "tmdb": "72748"
+    "title": "Jumanji: Mundo abierto",
+    "year": 2026,
+    "date": "2026-12-23",
+    "imdb": "tt26735127",
+    "tmdb": "1260649",
+    "img": "/poster/359443615/s332/jumanji-3.jpg",
+    "url": "/es/pelicula/jumanji-3"
    },
    {
     "rank": 29,
-    "title": "Doctor Who",
-    "year": 2005,
-    "imdb": "tt0436992",
-    "tmdb": "57243"
+    "title": "Noche de paz 2",
+    "year": 2026,
+    "date": "2026-12-02",
+    "imdb": "tt32432428",
+    "tmdb": "1078446",
+    "img": "/poster/358111603/s332/noche-de-paz-2.jpg",
+    "url": "/es/pelicula/noche-de-paz-2"
    },
    {
     "rank": 30,
-    "title": "East of Eden",
+    "title": "We are Aliens",
     "year": 2026,
-    "imdb": "tt21097264",
-    "tmdb": "258165"
+    "date": "2026-09-25",
+    "imdb": "tt41830798",
+    "tmdb": "1496928",
+    "img": "/poster/358565871/s332/we-are-aliens-2026.jpg",
+    "url": "/es/pelicula/we-are-aliens-2026"
    },
    {
     "rank": 31,
-    "title": "Abbott Elementary",
-    "year": 2021,
-    "imdb": "tt14218830",
-    "tmdb": "125935"
+    "title": "Ramayana: El Nacimiento de una Leyenda",
+    "year": 2026,
+    "date": "2026-11-05",
+    "imdb": "tt27988879",
+    "tmdb": "656908",
+    "img": "/poster/356395343/s332/ramayana-el-nacimiento-de-una-leyenda.jpg",
+    "url": "/es/pelicula/ramayana-el-nacimiento-de-una-leyenda"
    },
    {
     "rank": 32,
-    "title": "Widow's Bay",
+    "title": "El Nacimiento De Cristo",
     "year": 2026,
-    "imdb": "tt33332385",
-    "tmdb": "270476"
+    "date": "2026-12-03",
+    "imdb": "tt34491649",
+    "tmdb": "1408207",
+    "img": "/poster/357269045/s332/bethlehem.jpg",
+    "url": "/es/pelicula/bethlehem"
    },
    {
     "rank": 33,
-    "title": "The Other Bennet Sister",
+    "title": "Species (Sanguine)",
     "year": 2026,
-    "imdb": "tt37022512",
-    "tmdb": "273866"
+    "date": "2026-10-28",
+    "imdb": "tt37799273",
+    "tmdb": "1468846",
+    "img": "/poster/357640212/s332/species-sanguine.jpg",
+    "url": "/es/pelicula/species-sanguine"
    },
    {
     "rank": 34,
-    "title": "South Park",
-    "year": 1997,
-    "imdb": "tt0121955",
-    "tmdb": "2190"
+    "title": "I Want Your Sex",
+    "year": 2026,
+    "date": "2026-07-29",
+    "imdb": "tt32332915",
+    "tmdb": "1288059",
+    "img": "/poster/358304934/s332/quiero-tu-sexo.jpg",
+    "url": "/es/pelicula/quiero-tu-sexo"
    },
    {
     "rank": 35,
-    "title": "Best Medicine",
+    "title": "Talento para matar",
     "year": 2026,
-    "imdb": "tt36885662",
-    "tmdb": "291084"
+    "date": "2026-10-23",
+    "imdb": "tt14129116",
+    "tmdb": "1084409",
+    "img": "/poster/359185515/s332/talento-para-matar.jpg",
+    "url": "/es/pelicula/talento-para-matar"
    },
    {
     "rank": 36,
-    "title": "The Diplomat",
-    "year": 2023,
-    "imdb": "tt17491088",
-    "tmdb": "203857"
+    "title": "Leones en invierno",
+    "year": 2026,
+    "date": "2026-10-23",
+    "imdb": "tt39583295",
+    "tmdb": "1689329",
+    "img": "/poster/355399893/s332/leones-en-invierno-2026.jpg",
+    "url": "/es/pelicula/leones-en-invierno-2026"
    },
    {
     "rank": 37,
-    "title": "Mistletoe Murders",
-    "year": 2024,
-    "imdb": "tt32378211",
-    "tmdb": "261317"
+    "title": "Salen las lobas",
+    "year": 2026,
+    "date": "2026-12-11",
+    "imdb": "tt12299946",
+    "tmdb": "1430010",
+    "img": "/poster/359161273/s332/salen-las-lobas.jpg",
+    "url": "/es/pelicula/salen-las-lobas"
    },
    {
     "rank": 38,
-    "title": "Phony",
+    "title": "Sucederá esta noche",
     "year": 2026,
-    "imdb": "tt21952924",
-    "tmdb": "275139"
+    "date": "2026-12-03",
+    "imdb": "tt37341481",
+    "tmdb": "1499546",
+    "img": "/poster/359157163/s332/sucedera-esta-noche.jpg",
+    "url": "/es/pelicula/sucedera-esta-noche"
    },
    {
     "rank": 39,
-    "title": "Furious",
+    "title": "Sisters",
     "year": 2026,
-    "imdb": "tt36303968",
-    "tmdb": "287238"
-   },
+    "date": "2026-11-27",
+    "imdb": "tt38584018",
+    "tmdb": "1556887",
+    "img": "/poster/358247856/s332/sisters-2026.jpg",
+    "url": "/es/pelicula/sisters-2026"
+   }
+  ],
+  "us": [
    {
-    "rank": 40,
-    "title": "TIMBERLAKE",
+    "rank": 1,
+    "title": "Digger",
     "year": 2026,
-    "imdb": "tt52101992",
-    "tmdb": "343253"
+    "date": "2026-09-28",
+    "imdb": "tt31450459",
+    "tmdb": "1248832",
+    "img": "/poster/347336632/s332/digger-2026.jpg",
+    "url": "/us/movie/digger-2026"
    },
    {
-    "rank": 41,
-    "title": "Pride and Prejudice",
-    "year": 1995,
-    "imdb": "tt0112130",
-    "tmdb": "1457"
-   },
-   {
-    "rank": 42,
-    "title": "Unaccustomed Earth",
+    "rank": 2,
+    "title": "Caballo Salvaje Nueve",
     "year": 2026,
-    "imdb": "tt36634761",
-    "tmdb": "289729"
+    "date": "2026-10-30",
+    "imdb": "tt15799564",
+    "tmdb": "891621",
+    "img": "/poster/356514752/s332/wild-horse-nine.jpg",
+    "url": "/us/movie/wild-horse-nine"
    },
    {
-    "rank": 43,
-    "title": "Tracker",
-    "year": 2024,
-    "imdb": "tt13875494",
-    "tmdb": "211288"
-   },
-   {
-    "rank": 44,
-    "title": "Frisco King",
+    "rank": 3,
+    "title": "Paper Tiger. Negocios de familia",
     "year": 2026,
-    "imdb": "tt37196475",
-    "tmdb": "296244"
+    "date": "2026-11-13",
+    "imdb": "tt34385689",
+    "tmdb": "1381273",
+    "img": "/poster/359455320/s332/paper-tiger-2026.jpg",
+    "url": "/us/movie/paper-tiger-2026"
    },
    {
-    "rank": 45,
-    "title": "A Christmas Carol",
-    "year": 2019,
-    "imdb": "tt7686464",
-    "tmdb": "234430"
-   },
-   {
-    "rank": 46,
-    "title": "Ghosts",
-    "year": 2021,
-    "imdb": "tt11379026",
-    "tmdb": "126027"
-   },
-   {
-    "rank": 47,
-    "title": "Harry Potter and the Philosopher's Stone",
+    "rank": 4,
+    "title": "El debut",
     "year": 2026,
-    "imdb": "tt13918446",
-    "tmdb": "224377"
+    "date": "2026-12-10",
+    "imdb": "tt34718200",
+    "tmdb": "1391239",
+    "img": "/poster/354215519/s332/the-debut-2026.jpg",
+    "url": "/us/movie/the-debut-2026"
    },
    {
-    "rank": 48,
-    "title": "The Chosen",
-    "year": 2019,
-    "imdb": "tt5622316",
-    "tmdb": "85077"
-   },
-   {
-    "rank": 49,
-    "title": "Crime in Progress",
+    "rank": 5,
+    "title": "Vengadores: Doomsday",
     "year": 2026,
-    "imdb": "tt39219780",
-    "tmdb": "308762"
+    "date": "2026-12-15",
+    "imdb": "tt21357150",
+    "tmdb": "1003596",
+    "img": "/poster/359443656/s332/avengers-the-kang-dynasty.jpg",
+    "url": "/us/movie/avengers-the-kang-dynasty"
    },
    {
-    "rank": 50,
-    "title": "The Altruists",
+    "rank": 6,
+    "title": "Los juegos del hambre: Amanecer en la cosecha",
     "year": 2026,
-    "imdb": "tt36786185",
-    "tmdb": "308007"
+    "date": "2026-11-18",
+    "imdb": "tt32558705",
+    "tmdb": "1300968",
+    "img": "/poster/358259728/s332/the-hunger-games-sunrise-on-the-reaping.jpg",
+    "url": "/us/movie/the-hunger-games-sunrise-on-the-reaping"
    },
    {
-    "rank": 51,
-    "title": "Peep Show",
-    "year": 2003,
-    "imdb": "tt0387764",
-    "tmdb": "815"
-   },
-   {
-    "rank": 52,
-    "title": "The Fall and Rise of Reggie Dinkins",
+    "rank": 7,
+    "title": "Ray Gunn",
     "year": 2026,
-    "imdb": "tt36153709",
-    "tmdb": "291334"
+    "date": "2026-12-03",
+    "imdb": "tt18270542",
+    "tmdb": "940009",
+    "img": "/poster/359021082/s332/ray-gunn.jpg",
+    "url": "/us/movie/ray-gunn"
    },
    {
-    "rank": 53,
-    "title": "Survivor",
-    "year": 2000,
-    "imdb": "tt0239195",
-    "tmdb": "14658"
-   },
-   {
-    "rank": 54,
-    "title": "The Devil's Hour",
-    "year": 2022,
-    "imdb": "tt14379784",
-    "tmdb": "157061"
-   },
-   {
-    "rank": 55,
-    "title": "Silo",
-    "year": 2023,
-    "imdb": "tt14688458",
-    "tmdb": "125988"
-   },
-   {
-    "rank": 56,
-    "title": "Lioness",
-    "year": 2023,
-    "imdb": "tt13111078",
-    "tmdb": "113962"
-   },
-   {
-    "rank": 57,
-    "title": "The Mentalist",
-    "year": 2008,
-    "imdb": "tt1196946",
-    "tmdb": "5920"
-   },
-   {
-    "rank": 58,
-    "title": "Joan",
-    "year": 2024,
-    "imdb": "tt23541316",
-    "tmdb": "214259"
-   },
-   {
-    "rank": 59,
-    "title": "The Murder of JonBenét Ramsey",
+    "rank": 8,
+    "title": "¡Behemoth!",
     "year": 2026,
-    "imdb": "tt31614143",
-    "tmdb": "270596"
+    "date": "2026-12-02",
+    "imdb": "tt36415529",
+    "tmdb": "1452168",
+    "img": "/poster/357107323/s332/behemoth-1.jpg",
+    "url": "/us/movie/behemoth-1"
    },
    {
-    "rank": 60,
-    "title": "The Pitt",
-    "year": 2025,
-    "imdb": "tt31938062",
-    "tmdb": "250307"
+    "rank": 9,
+    "title": "Las nuevas desventuras de Cliff Booth",
+    "year": 2026,
+    "date": "2026-11-25",
+    "imdb": "tt36408401",
+    "tmdb": "1457866",
+    "img": "/poster/357754367/s332/the-adventures-of-cliff-booth.jpg",
+    "url": "/us/movie/the-adventures-of-cliff-booth"
+   },
+   {
+    "rank": 10,
+    "title": "Noche de paz 2",
+    "year": 2026,
+    "date": "2026-12-02",
+    "imdb": "tt32432428",
+    "tmdb": "1078446",
+    "img": "/poster/358111603/s332/violent-night-2.jpg",
+    "url": "/us/movie/violent-night-2"
+   },
+   {
+    "rank": 11,
+    "title": "Artificial",
+    "year": 2026,
+    "date": "2026-12-25",
+    "imdb": "tt37171180",
+    "tmdb": "1492198",
+    "img": "/poster/357574461/s332/artificial.jpg",
+    "url": "/us/movie/artificial"
+   },
+   {
+    "rank": 12,
+    "title": "Elsinor",
+    "year": 2026,
+    "date": "2026-11-20",
+    "imdb": "tt37363222",
+    "tmdb": "1599230",
+    "img": "/poster/355295413/s332/elsinore.jpg",
+    "url": "/us/movie/elsinore"
+   },
+   {
+    "rank": 13,
+    "title": "Todo va a salir bien",
+    "year": 2026,
+    "date": "2026-12-11",
+    "imdb": "tt35638092",
+    "tmdb": "1370191",
+    "img": "/poster/359204367/s332/tender-loving-care.jpg",
+    "url": "/us/movie/tender-loving-care"
+   },
+   {
+    "rank": 14,
+    "title": "El tiempo que nos queda",
+    "year": 2026,
+    "date": "2026-06-19",
+    "imdb": "tt36834996",
+    "tmdb": "1476614",
+    "img": "/poster/354740149/s332/soudain.jpg",
+    "url": "/us/movie/soudain"
+   },
+   {
+    "rank": 15,
+    "title": "Erase una vez en harlem",
+    "year": 2026,
+    "date": "2026-10-16",
+    "imdb": "tt39163347",
+    "tmdb": "1596300",
+    "img": "/poster/359161349/s332/once-upon-a-time-in-harlem.jpg",
+    "url": "/us/movie/once-upon-a-time-in-harlem"
+   },
+   {
+    "rank": 16,
+    "title": "Dune: Parte tres",
+    "year": 2026,
+    "date": "2026-12-15",
+    "imdb": "tt31378509",
+    "tmdb": "1170608",
+    "img": "/poster/347338887/s332/dune-part-three.jpg",
+    "url": "/us/movie/dune-part-three"
+   },
+   {
+    "rank": 17,
+    "title": "Naza",
+    "year": 2026,
+    "date": "2026-09-25",
+    "imdb": "tt44766123",
+    "tmdb": "1755291",
+    "img": "/poster/355296552/s332/naza.jpg",
+    "url": "/us/movie/naza"
+   },
+   {
+    "rank": 18,
+    "title": "Chronovisor",
+    "year": 2026,
+    "date": "2026-09-04",
+    "imdb": "tt39196981",
+    "tmdb": "1599181",
+    "img": "/poster/348585370/s332/chronovisor.jpg",
+    "url": "/us/movie/chronovisor"
+   },
+   {
+    "rank": 19,
+    "title": "Godzilla Minus Zero",
+    "year": 2026,
+    "date": "2026-11-03",
+    "imdb": "tt34384661",
+    "tmdb": "1381071",
+    "img": "/poster/356702272/s332/godzilla-minus-zero.jpg",
+    "url": "/us/movie/godzilla-minus-zero"
+   },
+   {
+    "rank": 20,
+    "title": "Josephine: Fragmentos de un crimen",
+    "year": 2026,
+    "date": "2026-11-19",
+    "imdb": "tt32321285",
+    "tmdb": "1299329",
+    "img": "/poster/343788668/s332/josephine-2026.jpg",
+    "url": "/us/movie/josephine-2026"
+   },
+   {
+    "rank": 21,
+    "title": "Scrooge y los fantasmas de la Navidad",
+    "year": 2026,
+    "date": "2026-11-11",
+    "imdb": "tt38773219",
+    "tmdb": "1567605",
+    "img": "/poster/355175122/s332/ebenezer-a-christmas-carol.jpg",
+    "url": "/us/movie/ebenezer-a-christmas-carol"
+   },
+   {
+    "rank": 22,
+    "title": "Minotauro",
+    "year": 2026,
+    "date": "2026-10-14",
+    "imdb": "tt37118301",
+    "tmdb": "848700",
+    "img": "/poster/358564655/s332/minotaur-2026.jpg",
+    "url": "/us/movie/minotaur-2026"
    }
   ]
  },

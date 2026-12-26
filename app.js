@@ -195,9 +195,10 @@
   function qaBtns(x) {
     const fav = FAV.has(x.guid), canFav = String(x.guid).startsWith('plex://') && x.type !== 'episode';
     return (canFav ? `<span class="qa fav${fav ? ' on' : ''}" role="button" data-act="fav" data-guid="${esc(x.guid)}" data-ftitle="${esc(x.title)}" data-ftype="${esc(x.type)}" data-fyear="${esc(x.year || '')}" title="${fav ? 'Quitar de favoritos' : 'Añadir a favoritos'}" aria-label="${fav ? 'Quitar de favoritos' : 'Añadir a favoritos'}">${ico('heart')}</span>` : '')
-      + (x.type === 'movie' ? `<span class="qa qv${x.seen ? ' on' : ''}" role="button" data-act="mark" title="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}" aria-label="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}">${ico('check')}</span>` : '');
+      + (x.type === 'movie' && !x.falta ? `<span class="qa qv${x.seen ? ' on' : ''}" role="button" data-act="mark" title="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}" aria-label="${x.seen ? 'Quitar de vistas' : 'Marcar como vista'}">${ico('check')}</span>` : '');
   }
   function card(x, rank) {
+    if (x.falta) return `<a class="card falta" href="https://www.justwatch.com${esc(x.url)}"${IOS_APP ? '' : ' target="_blank"'} rel="noopener" title="${esc(x.title)}"><span class="poster">${x.cartel ? `<img src="https://images.justwatch.com${esc(x.cartel)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="ph">${esc(x.title)}</span>${qaBtns(x)}</span><span class="ct">${esc(x.title)}</span><span class="cm"><span>${x.year || ''}</span><span class="q">En cines</span></span></a>`;
     const title = x.type === 'episode' ? x.gpTitle : x.title;
     const meta = x.type === 'episode' ? `<span>${esc(x.epi)}</span>` : `${x.year ? `<span>${x.year}</span>` : ''}${x.ar ? `<span class="r">${n1(x.ar)}</span>` : ''}${x.q ? `<span class="q${x.q === '4K' ? ' k' : ''}">${x.q}</span>` : ''}`;
     const open = x.type === 'episode' && x.gp ? x.gp : x.rk;
@@ -223,16 +224,15 @@
   // Lo más popular en España según JustWatch (lo que más se consulta esta semana), cruzado con tus bibliotecas.
   // JustWatch da los ids de IMDb/TMDB; Plex los traduce a su identificador y con él se busca en tus servidores.
   const JW_Q = 'query GetPopularTitles($country: Country!, $first: Int!, $filter: TitleFilter, $language: Language!) { popularTitles(country: $country, first: $first, filter: $filter) { edges { node { content(country: $country, language: $language) { title originalReleaseYear externalIds { imdbId tmdbId } } } } } }';
-  async function jwPopular(type, first = 60, pais = 'es') {
-    const k = `jw.${pais === 'us' ? 'us.' : ''}${type}`, c = store.get(k, null);
+  async function jwPopular(type, first = 60) {
+    const k = `jw.${type}`, c = store.get(k, null);
     if (c && Date.now() - c.at < 6 * 36e5) return c.list;
     // la lista la deja cada mañana GitHub Actions en data/popular.json (JustWatch no deja preguntarle desde otra web)
     try {
       const d = await fetch(`data/popular.json?d=${new Date().toISOString().slice(0, 13)}`).then((x) => (x.ok ? x.json() : null));
-      const l = pais === 'us' ? d?.us?.[type] : d?.[type];
+      const l = d?.[type];
       if (l?.length) { store.set(k, { at: Date.now(), list: l }); return l; }
-      if (pais === 'us') return [];
-    } catch { if (pais === 'us') return []; /* sigue: preguntamos a JustWatch directamente */ }
+    } catch { /* sigue: preguntamos a JustWatch directamente */ }
     const r = await fetch('https://apis.justwatch.com/graphql', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ operationName: 'GetPopularTitles', query: JW_Q, variables: { country: 'ES', language: 'es', first, filter: { objectTypes: [type === 'show' ? 'SHOW' : 'MOVIE'] } } }),
@@ -246,24 +246,39 @@
   }
   // lo mismo, plataforma a plataforma: también viene en data/popular.json
   const PLATS = [['nfx', 'Netflix'], ['mxx', 'HBO Max'], ['prv', 'Prime Video'], ['dnp', 'Disney+'], ['mp9', 'Movistar Plus+'], ['atp', 'Apple TV'], ['sst', 'SkyShowtime'], ['fil', 'Filmin']];
+  // título de una lista: si es de un portal, acaba con su logo
+  const titulo = (lista, n) => {
+    const p = PLATS.find(([k]) => lista === `plat-${k}`);
+    return p && n.endsWith(p[1]) ? `${esc(n.slice(0, -p[1].length))}<span class="plogo p-${p[0]}"><img src="logos/${p[0]}.svg" alt="${esc(p[1])}"></span>` : esc(n);
+  };
   let platData = null, platGen = 0;
-  async function jwPlat(p, type) {
+  async function ranking() {
     if (!platData || Date.now() - platData.at > 6 * 36e5) {
       const r = await fetch(`data/popular.json?d=${new Date().toISOString().slice(0, 13)}`);
       if (!r.ok) throw new Error(`ranking ${r.status}`);
-      platData = { at: Date.now(), d: (await r.json()).plat || {} };
+      platData = { at: Date.now(), d: await r.json() };
     }
-    return platData.d[p]?.[type] || [];
+    return platData.d;
   }
-  async function popular(type, n, from) {
-    const list = from || await jwPopular(type, 60);
+  const jwPlat = async (p, type) => (await ranking()).plat?.[p]?.[type] || [];
+  // En cartelera: salen todas; las que aún no están en tus bibliotecas llevan a su ficha de JustWatch
+  async function cartelera(pais) {
+    const list = (await ranking()).cine?.[pais] || [], { guids, byG } = await cruza(list, 'movie');
+    return list.map((x, k) => {
+      const f = byG.get(guids[k]);
+      return f ? { ...f, rank: x.rank } : { falta: 1, guid: guids[k] || `jw:${x.imdb || x.tmdb}`, type: 'movie', title: x.title, ts: x.title, year: x.year, oaa: x.date, added: 0, rank: x.rank, cartel: x.img, url: x.url, genres: [], vers: [], seen: false };
+    });
+  }
+  async function cruza(list, type) {
     const guids = new Array(list.length);
     let i = 0;
     await Promise.all(Array.from({ length: 8 }, async () => { while (i < list.length) { const k = i++; guids[k] = await P.plexGuid(list[k], type).catch(() => null); } }));
     const want = [...new Set(guids.filter(Boolean))];
-    if (!want.length) return [];
-    const found = await across(`/library/all?guid=${encodeURIComponent(want.join(','))}`, 200);
-    const byG = new Map(found.map((x) => [x.guid, x]));
+    const found = want.length ? await across(`/library/all?guid=${encodeURIComponent(want.join(','))}`, 200) : [];
+    return { guids, byG: new Map(found.map((x) => [x.guid, x])) };
+  }
+  async function popular(type, n, from) {
+    const list = from || await jwPopular(type, 60), { guids, byG } = await cruza(list, type);
     return list.map((x, k) => { const f = byG.get(guids[k]); return f && f.type === type ? { ...f, rank: x.rank } : null; })
       .filter(Boolean).filter((x) => !S.nope.has(x.guid)).slice(0, n);
   }
@@ -470,9 +485,9 @@
       }));
     }));
     const seen = new Set([...T.seen, ...T.shows].map((x) => x.guid));
-    const items = uniq([...pool.values()]).filter((x) => (t === 'all' || x.type === t) && !x.seen && !x.part && !seen.has(x.guid) && !S.nope.has(x.guid)).map((x) => {
+    const items = uniq([...pool.values()]).filter((x) => (t === 'all' || x.type === t) && !x.seen && !x.part && !seen.has(x.guid) && !S.nope.has(x.guid) && !FAV.has(x.guid)).map((x) => {
       const a = affinity(T, x), m = sim.get(x.guid);
-      return { ...x, sc: a.v + (m ? 1.5 * Math.min(1.6, m.v) : 0) + (FAV.has(x.guid) ? 0.3 : 0), seed: m?.seed || '', why: m && m.top > 0.55 ? `Como «${m.seed}»` : a.why || (m ? `Como «${m.seed}»` : '') };
+      return { ...x, sc: a.v + (m ? 1.5 * Math.min(1.6, m.v) : 0), seed: m?.seed || '', why: m && m.top > 0.55 ? `Como «${m.seed}»` : a.why || (m ? `Como «${m.seed}»` : '') };
     }).sort((a, b) => b.sc - a.sc);
     return { items: variety(items, cuantas), because };
   }
@@ -530,13 +545,13 @@
   // ---------- qué ver: una sola pantalla con lo que tienes a medias, los filtros y los carteles ----------
   const TIPOS = [['all', 'Todo'], ['movie', 'Películas'], ['show', 'Series']];
   const TIT = {
-    cat: 'Todo tu catálogo', added: 'Recién añadidas', foryou: 'Para ti', new: 'Estrenos sin ver', gems: 'Joyas sin ver', watch: 'Las más guardadas en Plex', 'pop-es': 'Lo más popular en España', 'pop-us': 'Lo más popular en EE. UU.', aaa: 'AAA',
+    cat: 'Todo tu catálogo', added: 'Recién añadidas', foryou: 'Para ti', new: 'Estrenos sin ver', gems: 'Joyas sin ver', watch: 'Las más guardadas en Plex', 'pop-es': 'Lo más popular en España', 'cine-es': 'En cartelera en España', 'cine-us': 'En cartelera en EE. UU.', aaa: 'AAA',
     ...Object.fromEntries(PLATS.map(([k, n]) => [`plat-${k}`, `Lo más visto en ${n}`])),
   };
   const QUE = {
     cat: '', added: 'Lo último que ha llegado a tus bibliotecas', foryou: 'Según lo que has visto, tus favoritos y lo que descartas', new: `De ${YEAR - 1} y ${YEAR}, con nota de 6,3 o más`,
     gems: 'Películas con 7,8 o más y series con 8 o más, una selección distinta cada vez', watch: 'Lo que más gente ha añadido a su lista de Plex esta semana', pop: 'Lo más buscado en JustWatch estos días, si está en tus bibliotecas',
-    plat: 'Ranking de JustWatch en España, si está en tus bibliotecas', aaa: 'Cine y series eróticas desde 1990',
+    plat: 'Ranking de JustWatch en España, si está en tus bibliotecas', aaa: 'Cine y series eróticas desde 1990', cine: 'Estrenos que siguen en cines. Con «En cines», los que aún no están en tus bibliotecas',
   };
   const VER0 = { t: 'all', lista: '', min: '', g: '', nota: '', sec: '', anio: '', sort: '', unw: '1' };
   const INI = () => ({ ...VER0, lista: 'foryou' });
@@ -554,7 +569,7 @@
   const LC = new Map();   // listas ya pedidas (10 min): cambiar un filtro no vuelve a preguntar a Plex
   // Las últimas listas se guardan también en el dispositivo: al abrir se ven al momento y Plex se consulta por detrás
   const GUARDA = { listas: 30, titulos: 90, dias: 14 };
-  const claveDe = (lista, t, unw) => (/^(pop|plat|watch|aaa|x-)/.test(lista) ? `${lista}|all|` : `${lista}|${t}|${unw}`);
+  const claveDe = (lista, t, unw) => (/^(pop|plat|cine|watch|aaa|x-)/.test(lista) ? `${lista}|all|` : `${lista}|${t}|${unw}`);
   const claveCat = () => `cat|${JSON.stringify({ ...S.v, lista: 'cat' })}`;
   const clave = () => (S.v.lista === 'cat' ? claveCat() : claveDe(S.v.lista, S.v.t, S.v.unw));
   const deAzar = (k) => /^(foryou|gems|x-porque|x-gen|x-temp)/.test(k);   // cada cálculo da otra selección: la nueva sale la próxima vez
@@ -598,7 +613,8 @@
     if (id === 'foryou') return deT((await forYou(90, t)).items);
     if (id === 'watch') return deT(await trending('top_watchlisted', 80));
     if (id === 'aaa') return (await Promise.all(ty.map(aaaItems))).flat().sort((a, b) => (b.year || 0) - (a.year || 0));
-    if (id.startsWith('pop-')) return mezcla(await Promise.all(ty.map(async (k) => popular(k, 60, await jwPopular(k, 60, id.slice(4))))));
+    if (id.startsWith('pop-')) return mezcla(await Promise.all(ty.map(async (k) => popular(k, 60, await jwPopular(k, 60)))));
+    if (id.startsWith('cine-')) return cartelera(id.slice(5));
     if (id.startsWith('plat-')) return mezcla(await Promise.all(ty.map(async (k) => popular(k, 60, await jwPlat(id.slice(5), k)))));
     if (id === 'added') return (await Promise.all(ty.map((k) => principales(k, `${u}&sort=addedAt:desc`, 90)))).flat().filter((x) => x.type === 'show' || cine(x)).sort(ORDEN['addedAt:desc']);
     if (id === 'new') return (await Promise.all(ty.map((k) => principales(k, `${u}&year>>=${YEAR - 1}&audienceRating>>=6.3&sort=originallyAvailableAt:desc`, 90)))).flat().sort(ORDEN['originallyAvailableAt:desc']);
@@ -616,7 +632,7 @@
       const ya = new Set([...T.seen, ...T.shows].map((x) => x.guid)), sem = uniq(rec).slice(0, 8), sims = await Promise.all(sem.map(parecidas)), out = [];
       sem.forEach((b, i) => {
         if (out.length > 1) return;
-        const l = uniq(sims[i].items).filter((x) => !x.seen && !x.part && !ya.has(x.guid) && !S.nope.has(x.guid)).slice(0, 30);
+        const l = uniq(sims[i].items).filter((x) => !x.seen && !x.part && !ya.has(x.guid) && !S.nope.has(x.guid) && !FAV.has(x.guid)).slice(0, 30);
         if (l.length < 5) return;
         l.forEach((x) => ya.add(x.guid));                       // lo de una fila no se repite en la otra
         l.n = `Porque ${b.type === 'show' && !b.seen ? 'ves' : 'has visto'} «${b.title}»`; out.push(l);
@@ -633,7 +649,7 @@
       const sec = mayor('movie', s.id), f = sec && (await genresOf(sec)).find((x) => x.name === g);
       return f ? pide(s.id, `/library/sections/${sec.key}/all?type=1&unwatched=1&audienceRating>>=6.8&audienceRating<<=9.3&genre=${f.id}&sort=random`, 60, 8000) : { items: [] };
     }));
-    const l = uniq(rs.flatMap((r) => r.items)).filter((x) => !x.seen && !x.part && !ya.has(x.guid)).map((x) => ({ ...x, sc: affinity(T, x).v + Math.random() * 0.8 })).sort((a, b) => b.sc - a.sc).slice(0, 40);
+    const l = uniq(rs.flatMap((r) => r.items)).filter((x) => !x.seen && !x.part && !ya.has(x.guid) && !FAV.has(x.guid)).map((x) => ({ ...x, sc: affinity(T, x).v + Math.random() * 0.8 })).sort((a, b) => b.sc - a.sc).slice(0, 40);
     l.n = `${g} para ti`; l.go = { lista: 'cat', t: 'movie', g };
     return l;
   }
@@ -664,6 +680,7 @@
   const enAnio = (x, a) => !a || (a[0] === 'd' ? Math.floor((x.year || 0) / 10) * 10 === +a.slice(1) : x.year === +a.slice(1));
   function pasa(x) {
     const v = S.v, sec = v.sec && SECS.find((s) => secId(s) === v.sec);
+    if (x.falta) return v.t !== 'show' && !conFiltros();          // de lo que no está en Plex no se sabe género, nota ni duración
     return (v.t === 'all' || x.type === v.t) && (!v.unw || !x.seen) && (!v.min || !x.dur || x.dur <= v.min * 6e4) && (!v.g || x.genres.includes(v.g))
       && (!v.nota || (x.ar || 0) >= +v.nota) && enAnio(x, v.anio) && (!sec || [x, ...(x.vers || [])].some((o) => o.sid === sec.sid && o.sec === sec.title));
   }
@@ -749,7 +766,7 @@
   function renderVer(nueva = false) {
     const app = $('#app'), v = S.v, x = v.lista.startsWith('x-');
     app.classList.remove('anim');
-    app.innerHTML = `<div id="ver"><div class="lcab"><button class="rbtn big" data-act="atras" aria-label="Volver">${ico('back')}</button><div><h2>${esc((x && (PUESTA.get(clave()) || guardada(clave()))?.n) || S.tit || TIT[v.lista] || '')}</h2><small id="verQ"></small></div></div>
+    app.innerHTML = `<div id="ver"><div class="lcab"><button class="rbtn big" data-act="atras" aria-label="Volver">${ico('back')}</button><div><h2>${titulo(v.lista, (x && (PUESTA.get(clave()) || guardada(clave()))?.n) || S.tit || TIT[v.lista] || '')}</h2><small id="verQ"></small></div></div>
         ${x ? '' : tipos()}
         <div id="filt" class="sels"></div>
         <div class="cuenta"><b id="verN">Cargando…</b><button class="pill lime" data-act="elige">${ico('dice')}Elige por mí</button></div>
@@ -775,8 +792,9 @@
   ];
   const descubre = () => [
     ...(conFiltros() ? [['cat', 'En todo tu catálogo']] : []),
-    ['pop-es', TIT['pop-es'], 'Lo más buscado estos días en JustWatch'], ['watch', TIT.watch, 'Lo que más gente se apunta esta semana'], ['pop-us', TIT['pop-us'], 'Lo más buscado allí estos días'],
-    ...PLATS.map(([k]) => [`plat-${k}`, TIT[`plat-${k}`]]),
+    ...['es', 'us'].map((p) => [`cine-${p}`, TIT[`cine-${p}`]]),
+    ['pop-es', TIT['pop-es'], 'Lo más buscado estos días en JustWatch'], ['watch', TIT.watch, 'Lo que más gente se apunta esta semana'],
+    ...PLATS.filter(([k]) => k !== 'prv').map(([k]) => [`plat-${k}`, TIT[`plat-${k}`]]),   // casi todo lo de Prime sale ya en las demás; su lista está en los portales
     ['aaa', 'AAA', QUE.aaa],
   ];
   let filGen = 0, ioF = null, FD = [];
@@ -784,7 +802,6 @@
   const guardaSitio = () => { if ($('#filas')) SITIO[S.view] = { y: scrollY, r: Object.fromEntries($$('#app .frail').map((e) => [e.parentElement.id, e.scrollLeft])) }; };
   const ponSitio = () => { const p = SITIO[S.view]; if (!p) return; for (const id in p.r) { const e = document.getElementById(id)?.querySelector('.frail'); if (e && p.r[id]) e.scrollLeft = p.r[id]; } scrollTo(0, p.y); };
   const claveF = (d) => (d.lista === 'cat' ? claveCat() : claveDe(d.lista, d.t, S.v.unw));
-  const PORTAL = { nfx: 'NETFLIX', mxx: 'HBO Max', prv: 'prime video', dnp: 'Disney+', mp9: 'Movistar Plus+', atp: 'Apple TV', sst: 'SkyShowtime', fil: 'FILMIN' };
   function renderFilas(nueva = false) {
     const app = $('#app'), en = app.dataset.en === S.view && !!$('#filas') && !!$('#filas .card');
     if (en) guardaSitio();                                       // repintado de la misma pantalla: que nada se mueva
@@ -793,7 +810,7 @@
       : `<div class="bfila"><label class="busca">${ico('search')}<input id="q" type="search" placeholder="Buscar película o serie" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Buscar película o serie"></label><button class="rbtn big dado" data-act="elige" aria-label="Elige por mí" title="Elige por mí">${ico('dice')}</button></div>
         <div id="sres" class="sres" hidden></div>
         <div id="ver">${tipos()}
-          <div class="portales" role="group" aria-label="Listas por portal"><button class="portal todo" data-lista="cat">Todo tu catálogo</button>${PLATS.map(([k, n]) => `<button class="portal p-${k}" data-lista="plat-${k}" aria-label="${n}">${PORTAL[k]}</button>`).join('')}</div>
+          <div class="portales" role="group" aria-label="Listas por portal"><button class="portal todo" data-lista="cat">Todo tu catálogo</button>${PLATS.map(([k, n]) => `<button class="portal p-${k}" data-lista="plat-${k}" aria-label="${n}"><img src="logos/${k}.svg" alt=""></button>`).join('')}</div>
           <div id="filt" class="sels"></div><div id="filas"></div></div>`;
     if (S.view === 'inicio') sigue(); else { filtros(); cargaGeneros().catch(() => {}); }
     pintaFilas(nueva);
@@ -816,10 +833,10 @@
   }
   // null: ya se sabe que con estos filtros no hay nada
   function filaHtml(d) {
-    const g = PUESTA.get(claveF(d)), l = g?.l.filter((x) => pasa(x) && !S.nope.has(x.guid));
+    const g = PUESTA.get(claveF(d)), l = g?.l.filter((x) => entra(x, d.lista));
     if (g && !l.length) return null;
     const puesto = /^(pop|plat)-/.test(d.lista) && S.v.t !== 'all', sub = d.lista === 'cat' && g ? `${num(g.tot)} con estos filtros` : d.s;
-    return `<div class="fh"><button data-fila="${d.id}"><h2>${esc(g?.n || d.n)}</h2>${ico('sigue')}</button>${d.lista === 'foryou' ? `<button class="pill" data-act="elige">${ico('dice')}Elige por mí</button>` : ''}${sub ? `<p>${esc(sub)}</p>` : ''}</div>
+    return `<div class="fh"><button data-fila="${d.id}"><h2>${titulo(d.lista, g?.n || d.n)}</h2>${ico('sigue')}</button>${d.lista === 'foryou' ? `<button class="pill" data-act="elige">${ico('dice')}Elige por mí</button>` : ''}${sub ? `<p>${esc(sub)}</p>` : ''}</div>
       <div class="frail">${g ? l.slice(0, 24).map((x) => card(x, puesto ? x.rank : 0)).join('') : '<span class="skel sk-p"></span>'.repeat(8)}</div>`;
   }
   async function cargaF(d, gen, nueva) {
@@ -881,7 +898,7 @@
       io?.disconnect(); io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) mas(L); }, { rootMargin: '900px' });
       io.observe($('#verS'));
     };
-    const antes = g ? (cat ? g.l.filter((x) => pasa(x) && !S.nope.has(x.guid)) : ordena(g.l.filter((x) => pasa(x) && !S.nope.has(x.guid)))) : [];
+    const antes = g ? (cat ? g.l.filter((x) => entra(x)) : ordena(g.l.filter((x) => entra(x)))) : [];
     const t0 = Date.now(), hay = antes.length > 0;
     if (hay) {
       $('#verG').innerHTML = '';
@@ -903,7 +920,7 @@
         const ficha = listaDe(v.lista, v.t, v.unw), todo = await ficha.p; if (!vivo()) return;
         if (hay && ficha.medias) { $('#verM').textContent = 'Es lo último guardado: ahora no llego a Plex.'; return; }
         if (hay && alAzar()) { alDia(); return; }
-        const l = ordena(todo.filter(pasa));
+        const l = ordena(todo.filter((x) => entra(x)));
         if (hay && firma(l) === firma(antes)) return;
         if (hay && (corta || !libre(t0))) {                      // lo que falta va detrás, sin tocar lo que ya está puesto
           const ya = new Set(antes.map((x) => x.guid)); L.items = [...antes, ...l.filter((x) => !ya.has(x.guid))]; L.done = L.n >= L.items.length;
@@ -977,6 +994,9 @@
     el.querySelectorAll('[data-wg]').forEach((a) => ponWatch(a, a.dataset.wg));
   }
 
+  // en lo que se te recomienda no sale lo que ya tienes en favoritos: eso está en «De tu lista»
+  const PARA_TI = /^(foryou|x-porque|x-gen)/;
+  const entra = (x, lista = S.v.lista) => pasa(x) && !S.nope.has(x.guid) && !(PARA_TI.test(lista) && FAV.has(x.guid));
   // ---------- «Elige por mí»: una de las que cumplen los filtros, la que más pega con tus gustos ----------
   let surPick = null, surLast = [], surGen = 0;
   async function elige() {
@@ -989,7 +1009,7 @@
       if (S.v.lista === 'cat' || !S.v.lista) {
         const src = await fuentes('random', `${S.v.nota ? '' : '&audienceRating>>=7'}&audienceRating<<=9.3${S.v.anio ? '' : '&year>>=1970'}`);
         c = (await Promise.all(src.map((s) => fetchList(s.sid, s.path, 60).catch(() => ({ items: [] }))))).flatMap((r) => r.items).filter(pasa);
-      } else c = ((PUESTA.get(clave()) || guardada(clave()))?.l || await listaDe(S.v.lista, S.v.t, S.v.unw).p).filter(pasa);
+      } else c = ((PUESTA.get(clave()) || guardada(clave()))?.l || await listaDe(S.v.lista, S.v.t, S.v.unw).p).filter((x) => entra(x) && !x.falta);
       c = uniq2(c).filter((x) => !S.nope.has(x.guid));
       const T = await Promise.race([taste().catch(() => null), new Promise((r) => setTimeout(r, 4000, null))]);
       const nuevas = c.filter((x) => !surLast.includes(x.guid)), list = nuevas.length ? nuevas : c;
@@ -1383,7 +1403,7 @@
       const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-vt],[data-fila],[data-lista]');
       if (!t) return;
       const d = t.dataset;
-      if (d.act) return act(t, d);
+      if (d.act) { if (t.closest('a.falta')) e.preventDefault(); return act(t, d); }
       if (d.view) return setView(d.view);
       if (d.lista) return abre({ lista: d.lista });
       if (d.fila) {
