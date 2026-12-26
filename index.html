@@ -26,39 +26,22 @@
 
   <header class="top">
     <div class="ttl">
-      <h1>MiVID</h1>
+      <h1>Mi<em>VID</em></h1>
       <p id="sub">Tu videoteca de Plex</p>
     </div>
     <div class="tools">
       <span class="macpill" title="Servidores de Plex"><img src="icon.svg" alt=""><span id="srvName">Plex</span><i class="dot" id="srvDot"></i></span>
       <button id="fondoBtn" class="rbtn big" aria-label="Cambiar el fondo"><i class="cine-chip" aria-hidden="true"></i></button>
-      <button id="searchBtn" class="rbtn big" aria-label="Buscar" title="Buscar (/)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-      </button>
       <button id="refresh" class="rbtn big" aria-label="Actualizar" title="Actualizar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
       </button>
     </div>
   </header>
 
-  <nav class="nav" aria-label="Secciones">
-    <div class="seg" role="tablist">
-      <button role="tab" data-view="inicio" class="on">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Inicio
-      </button>
-      <button role="tab" data-view="movie">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg>Películas
-      </button>
-      <button role="tab" data-view="show">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M8.5 21h7M9 2.5l3 3.5 3-3.5"/></svg>Series
-      </button>
-      <button role="tab" data-view="fav" aria-label="Favoritos">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span class="lbl">Favoritos</span>
-      </button>
-      <button role="tab" data-view="seen" aria-label="Vistas">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg><span class="lbl">Vistas</span>
-      </button>
-    </div>
+  <nav class="nav" id="nav" role="tablist" aria-label="Secciones">
+    <button role="tab" data-view="ver" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Qué ver</span></button>
+    <button role="tab" data-view="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span>Mi lista</span></button>
+    <button role="tab" data-view="seen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg><span>Vistas</span></button>
   </nav>
 
   <main id="app" class="app" aria-live="polite"></main>
@@ -73,8 +56,8 @@
   <script src="fondo.js"></script>
   <script>FondoCine.app({ clave: 'mivid.fondo', inicial: 'hongkong', boton: '#fondoBtn', viejo: '.room' });</script>
   <script src="cristal.js"></script>
-  <script>Cristal.app({ botones: '.rbtn, .pill, .macpill, .chips:not(.uno) > .chip, .vers .chip, .fila > .chip, .qa, .mk, .tile .more:not(.link)', barras: '.seg, .chips.uno', lentes: '.cr-lente', brillo: true });
-    Cristal.viaja(document.querySelector('.seg'), 'button.on', 'button'); Cristal.barras({ sel: '.chips.uno', on: '.chip.on', op: '.chip' });</script>
+  <script>Cristal.app({ botones: '.rbtn, .pill, .macpill, .chips:not(.uno) > .chip, .vers .chip, .fila > .chip, .qa, .tile .more:not(.link), .sg-p', barras: '.nav, .chips.uno', lentes: '.cr-lente', brillo: true });
+    Cristal.viaja(document.querySelector('#nav'), 'button.on', 'button'); Cristal.barras({ sel: '.chips.uno', on: '.chip.on', op: '.chip' });</script>
   <script src="plex.js" defer></script>
   <script src="app.js" defer></script>
 </body>

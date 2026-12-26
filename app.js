@@ -35,11 +35,8 @@
   ];
 
   const S = {
-    view: store.get('view', 'inicio'),
-    sec: store.get('sec', {}),            // { movie: 'sid|key', show: 'sid|key' }
-    f: { genre: null, decade: null, year: null, sort: 'audienceRating:desc', unw: true, good: false, short: false, ...store.get('f', {}) },
+    view: { fav: 'fav', seen: 'seen' }[store.get('view', 'ver')] || 'ver',
     nope: new Set(store.get('nope', [])), // guids marcados «no me interesa»
-    sur: store.get('sur', null),          // género para «Sorpréndeme»
   };
   let SECS = [];
   let FAV = new Map((store.get('favs', []) || []).map((x) => [x.guid, x]));   // tu lista «Para ver» de Plex
@@ -47,7 +44,7 @@
   // Vistas que Plex no ha dejado apuntar (p. ej. servidor sin conexión): se recuerdan en este dispositivo
   const VIS = new Map((store.get('vistas', []) || []).map((x) => [x.guid, x]));
   const saveVis = () => store.set('vistas', [...VIS.values()]);
-  const GENRES = new Map(), DECADES = new Map();
+  const GENRES = new Map();
 
   // ---------- utilidades de Plex ----------
   const live = () => P.servers().filter((s) => s.uri);
@@ -83,6 +80,7 @@
       prog: show ? (leaf ? vleaf / leaf : 0) : (m.viewOffset && m.duration ? m.viewOffset / m.duration : 0),
       k4: (m.Media || []).some((x) => x.videoResolution === '4k') || /4k/i.test(m.librarySectionTitle || ''),
       q: calidad(m),
+      ts: m.titleSort || m.title || '', off: m.viewOffset || 0, gg: m.grandparentGuid,
       gp: m.grandparentRatingKey, gpTitle: m.grandparentTitle, gpThumb: m.grandparentThumb, epi: m.type === 'episode' ? (m.parentIndex != null && m.index != null ? `T${m.parentIndex} · E${m.index}` : m.title || '') : '',
     };
   }
@@ -109,7 +107,7 @@
     const mc = r.MediaContainer || {};
     // si la lista filtra u ordena por nota, la de Rotten Tomatoes la descoloca: esas copias fuera
     const porNota = /audienceRating/.test(path);
-    return { items: (mc.Metadata || []).filter((m) => !HIDE_SECTIONS.test(m.librarySectionTitle || '')).map((m) => it(m, sid)).filter((x) => !(porNota && x.rta)), total: mc.totalSize ?? mc.size ?? 0 };
+    return { items: (mc.Metadata || []).filter((m) => !HIDE_SECTIONS.test(m.librarySectionTitle || '')).map((m) => it(m, sid)).filter((x) => !(porNota && x.rta)), total: mc.totalSize ?? mc.size ?? 0, n: (mc.Metadata || []).length };
   }
   async function across(path, size = 40, servers = live()) {
     const rs = await Promise.all(servers.map((s) => fetchList(s.id, path, size).catch(() => ({ items: [] }))));
@@ -155,15 +153,6 @@
     }
     return GENRES.get(id);
   }
-  async function decadesOf(sec) {
-    const id = secId(sec);
-    if (!DECADES.has(id)) {
-      const r = await P.api(sec.sid, `/library/sections/${sec.key}/decade`).catch(() => null);
-      DECADES.set(id, (r?.MediaContainer?.Directory || []).map((d) => Number(d.key)).filter((d) => d >= 1900).sort((a, b) => b - a));
-    }
-    return DECADES.get(id);
-  }
-
   // ---------- piezas de interfaz ----------
   const I = {
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
@@ -209,82 +198,6 @@
   const fill = (id, html, sub) => { const el = document.getElementById(id); if (!el) return; const body = el.querySelector('.body'); if (body) body.innerHTML = html; if (sub != null) { const sm = el.querySelector('h3 small'); if (sm) sm.textContent = glue(sub); } };
   const hideTile = (id) => document.getElementById(id)?.remove();
 
-  // ---------- portada ----------
-  let homeGen = 0;
-  async function renderHome() {
-    const gen = ++homeGen;
-    const app = $('#app');
-    const more = (go) => `<button class="more" data-go="${go}">Ver más</button>`;
-    app.innerHTML = `<section class="bento">
-      ${tile('t-deck', 'w4 rowt', 'Seguir viendo', 'Lo que tienes empezado', '', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-fav', 'w4 rowt', 'Tus favoritos', 'Tu lista «Para ver» de Plex', '<button class="more" data-view="fav">Ver todos</button>', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-added', 'w4 rowt', 'Recién añadidas', 'Lo último que ha llegado a las bibliotecas', more('movie|addedAt:desc'), `<div class="body">${skRail()}</div>`)}
-      ${tile('t-popm', 'w4 rowt', popTitle('movie'), popSub('movie'), '', `${popChips('movie')}<div class="body">${skRail()}</div>`)}
-      ${tile('t-pops', 'w4 rowt', popTitle('show'), popSub('show'), '', `${popChips('show')}<div class="body">${skRail()}</div>`)}
-      ${tile('t-plat', 'w4 rowt', 'Lo más visto en…', platSub(), '', `${platChips()}<div class="body">${skRail()}</div>`)}
-      ${tile('t-foryou', 'w4 rowt', 'Para ti', 'Según lo que has visto, tus favoritos y lo que descartas', '', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-sur', 'w4 surprise', 'Sorpréndeme', 'Una película sin ver, elegida según tus gustos', '', '<div class="body" style="display:contents"></div>')}
-      ${tile('t-watch', 'w4 rowt', 'Lo más guardado para ver', 'Lo que más gente ha añadido a su lista esta semana', '', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-new', 'w4 rowt', 'Estrenos sin ver', `Películas de ${YEAR - 1} y ${YEAR} con nota de 6,3 o más`, more('movie|originallyAvailableAt:desc|new'), `<div class="body">${skRail()}</div>`)}
-      ${tile('t-gems', 'w4 rowt', 'Joyas sin ver', 'Películas con 7,8 o más en IMDb, una selección distinta cada vez', more('movie|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
-      ${tile('t-series', 'w4 rowt', 'Series para engancharte', 'Con 8 o más de nota y sin empezar', more('show|audienceRating:desc|good'), `<div class="body">${skRail()}</div>`)}
-      ${tile('t-stats', 'w4 stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}
-      ${tile('t-aaam', 'w4 rowt', 'Películas AAA', 'Cine erótico desde 1990', '<button class="more" data-act="aaaall" data-t="movie">Ver todo</button>', `<div class="body">${skRail()}</div>`)}
-      ${tile('t-aaas', 'w4 rowt', 'Series AAA', 'Series eróticas desde 1990', '<button class="more" data-act="aaaall" data-t="show">Ver todo</button>', `<div class="body">${skRail()}</div>`)}
-    </section>`;
-    app.classList.add('anim');
-    const ok = () => gen === homeGen && S.view === 'inicio';
-    const run = (id, fn) => fn().catch((e) => { if (ok()) fill(id, `<p class="empty">No se pudo cargar: ${esc(e.message)}</p>`); });
-
-    run('t-deck', async () => {
-      const rs = await Promise.all(live().map((s) => fetchList(s.id, '/library/onDeck', 20).catch(() => ({ items: [] }))));
-      const list = rs.flatMap((r) => r.items).sort((a, b) => b.lv - a.lv);
-      if (!ok()) return; if (!list.length) return hideTile('t-deck');
-      fill('t-deck', rail(list));
-    });
-    run('t-fav', async () => {
-      const { avail, missing } = await favorites();
-      if (!ok()) return;
-      if (!avail.length && !missing.length) return hideTile('t-fav');
-      fill('t-fav', avail.length ? rail(avail.slice(0, 30)) : '<p class="empty">Ninguno de tus favoritos está todavía en tus bibliotecas.</p>',
-        `${avail.length} en tus bibliotecas${missing.length ? ` · ${missing.length} aún no están` : ''}`);
-    });
-    renderPop('movie'); renderPop('show');
-    renderPlat();
-    run('t-watch', async () => {
-      const list = await trending('top_watchlisted', 24);
-      if (!ok()) return; if (!list.length) return hideTile('t-watch');
-      fill('t-watch', rail(list));
-    });
-    run('t-foryou', async () => {
-      const { items } = await forYou();
-      if (!ok()) return;
-      fill('t-foryou', rail(items.slice(0, 30)));
-    });
-    run('t-stats', async () => { const h = await statsHtml(); if (ok()) fill('t-stats', h); });
-    surprise();
-    run('t-new', async () => {
-      const list = await across(`/library/all?type=1&unwatched=1&year>>=${YEAR - 1}&audienceRating>>=6.3&sort=originallyAvailableAt:desc`, 40);
-      list.sort((a, b) => (b.oaa || '').localeCompare(a.oaa || ''));
-      if (ok()) fill('t-new', rail(fresh(list, 30)));
-    });
-    run('t-gems', async () => {
-      const list = await across(`/library/all?type=1&unwatched=1&audienceRating>>=7.8&audienceRating<<=9.3&year<<=${YEAR - 2}&sort=random`, 70);
-      if (ok()) fill('t-gems', rail(fresh(list.filter(cine), 30).sort(byRating)));
-    });
-    run('t-series', async () => {
-      const list = await across('/library/all?type=2&unwatched=1&audienceRating>>=8&audienceRating<<=9.3&year>>=2008&sort=random', 40);
-      if (ok()) fill('t-series', rail(fresh(list.filter((x) => !x.part), 30).sort(byRating)));
-    });
-    run('t-aaam', () => renderAAA('movie', 't-aaam', ok));
-    run('t-aaas', () => renderAAA('show', 't-aaas', ok));
-    run('t-added', async () => {
-      const list = await across('/library/all?type=1&unwatched=1&sort=addedAt:desc', 90);
-      list.sort((a, b) => b.added - a.added);
-      if (ok()) fill('t-added', rail(fresh(list.filter(cine), 30)));
-    });
-  }
-
   // Películas y Series AAA: selección revisada a mano (data/aaa.json, identificadores de Plex); las etiquetas de Plex no sirven para esto
   let aaaList = null;
   async function aaaItems(type) {
@@ -294,42 +207,6 @@
     const rs = await Promise.all(trozos.map((t) => across(`/library/all?type=${type === 'show' ? 2 : 1}&guid=${encodeURIComponent(t)}`, 300)));
     return uniq(rs.flat()).filter((x) => !S.nope.has(x.guid)).sort((a, b) => (b.year || 0) - (a.year || 0));
   }
-  async function renderAAA(type, id, ok) {
-    const list = await aaaItems(type);
-    if (!ok()) return; if (!list.length) return hideTile(id);
-    const n = list.length, uno = n === 1;
-    fill(id, rail(list), type === 'show' ? `${n} ${uno ? 'serie erótica' : 'series eróticas'} desde 1990` : `${n} ${uno ? 'película erótica' : 'películas eróticas'} desde 1990`);
-  }
-
-  // «Ver todo»: la selección AAA a pantalla completa
-  let aaaGen = 0, AAAL = [];
-  S.aaa = { t: 'movie', sort: 'year', unw: false };
-  async function renderAAAll() {
-    const gen = ++aaaGen; AAAL = [];
-    $('#app').innerHTML = `<section class="tile filters"><div class="fila"><button class="chip" data-view="inicio">‹ Volver</button><div class="chips uno" id="aaaT" data-barra="aaat"></div><span id="aaaU"></span></div><div class="frow"><b>Orden</b><div class="chips uno" id="aaaS" data-barra="aaas"></div></div></section>
-      <section class="tile list-tile"><div class="th"><h3><span id="aaaH"></span><small id="aaaC">Cargando…</small></h3></div><div class="grid" id="aaaG"></div></section>`;
-    $('#app').classList.remove('anim');
-    paintAAA(false);
-    try {
-      const l = await aaaItems(S.aaa.t);
-      if (gen !== aaaGen || S.view !== 'aaa') return;
-      AAAL = l; paintAAA(true);
-    } catch (e) { if (gen === aaaGen && $('#aaaC')) $('#aaaC').textContent = `No se pudo cargar: ${e.message}`; }
-  }
-  function paintAAA(listo) {
-    if (!$('#aaaG')) return;
-    const v = S.aaa, chip = (on, k, val, l) => `<button class="chip${on ? ' on' : ''}" data-act="aaa" data-k="${k}" data-v="${val}" aria-pressed="${on}">${l}</button>`;
-    $('#aaaH').textContent = v.t === 'show' ? 'Series AAA' : 'Películas AAA';
-    $('#aaaU').outerHTML = chip(v.unw, 'unw', '1', 'Sin ver').replace('<button', '<button id="aaaU"');
-    $('#aaaT').innerHTML = chip(v.t === 'movie', 't', 'movie', 'Películas') + chip(v.t === 'show', 't', 'show', 'Series');
-    $('#aaaS').innerHTML = [['year', 'Más nuevas'], ['ar', 'Mejor valoradas'], ['title', 'Título']].map(([k, l]) => chip(v.sort === k, 'sort', k, l)).join('');
-    if (!listo) return;
-    const l = AAAL.filter((x) => !v.unw || !x.seen);
-    l.sort(v.sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'es') : v.sort === 'ar' ? byRating : (a, b) => (b.year || 0) - (a.year || 0));
-    $('#aaaG').innerHTML = l.length ? l.map((x) => card(x)).join('') : '<p class="empty">Nada por aquí con este filtro.</p>';
-    $('#aaaC').textContent = `${num(l.length)} ${l.length === 1 ? 'título' : 'títulos'}${v.unw ? ' sin ver' : ''}`;
-  }
-
   // Lo más popular en España según JustWatch (lo que más se consulta esta semana), cruzado con tus bibliotecas.
   // JustWatch da los ids de IMDb/TMDB; Plex los traduce a su identificador y con él se busca en tus servidores.
   const JW_Q = 'query GetPopularTitles($country: Country!, $first: Int!, $filter: TitleFilter, $language: Language!) { popularTitles(country: $country, first: $first, filter: $filter) { edges { node { content(country: $country, language: $language) { title originalReleaseYear externalIds { imdbId tmdbId } } } } } }';
@@ -364,51 +241,6 @@
       platData = { at: Date.now(), d: (await r.json()).plat || {} };
     }
     return platData.d[p]?.[type] || [];
-  }
-  const platSel = () => { const s = store.get('plat', null) || {}; return { p: PLATS.some((x) => x[0] === s.p) ? s.p : 'nfx', t: s.t === 'show' ? 'show' : 'movie' }; };
-  const platSub = () => 'Ranking de JustWatch en España · solo lo que está en tus bibliotecas';
-  function platChips() {
-    const s = platSel(), chip = (on, k, v, l) => `<button class="chip${on ? ' on' : ''}" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
-    return `<div class="platf"><div class="chips uno" data-barra="platt">${chip(s.t === 'movie', 'platt', 'movie', 'Películas')}${chip(s.t === 'show', 'platt', 'show', 'Series')}</div>
-      <div class="chips uno" data-barra="plat">${PLATS.map(([k, l]) => chip(s.p === k, 'plat', k, l)).join('')}</div></div>`;
-  }
-  async function renderPlat() {
-    const gen = ++platGen, s = platSel(), name = PLATS.find((x) => x[0] === s.p)[1];
-    const ok = () => gen === platGen && document.getElementById('t-plat');
-    fill('t-plat', skRail());
-    try {
-      const list = await popular(s.t, 30, await jwPlat(s.p, s.t));
-      if (ok()) fill('t-plat', list.length ? rail(list, true) : `<p class="empty">Ninguna de las ${s.t === 'show' ? 'series' : 'películas'} más vistas en ${name} está ahora en tus bibliotecas.</p>`);
-    } catch (e) { if (ok()) fill('t-plat', `<p class="empty">No se pudo cargar: ${esc(e.message)}</p>`); }
-  }
-  function setPlat(t, ch) {
-    store.set('plat', { ...platSel(), ...ch });
-    for (const b of t.parentElement.children) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }
-    t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-    renderPlat();
-  }
-  // filas «más populares»: España o EE. UU., cada una con su elección guardada
-  const PAISES = [['es', 'España'], ['us', 'EE. UU.']];
-  const popPais = (type) => ((store.get('popr', null) || {})[type] === 'us' ? 'us' : 'es');
-  const popTitle = (type) => `${type === 'show' ? 'Series' : 'Películas'} más populares en ${PAISES.find((p) => p[0] === popPais(type))[1]}`;
-  const popSub = () => 'Lo más buscado en JustWatch estos días · solo lo que está en tus bibliotecas';
-  const popChips = (type) => `<div class="platf"><div class="chips uno" data-barra="popr-${type}">${PAISES.map(([k, l]) => `<button class="chip${popPais(type) === k ? ' on' : ''}" data-popr="${type}:${k}" aria-pressed="${popPais(type) === k}">${l}</button>`).join('')}</div></div>`;
-  const popGen = { movie: 0, show: 0 };
-  async function renderPop(type) {
-    const id = type === 'show' ? 't-pops' : 't-popm', gen = ++popGen[type], pais = popPais(type);
-    const ok = () => gen === popGen[type] && document.getElementById(id);
-    fill(id, skRail());
-    try {
-      const list = await popular(type, 30, await jwPopular(type, 60, pais));
-      if (ok()) fill(id, list.length ? rail(list, true) : '<p class="empty">Ninguna de las más populares está ahora en tus bibliotecas.</p>');
-    } catch (e) { if (ok()) fill(id, `<p class="empty">No se pudo cargar: ${esc(e.message)}</p>`); }
-  }
-  function setPop(t, type, pais) {
-    store.set('popr', { ...(store.get('popr', null) || {}), [type]: pais });
-    for (const b of t.parentElement.children) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }
-    const h = document.getElementById(type === 'show' ? 't-pops' : 't-popm')?.querySelector('h3');
-    if (h) h.firstChild.textContent = popTitle(type);
-    renderPop(type);
   }
   async function popular(type, n, from) {
     const list = from || await jwPopular(type, 60);
@@ -572,11 +404,11 @@
     }
     return out;
   }
-  async function forYou() {
+  async function forYou(cuantas = 30) {
     const [T, because] = await Promise.all([taste(), recentWatched()]);
     if (!T.seen.length && !T.shows.length) {
       const list = await across('/library/all?type=1&unwatched=1&audienceRating>>=7.5&audienceRating<<=9.3&sort=random', 40);
-      return { items: fresh(list, 30).sort(byRating), because: [] };
+      return { items: fresh(list, cuantas).sort(byRating), because: [] };
     }
     // de qué partir: lo último que has visto y, para no encasillarse, algunas más antiguas al azar
     const old = T.seen.slice(10).map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).slice(0, 6).map((r) => r[1]);
@@ -606,7 +438,7 @@
       const a = affinity(T, x), m = sim.get(x.guid);
       return { ...x, sc: a.v + (m ? 1.5 * Math.min(1.6, m.v) : 0) + (FAV.has(x.guid) ? 0.3 : 0), seed: m?.seed || '', why: m && m.top > 0.55 ? `Como «${m.seed}»` : a.why || (m ? `Como «${m.seed}»` : '') };
     }).sort((a, b) => b.sc - a.sc);
-    return { items: variety(items, 30), because };
+    return { items: variety(items, cuantas), because };
   }
 
   // ---------- vistas ----------
@@ -616,8 +448,10 @@
   async function renderSeen() {
     const gen = ++seenGen, app = $('#app');
     S.sv = { ...S.sv, q: '', g: '', n: 120 };
-    app.innerHTML = `<section class="tile filters"><div class="sbox vq">${ico('search')}<input id="vq" type="search" placeholder="Buscar entre tus vistas" autocomplete="off" enterkeyhint="search"></div><div class="frow"><b>Orden</b><div class="chips uno" id="svSort" data-barra="svsort"></div></div><div class="frow"><b>Género</b><div class="chips uno" id="svGen" data-barra="svgen"></div></div></section>
-      <section class="tile list-tile"><div class="th"><h3>Películas vistas<small id="svCount">Cargando…</small></h3></div><div class="grid" id="svGrid"></div><div class="loadmore" id="svMore"></div></section>`;
+    app.innerHTML = `<section class="tile filters"><div class="sbox vq">${ico('search')}<input id="vq" type="search" placeholder="Buscar entre tus vistas" autocomplete="off" enterkeyhint="search"></div><div class="sels" id="svSel"></div></section>
+      <section class="tile list-tile"><div class="th"><h3>Películas vistas<small id="svCount">Cargando…</small></h3></div><div class="grid" id="svGrid"></div><div class="loadmore" id="svMore"></div></section>
+      ${tile('t-stats', 'stats', 'Tu videoteca', '', '', '<div class="body"><div class="skel"></div></div>')}`;
+    statsHtml().then((h) => { if (gen === seenGen) fill('t-stats', h); }).catch(() => hideTile('t-stats'));
     app.classList.remove('anim');
     try {
       const l = await seenMovies();
@@ -631,8 +465,9 @@
     const v = S.sv, cnt = new Map();
     SEENL.forEach((x) => x.genres.forEach((g) => cnt.set(g, (cnt.get(g) || 0) + 1)));
     const gens = [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 14);
-    $('#svSort').innerHTML = SEEN_SORT.map(([k, l]) => `<button class="chip${v.sort === k ? ' on' : ''}" data-svsort="${k}">${l}</button>`).join('');
-    $('#svGen').innerHTML = `<button class="chip${v.g ? '' : ' on'}" data-svg="">Todos</button>` + gens.map(([g, n]) => `<button class="chip${v.g === g ? ' on' : ''}" data-svg="${esc(g)}">${esc(g)} <small>${n}</small></button>`).join('');
+    const foco = document.activeElement?.dataset?.sv;
+    $('#svSel').innerHTML = [['sort', 'Orden', SEEN_SORT, v.sort, v.sort !== 'lv'], ['g', 'Género', [['', 'Todos'], ...gens.map(([g, n]) => [g, `${g} (${n})`])], v.g, !!v.g]].map(([id, n, l, val, on]) => selec(id, n, l, val, on).replace('data-sel', 'data-sv')).join('');
+    if (foco) $(`[data-sv="${foco}"]`)?.focus({ preventScroll: true });
     const q = plain(v.q.trim());
     const l = SEENL.filter((x) => (!v.g || x.genres.includes(v.g)) && (!q || plain(`${x.title} ${x.year} ${x.dir.join(' ')} ${x.cast.join(' ')}`).includes(q)));
     l.sort(v.sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'es') : v.sort === 'ar' ? byRating : v.sort === 'year' ? (a, b) => (b.year || 0) - (a.year || 0) : (a, b) => b.lv - a.lv);
@@ -652,112 +487,245 @@
     const multi = new Set([...mv, ...sh].map((s) => s.sid)).size > 1;
     const libs = [...mv, ...sh].map((s) => `<div class="lib"><span>${esc(s.title)}${multi ? ` · ${esc(s.server)}` : ''}</span><b>${num(s.size)}</b><i><em style="width:${Math.max(2, Math.round(s.size / max * 100))}%"></em></i></div>`).join('');
     return `<div class="big">${num(tot(mv))}<span class="u">películas</span></div>
-      <div class="minis"><div class="mini"><small>Series</small><b>${num(tot(sh))}</b></div><button class="mini" data-view="seen"><small>Películas vistas</small><b>${num(seenM.reduce((a, b) => a + b, 0))}</b></button><div class="mini"><small>Series empezadas</small><b>${num(startedS.reduce((a, b) => a + b, 0))}</b></div></div>
+      <div class="minis"><div class="mini"><small>Series</small><b>${num(tot(sh))}</b></div><div class="mini"><small>Películas vistas</small><b>${num(seenM.reduce((a, b) => a + b, 0))}</b></div><div class="mini"><small>Series empezadas</small><b>${num(startedS.reduce((a, b) => a + b, 0))}</b></div></div>
       <div class="libs">${libs}</div>`;
   }
 
-  // ---------- sorpréndeme ----------
-  const SUR_GENRES = ['Comedia', 'Acción', 'Drama', 'Terror', 'Ciencia ficción', 'Animación', 'Suspense', 'Romance', 'Documental'];
-  let surPick = null, surLast = [];
-  async function surprise() {
-    const el = document.getElementById('t-sur'); if (!el) return;
-    const opts = `<div class="opts chips uno" data-barra="sur">${['', ...SUR_GENRES].map((g) => `<button class="chip${(S.sur || '') === g ? ' on' : ''}" data-sur="${esc(g)}">${g || 'Cualquiera'}</button>`).join('')}</div>`;
-    const body = el.querySelector('.body');
-    body.innerHTML = `${opts}<div class="pick"><span class="skel" style="min-height:138px;border-radius:12px"></span><div><p>Buscando…</p></div></div>`;
-    try {
-      const cands = [];
-      await Promise.all(live().map(async (s) => {
-        const sec = visibleSecs('movie').filter((x) => x.sid === s.id).sort((a, b) => b.size - a.size)[0];
-        if (!sec) return;
-        let g = '';
-        if (S.sur) { const gl = await genresOf(sec); const f = gl.find((x) => x.name === S.sur); if (!f) return; g = `&genre=${f.id}`; }
-        const r = await fetchList(s.id, `/library/sections/${sec.key}/all?type=1&unwatched=1&audienceRating>>=7&audienceRating<<=9.3&year>>=1970${g}&sort=random`, 60).catch(() => ({ items: [] }));
-        cands.push(...r.items);
-      }));
-      const T = await taste().catch(() => null);
-      const list = fresh(uniq(cands), 200).filter((c) => !surLast.includes(c.guid));
-      if (T) list.forEach((c) => { c.sc = affinity(T, c).v; });
-      const top = T ? list.sort((a, b) => b.sc - a.sc).slice(0, Math.max(6, Math.ceil(list.length / 4))) : list;
-      const x = top[Math.floor(Math.random() * top.length)] || fresh(cands, 1)[0];
-      if (x) surLast = [x.guid, ...surLast].slice(0, 25);
-      if (!document.getElementById('t-sur')) return;
-      surPick = x || null;
-      if (!x) { body.innerHTML = `${opts}<p class="empty">No encuentro nada con ese filtro.</p>`; return; }
-      const art = P.img(x.sid, x.art, 1280, 720);
-      let bg = el.querySelector('.bg');
-      if (!bg) { bg = document.createElement('div'); bg.className = 'bg'; el.prepend(bg); }
-      bg.style.backgroundImage = art ? `url("${art}")` : '';
-      body.innerHTML = `${opts}<div class="pick" data-guid="${esc(x.guid)}">${poster(x, 200, 300)}<div><h4>${esc(x.title)}</h4><p>${[x.year, x.ar ? `★ ${n1(x.ar)}` : '', x.dur ? mins(x.dur) : '', ...x.genres.slice(0, 2)].filter(Boolean).map((v) => `<span>${esc(v)}</span>`).join('&nbsp;· ')}</p></div></div>
-        <div class="acts sacts"><button class="pill lime" data-sid="${esc(x.sid)}" data-rk="${esc(x.rk)}">${ico('eye')}Ver ficha</button><button class="pill" data-act="sur">${ico('dice')}Otra</button><button class="pill" data-act="sursee">${ico('check')}Ya la he visto</button></div>`;
-    } catch (e) { body.innerHTML = `${opts}<p class="empty">No se pudo: ${esc(e.message)}</p>`; }
+  // ---------- qué ver: una sola pantalla con lo que tienes a medias, los filtros y los carteles ----------
+  const TIPOS = [['all', 'Todo'], ['movie', 'Películas'], ['show', 'Series']];
+  const LISTAS = [
+    ['Tu videoteca', [['cat', 'Todo el catálogo'], ['added', 'Recién añadidas']]],
+    ['Para elegir', [['foryou', 'Para ti'], ['new', 'Estrenos'], ['gems', 'Joyas'], ['watch', 'Las más guardadas']]],
+    ['Lo más popular', [['pop-es', 'En España'], ['pop-us', 'En EE. UU.']]],
+    ['Lo más visto en', PLATS.map(([k, n]) => [`plat-${k}`, n])],
+    ['Eróticas', [['aaa', 'AAA']]],
+  ];
+  const QUE = {
+    cat: '', added: 'Lo último que ha llegado a tus bibliotecas', foryou: 'Según lo que has visto, tus favoritos y lo que descartas', new: `De ${YEAR - 1} y ${YEAR}, con nota de 6,3 o más`,
+    gems: 'Películas con 7,8 o más y series con 8 o más, una selección distinta cada vez', watch: 'Lo que más gente ha añadido a su lista de Plex esta semana', pop: 'Lo más buscado en JustWatch estos días, si está en tus bibliotecas',
+    plat: 'Ranking de JustWatch en España, si está en tus bibliotecas', aaa: 'Cine y series eróticas desde 1990',
+  };
+  const VER0 = { t: 'all', lista: 'foryou', min: '', g: '', nota: '', sec: '', anio: '', sort: '', unw: '1' };
+  S.v = { ...VER0, ...store.get('ver', {}) };
+  if (!LISTAS.some(([, l]) => l.some(([k]) => k === S.v.lista))) S.v.lista = 'foryou';
+  const dos = () => (S.v.t === 'all' ? ['movie', 'show'] : [S.v.t]);
+  const mezcla = (ls) => { const o = []; for (let i = 0; ls.some((l) => i < l.length); i++) for (const l of ls) if (i < l.length) o.push(l[i]); return o; };
+  const ORDEN = {
+    'audienceRating:desc': (a, b) => byRating(a, b), 'addedAt:desc': (a, b) => b.added - a.added,
+    'originallyAvailableAt:desc': (a, b) => String(b.oaa || b.year || '').localeCompare(String(a.oaa || a.year || '')), titleSort: (a, b) => a.ts.localeCompare(b.ts, 'es'),
+  };
+  let verGen = 0, VL = null, io = null, abreMas = false;
+  const LC = new Map();   // listas ya pedidas (10 min): cambiar un filtro no vuelve a preguntar a Plex
+  function listaItems() {
+    const { lista, t, unw } = S.v, k = `${lista}|${t}|${unw}`, c = LC.get(k);
+    if (c && Date.now() - c.at < 10 * 60e3) return c.p;
+    const p = cargaLista(lista, t, unw).then((l) => uniq2(l).filter((x) => !S.nope.has(x.guid)));
+    LC.set(k, { at: Date.now(), p }); p.catch(() => LC.delete(k));
+    return p;
+  }
+  const uniq2 = (l) => { const ya = new Set(); return l.filter((x) => !ya.has(x.guid) && ya.add(x.guid)); };
+  async function cargaLista(id, t, unw) {
+    const ty = dos(), u = unw ? '&unwatched=1' : '', deT = (l) => l.filter((x) => t === 'all' || x.type === t);
+    if (id === 'foryou') return deT((await forYou(90)).items);
+    if (id === 'watch') return deT(await trending('top_watchlisted', 80));
+    if (id === 'aaa') return (await Promise.all(ty.map(aaaItems))).flat().sort((a, b) => (b.year || 0) - (a.year || 0));
+    if (id.startsWith('pop-')) return mezcla(await Promise.all(ty.map(async (k) => popular(k, 60, await jwPopular(k, 60, id.slice(4))))));
+    if (id.startsWith('plat-')) return mezcla(await Promise.all(ty.map(async (k) => popular(k, 60, await jwPlat(id.slice(5), k)))));
+    if (id === 'added') return (await Promise.all(ty.map((k) => across(`/library/all?type=${k === 'show' ? 2 : 1}${u}&sort=addedAt:desc`, 120)))).flat().filter((x) => x.type === 'show' || cine(x)).sort(ORDEN['addedAt:desc']);
+    if (id === 'new') return (await Promise.all(ty.map((k) => across(`/library/all?type=${k === 'show' ? 2 : 1}${u}&year>>=${YEAR - 1}&audienceRating>>=6.3&sort=originallyAvailableAt:desc`, 90)))).flat().sort(ORDEN['originallyAvailableAt:desc']);
+    if (id === 'gems') return mezcla(await Promise.all(ty.map(async (k) => (k === 'show'
+      ? (await across(`/library/all?type=2${u}&audienceRating>>=8&audienceRating<<=9.3&year>>=2008&sort=random`, 60)).filter((x) => !unw || !x.part)
+      : (await across(`/library/all?type=1${u}&audienceRating>>=7.8&audienceRating<<=9.3&year<<=${YEAR - 2}&sort=random`, 100)).filter(cine)).sort(byRating))));
+    return [];
+  }
+  const enAnio = (x, a) => !a || (a[0] === 'd' ? Math.floor((x.year || 0) / 10) * 10 === +a.slice(1) : x.year === +a.slice(1));
+  function pasa(x) {
+    const v = S.v, sec = v.sec && SECS.find((s) => secId(s) === v.sec);
+    return (v.t === 'all' || x.type === v.t) && (!v.unw || !x.seen) && (!v.min || !x.dur || x.dur <= v.min * 6e4) && (!v.g || x.genres.includes(v.g))
+      && (!v.nota || (x.ar || 0) >= +v.nota) && enAnio(x, v.anio) && (!sec || [x, ...(x.vers || [])].some((o) => o.sid === sec.sid && o.sec === sec.title));
+  }
+  // el catálogo entero llega por páginas de la biblioteca principal de cada servidor (o de la que elijas), ya mezcladas y en orden
+  const mayor = (type, sid) => visibleSecs(type).filter((x) => x.sid === sid).sort((a, b) => b.size - a.size)[0];
+  async function fuentes(sort, extra = '') {
+    const v = S.v, out = [];
+    for (const type of dos()) for (const s of live()) {
+      const sec = v.sec ? visibleSecs(type).find((x) => secId(x) === v.sec && x.sid === s.id) : mayor(type, s.id);
+      if (!sec) continue;
+      const q = [`type=${type === 'show' ? 2 : 1}`, `sort=${sort}`];
+      if (v.unw) q.push('unwatched=1');
+      if (v.g) { const f = (await genresOf(sec)).find((x) => x.name === v.g); if (!f) continue; q.push(`genre=${f.id}`); }
+      if (v.anio) q.push(`${v.anio[0] === 'd' ? 'decade' : 'year'}=${v.anio.slice(1)}`);
+      if (v.nota) q.push(`audienceRating>>=${v.nota}`);
+      if (v.min && type === 'movie') q.push(`duration<<=${v.min * 6e4}`);
+      if (sort === 'audienceRating:desc') {
+        q.push('audienceRating<<=9.4');                      // fuera notas infladas por cuatro votos
+        if (!v.anio) q.push(`year<<=${YEAR - 1}`);           // y los estrenos de este año, que aún no tienen nota fiable
+      }
+      out.push({ sid: s.id, path: `/library/sections/${sec.key}/all?${q.join('&')}${extra}`, buf: [], start: 0, total: 0, done: false });
+    }
+    return out;
+  }
+  async function masCat(L, n = 60) {
+    const out = [], cmp = ORDEN[L.sort];
+    for (let vueltas = 0; out.length < n; ) {
+      const vac = L.src.filter((s) => !s.buf.length && !s.done);
+      if (vac.length) {
+        if (++vueltas > 12) break;
+        await Promise.all(vac.map(async (s) => {
+          try {
+            const r = await fetchList(s.sid, s.path, 60, s.start);
+            s.total = r.total; s.start += r.n; if (!r.n || s.start >= s.total) s.done = true;
+            s.buf.push(...r.items.filter((x) => (!S.v.unw || !x.seen) && (!S.v.min || !x.dur || x.dur <= S.v.min * 6e4)));
+          } catch (e) { s.done = true; s.err = e; }
+        }));
+        if (L.gen !== verGen) return [];
+        if (L.src.every((s) => s.err)) throw L.src[0].err;
+        continue;
+      }
+      const c = L.src.filter((s) => s.buf.length); if (!c.length) break;
+      const s = cmp ? c.reduce((a, b) => (cmp(b.buf[0], a.buf[0]) < 0 ? b : a)) : c[L.ya.size % c.length], x = s.buf.shift();
+      if (!L.ya.has(x.guid)) { L.ya.add(x.guid); out.push(x); }
+    }
+    return out;
   }
 
-  // ---------- explorar (películas / series) ----------
-  let exGen = 0, exPage = { start: 0, total: 0, busy: false, done: false }, io = null;
-  function curSec(type) {
-    const list = visibleSecs(type);
-    return list.find((s) => secId(s) === S.sec[type]) || list.slice().sort((a, b) => b.size - a.size)[0];
+  // ---------- filtros: cuatro a la vista y el resto en «Más filtros» ----------
+  const opc = (l, v) => l.map(([k, t]) => (Array.isArray(t) ? `<optgroup label="${esc(k)}">${opc(t, v)}</optgroup>` : `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(t)}</option>`)).join('');
+  const selec = (id, n, l, v, on = !!v) => `<label class="sel${on ? ' on' : ''}"><span>${n}</span><select data-sel="${id}">${opc(l, v)}</select></label>`;
+  const NOTAS = [['', 'Todas'], ['6', '6 o más'], ['7', '7 o más'], ['8', '8 o más']];
+  const TIEMPOS = [['', 'Cualquiera'], ['90', 'Hasta 1 h 30'], ['105', 'Hasta 1 h 45'], ['120', 'Hasta 2 h'], ['150', 'Hasta 2 h 30']];
+  const ANIOS = [['', 'Todos'], ...Array.from({ length: Math.floor(YEAR / 10) - 191 }, (_, i) => {
+    const d = Math.floor(YEAR / 10) * 10 - i * 10;
+    return [`Años ${d >= 2000 ? d : String(d).slice(2)}`, [[`d${d}`, `Todos los ${d >= 2000 ? d : String(d).slice(2)}`], ...Array.from({ length: 10 }, (_, j) => d + 9 - j).filter((y) => y <= YEAR).map((y) => [`y${y}`, y])]];
+  })];
+  function filtros() {
+    const el = $('#filt'); if (!el) return;
+    const v = S.v, foco = document.activeElement?.dataset?.sel, gs = store.get('gens', {})[v.t] || [], libs = dos().flatMap((t) => visibleSecs(t));
+    if (v.g && !gs.includes(v.g)) gs.unshift(v.g);
+    const rank = /^(pop|plat)-/.test(v.lista), n = [v.sec, v.anio, v.sort, !v.unw].filter(Boolean).length;
+    el.innerHTML = `<div class="sels">${selec('lista', 'Lista', LISTAS, v.lista, true)}${selec('min', 'Tiempo', TIEMPOS, v.min)}${selec('g', 'Género', [['', 'Todos'], ...gs.map((g) => [g, g])], v.g)}${selec('nota', 'Nota', NOTAS, v.nota)}
+      ${abreMas ? `${selec('anio', 'Años', ANIOS, v.anio)}${selec('sort', 'Orden', [['', v.lista === 'cat' ? 'Mejor valoradas' : rank ? 'Por puesto' : 'El de la lista'], ...SORTS.filter(([k]) => v.lista !== 'cat' || k !== 'audienceRating:desc')], v.sort)}
+        ${selec('sec', 'Biblioteca', [['', 'Principales'], ...libs.map((s) => [secId(s), `${s.title} (${num(s.size)})`])], v.sec)}${selec('unw', 'Mostrar', [['1', 'Sin ver'], ['', 'También vistas']], v.unw, !v.unw)}` : ''}</div>
+      <div class="mas"><button class="txb" data-act="mas" aria-expanded="${abreMas}">${abreMas ? 'Menos filtros' : `Más filtros${n ? ` (${n})` : ''}`}</button>${v.min || v.g || v.nota || n ? '<button class="txb" data-act="limpia">Quitar filtros</button>' : ''}</div>`;
+    if (foco) $(`[data-sel="${foco}"]`)?.focus({ preventScroll: true });
   }
-  function exPath(sec, type) {
-    const f = S.f, q = [`type=${type === 'movie' ? 1 : 2}`];
-    if (f.sort) q.push(`sort=${f.sort}`);
-    if (f.unw) q.push('unwatched=1');
-    if (f.genre) q.push(`genre=${f.genre}`);
-    if (f.year) q.push(`year=${f.year}`); else if (f.decade) q.push(`decade=${f.decade}`);
-    if (f.good) q.push('audienceRating>>=7');
-    if (f.sort === 'audienceRating:desc') {
-      q.push('audienceRating<<=9.4');                       // fuera notas infladas por cuatro votos
-      if (!f.year && !f.decade) q.push(`year<<=${YEAR - 1}`); // y los estrenos de este año, que aún no tienen nota fiable
-    }
-    if (f.short && type === 'movie') q.push('duration<<=6300000');
-    return `/library/sections/${sec.key}/all?${q.join('&')}`;
+  // los géneros de las bibliotecas principales, juntos; se guardan para que el filtro esté listo al abrir
+  async function cargaGeneros() {
+    const t = S.v.t, ls = await Promise.all(dos().flatMap((k) => live().map((s) => mayor(k, s.id)).filter(Boolean).map(genresOf)));
+    const l = [...new Set(ls.flat().map((g) => g.name))].sort((a, b) => a.localeCompare(b, 'es'));
+    if (!l.length) return;
+    store.set('gens', { ...store.get('gens', {}), [t]: l });
+    if (S.view === 'ver' && S.v.t === t && !document.activeElement?.dataset?.sel) filtros();
   }
-  async function renderExplore(type) {
-    const gen = ++exGen;
+
+  function renderVer() {
     const app = $('#app');
-    const secs = visibleSecs(type);
-    const sec = curSec(type);
-    if (!sec) { app.innerHTML = `<section class="tile"><p class="empty">No hay bibliotecas de ${type === 'movie' ? 'películas' : 'series'}.</p></section>`; return; }
-    const [genres, decades] = await Promise.all([genresOf(sec), decadesOf(sec)]);
-    if (gen !== exGen) return;
-    const f = S.f;
-    if (f.genre && !genres.some((g) => String(g.id) === String(f.genre))) f.genre = null;
-    const chip = (attr, val, label, on, extra = '') => `<button class="chip${on ? ' on' : ''}" ${attr}="${esc(val)}">${label}${extra}</button>`;
-    const years = f.decade ? Array.from({ length: 10 }, (_, i) => f.decade + i).filter((y) => y <= YEAR).reverse() : [];
-    app.innerHTML = `
-      <section class="tile filters">
-        <div class="chips uno" data-barra="sec-${type}">${secs.map((s) => chip('data-sec', secId(s), esc(s.title.replace(/^(Películas|Series)\s*-\s*/i, '')), secId(s) === secId(sec), ` <small>${num(s.size)}</small>`)).join('')}</div>
-        <div class="frow"><b>Género</b><div class="chips uno" data-barra="genre">${chip('data-genre', '', 'Todos', !f.genre)}${genres.map((g) => chip('data-genre', g.id, esc(g.name), String(f.genre) === String(g.id))).join('')}</div></div>
-        <div class="frow"><b>Años</b><div class="chips uno" data-barra="decade">${chip('data-decade', '', 'Todos', !f.decade)}${decades.map((d) => chip('data-decade', d, d >= 2000 ? `Años ${d}` : `Años ${String(d).slice(2)}`, f.decade === d)).join('')}</div></div>
-        ${years.length ? `<div class="frow"><b>Año</b><div class="chips uno" data-barra="year">${chip('data-year', '', 'Toda la década', !f.year)}${years.map((y) => chip('data-year', y, y, f.year === y)).join('')}</div></div>` : ''}
-        <div class="frow"><b>Orden</b><div class="chips uno" data-barra="sort">${SORTS.map(([k, l]) => chip('data-sort', k, l, f.sort === k)).join('')}</div></div>
-        <div class="frow"><b>Filtros</b><div class="chips">
-          ${chip('data-tog', 'unw', 'Sin ver', f.unw)}${chip('data-tog', 'good', '★ 7 o más', f.good)}${type === 'movie' ? chip('data-tog', 'short', 'Menos de 1 h 45', f.short) : ''}
-        </div></div>
-      </section>
-      <section class="tile list-tile"><div class="th"><h3>${esc(sec.title)}<small id="exCount">Cargando…</small></h3></div><div class="grid" id="exGrid"></div><div class="sentinel" id="exSent"></div><div class="loadmore" id="exMore"></div></section>`;
     app.classList.remove('anim');
-    exPage = { start: 0, total: 0, busy: false, done: false, sec, type, gen };
-    io?.disconnect();
-    io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) loadMore(); }, { rootMargin: '900px' });
-    io.observe($('#exSent'));
-    loadMore();
+    app.innerHTML = `<label class="busca">${ico('search')}<input id="q" type="search" placeholder="Buscar película o serie" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Buscar película o serie"></label>
+      <div id="sres" class="sres" hidden></div>
+      <div id="ver"><section id="sigue" hidden></section>
+        <div class="chips uno tipos" data-barra="vt">${TIPOS.map(([k, l]) => `<button class="chip${S.v.t === k ? ' on' : ''}" data-vt="${k}" aria-pressed="${S.v.t === k}">${l}</button>`).join('')}</div>
+        <div id="filt"></div>
+        <div class="cuenta"><div><b id="verN">Cargando…</b><small id="verQ"></small></div><button class="pill lime" data-act="elige">${ico('dice')}Elige por mí</button></div>
+        <div class="grid" id="verG"></div><div class="sentinel" id="verS"></div><div class="loadmore" id="verM"></div></div>`;
+    filtros(); sigue(); pintaLista(); cargaGeneros().catch(() => {});
   }
-  async function loadMore() {
-    const p = exPage; if (p.busy || p.done || p.gen !== exGen) return;
-    p.busy = true; $('#exMore').textContent = 'Cargando…';
+  function cambia(k, val) {
+    if (S.v[k] === val) return;
+    S.v[k] = val;
+    if (k === 't') { S.v.sec = ''; $$('[data-vt]').forEach((b) => { const on = b.dataset.vt === val; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); cargaGeneros().catch(() => {}); }
+    if (k === 'lista') S.v.sort = '';
+    store.set('ver', S.v); filtros(); pintaLista();
+  }
+  const skGrid = () => '<span class="skel sk-p"></span>'.repeat(9);
+  async function pintaLista() {
+    const gen = ++verGen, v = S.v, L = VL = { gen, items: null, src: null, n: 0, busy: false, done: false, ya: new Set(), sort: v.sort || 'audienceRating:desc' };
+    $('#verN').textContent = 'Cargando…'; $('#verG').innerHTML = skGrid(); $('#verM').textContent = '';
+    $('#verQ').textContent = QUE[v.lista.split('-')[0]] || '';
+    io?.disconnect();
     try {
-      const r = await fetchList(p.sec.sid, exPath(p.sec, p.type), 60, p.start);
-      if (p.gen !== exGen) return;
-      p.total = r.total; p.start += r.items.length;
-      if (!r.items.length || p.start >= p.total) p.done = true;
-      $('#exGrid').insertAdjacentHTML('beforeend', r.items.filter((x) => !S.f.unw || !x.seen).map((x) => card(x)).join(''));
-      $('#exCount').textContent = `${num(p.total)} ${p.type === 'movie' ? (p.total === 1 ? 'película' : 'películas') : (p.total === 1 ? 'serie' : 'series')}${S.f.unw ? ' sin ver' : ''}`;
-      $('#exMore').textContent = p.done ? (p.total ? '' : 'Nada con estos filtros.') : '';
-    } catch (e) { $('#exMore').textContent = `No se pudo cargar: ${e.message}`; }
-    finally { p.busy = false; }
-    // si la pantalla es alta y aún no hay scroll, seguimos cargando
-    if (!p.done && p.gen === exGen && document.documentElement.scrollHeight < innerHeight * 1.6) loadMore();
+      if (v.lista === 'cat') L.src = await fuentes(L.sort);
+      else {
+        const l = (await listaItems()).filter(pasa);
+        if (v.sort) { if (ORDEN[v.sort]) l.sort(ORDEN[v.sort]); else l.sort(() => Math.random() - .5); }
+        L.items = l;
+      }
+      if (gen !== verGen || !$('#verG')) return;
+      $('#verG').innerHTML = '';
+      await mas(L);
+      if (gen !== verGen || !$('#verS')) return;
+      io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) mas(L); }, { rootMargin: '900px' });
+      io.observe($('#verS'));
+    } catch (e) { if (gen === verGen && $('#verG')) { $('#verG').innerHTML = ''; $('#verN').textContent = 'No se pudo cargar'; $('#verM').textContent = e.message; } }
+  }
+  async function mas(L) {
+    if (L.busy || L.done || L.gen !== verGen) return;
+    L.busy = true;
+    let l = [];
+    try {
+      if (L.src) { l = await masCat(L); L.done = !l.length || L.src.every((s) => s.done && !s.buf.length); } else { l = L.items.slice(L.n, L.n + 60); L.done = L.n + 60 >= L.items.length; }
+    } catch (e) { L.busy = false; L.done = true; if (!L.n) throw e; $('#verM').textContent = `No se pudo cargar: ${e.message}`; return; }
+    L.busy = false;
+    if (L.gen !== verGen || !$('#verG')) return;
+    L.n += l.length;
+    const puesto = /^(pop|plat)-/.test(S.v.lista) && S.v.t !== 'all' && !S.v.sort;
+    $('#verG').insertAdjacentHTML('beforeend', l.map((x) => card(x, puesto ? x.rank : 0)).join(''));
+    const tot = L.src ? (L.done ? L.n : L.src.reduce((n, s) => n + s.total, 0)) : L.items.length, uno = tot === 1;
+    $('#verN').textContent = `${num(tot)} ${S.v.t === 'movie' ? (uno ? 'película' : 'películas') : S.v.t === 'show' ? (uno ? 'serie' : 'series') : uno ? 'título' : 'títulos'}${S.v.unw ? ' sin ver' : ''}`;
+    if (!tot) $('#verM').textContent = 'Nada con estos filtros. Prueba a quitar alguno o cambia de lista.';
+    else if (!L.done && document.documentElement.scrollHeight < innerHeight * 1.6) mas(L);
+  }
+
+  // ---------- seguir viendo: el botón va directo a Plex; el resto, a la ficha ----------
+  // en el móvil, el botón va a watch.plex.tv/<tipo>/<slug>, que la app de Plex abre directamente
+  function ponWatch(a, guid) {
+    const pg = /^plex:\/\/(movie|show)\/[0-9a-f]+$/.exec(guid || '');
+    if (!a || !MOVIL || !pg) return;
+    P.slug(guid).then((sl) => { if (sl) { a.href = `https://watch.plex.tv/${pg[1]}/${sl}`; a.dataset.watch = 1; } }).catch(() => {});
+  }
+  let sigueH = '';
+  async function sigue() {
+    const el = $('#sigue'); if (sigueH) { el.innerHTML = sigueH; el.hidden = false; }
+    const rs = await Promise.all(live().map((s) => fetchList(s.id, '/library/onDeck', 20).catch(() => null)));
+    if (!el.isConnected || rs.every((r) => !r)) return;
+    const l = rs.flatMap((r) => r?.items || []).sort((a, b) => b.lv - a.lv);
+    sigueH = !l.length ? '' : `<h2>Seguir viendo</h2><div class="srail">${l.map((x) => {
+      const ep = x.type === 'episode', im = P.img(x.sid, ep ? x.thumb || x.art : x.art || x.thumb, 640, 360), q = x.dur && x.off ? Math.max(1, Math.round((x.dur - x.off) / 6e4)) : 0;
+      return `<article class="sg" data-guid="${esc(x.guid)}"><button class="sg-i" data-sid="${esc(x.sid)}" data-rk="${esc(ep && x.gp ? x.gp : x.rk)}" aria-label="Ficha de ${esc(ep ? x.gpTitle : x.title)}">${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="sg-t"><b>${esc(ep ? x.gpTitle : x.title)}</b><small>${esc([ep ? x.epi : x.year, q ? `quedan ${q} min` : ''].filter(Boolean).join(', '))}</small></span></button>
+        <a class="sg-p" href="${esc(P.plexUrl(x.sid, x.rk))}" data-psid="${esc(x.sid)}" data-prk="${esc(x.rk)}" data-wg="${esc(ep ? x.gg : x.guid)}" target="_blank" rel="noopener" aria-label="Ver en Plex">${ico('play')}</a>${x.prog ? `<span class="prog"><b style="width:${Math.round(x.prog * 100)}%"></b></span>` : ''}</article>`;
+    }).join('')}</div>`;
+    el.innerHTML = sigueH; el.hidden = !l.length;
+    el.querySelectorAll('[data-wg]').forEach((a) => ponWatch(a, a.dataset.wg));
+  }
+
+  // ---------- «Elige por mí»: una de las que cumplen los filtros, la que más pega con tus gustos ----------
+  let surPick = null, surLast = [], surGen = 0;
+  async function elige() {
+    const gen = ++surGen;
+    if (sheetFor !== 'elige') { openSheet('<div class="hero"><div class="skel sk-p"></div><div><p class="empty">Buscando…</p></div></div>', 'elige'); sheetFor = 'elige'; }
+    const vivo = () => gen === surGen && sheetFor === 'elige';
+    const cierra = `<button class="rbtn close" data-act="close" aria-label="Cerrar">${ico('x')}</button>`;
+    try {
+      let c;
+      if (S.v.lista === 'cat') {
+        const src = await fuentes('random', `${S.v.nota ? '' : '&audienceRating>>=7'}&audienceRating<<=9.3${S.v.anio ? '' : '&year>>=1970'}`);
+        c = (await Promise.all(src.map((s) => fetchList(s.sid, s.path, 60).catch(() => ({ items: [] }))))).flatMap((r) => r.items).filter(pasa);
+      } else c = (await listaItems()).filter(pasa);
+      c = uniq2(c).filter((x) => !S.nope.has(x.guid));
+      const T = await Promise.race([taste().catch(() => null), new Promise((r) => setTimeout(r, 4000, null))]);
+      const nuevas = c.filter((x) => !surLast.includes(x.guid)), list = nuevas.length ? nuevas : c;
+      if (T) list.sort((a, b) => affinity(T, b).v - affinity(T, a).v);
+      const top = T ? list.slice(0, Math.max(6, Math.ceil(list.length / 4))) : list, x = top[Math.floor(Math.random() * top.length)];
+      if (!vivo()) return;
+      surPick = x || null;
+      if (!x) { $('#sheet .panel').innerHTML = `${cierra}<div class="dbody" style="padding-top:70px"><p class="empty">No hay nada con estos filtros. Prueba a quitar alguno.</p></div>`; return; }
+      surLast = [x.guid, ...surLast].slice(0, 25);
+      const art = P.img(x.sid, x.art, 1280, 720);
+      $('#sheet .panel').innerHTML = `${cierra}<div class="hero"><div class="bg" style="${art ? `background-image:url('${esc(art)}')` : ''}"></div><button class="pzoom" data-sid="${esc(x.sid)}" data-rk="${esc(x.rk)}" aria-label="Ver la ficha">${poster(x)}</button><div><h2>${esc(x.title)}</h2>
+        <div class="meta">${[x.year, x.dur ? mins(x.dur) : '', x.ar ? `★ ${n1(x.ar)}` : '', x.q].filter(Boolean).map((t) => `<span class="badge">${esc(t)}</span>`).join('')}</div>${x.genres.length ? `<div class="meta gen">${x.genres.slice(0, 3).map((g) => `<span class="badge">${esc(g)}</span>`).join('')}</div>` : ''}</div></div>
+        <div class="dbody"><div class="acts"><a class="pill lime" href="${esc(P.plexUrl(x.sid, x.rk))}" data-psid="${esc(x.sid)}" data-prk="${esc(x.rk)}" target="_blank" rel="noopener">${ico('play')}Ver en Plex</a><button class="pill" data-act="otra">${ico('dice')}Otra</button><button class="pill" data-sid="${esc(x.sid)}" data-rk="${esc(x.rk)}">${ico('eye')}Ver ficha</button>${x.type === 'movie' ? `<button class="pill" data-act="sursee">${ico('check')}Ya la he visto</button>` : ''}</div></div>`;
+      ponWatch($('#sheet a[data-prk]'), x.guid);
+    } catch (e) { if (vivo()) $('#sheet .panel').innerHTML = `${cierra}<div class="dbody" style="padding-top:70px"><p class="empty">No se pudo: ${esc(e.message)}</p></div>`; }
   }
 
   // ---------- ficha ----------
@@ -1039,13 +1007,11 @@
 
   // ---------- buscar ----------
   let sGen = 0, sT = 0;
-  function openSearch() {
-    openSheet(`<div class="sbox">${ico('search')}<input id="q" type="search" placeholder="Película, serie…" autocomplete="off" enterkeyhint="search"></div><div class="sres" id="sres"><p class="empty">Escribe al menos 2 letras.</p></div>`, 'search');
-    setTimeout(() => $('#q')?.focus(), 60);
-  }
   async function doSearch(q) {
     const gen = ++sGen; const box = $('#sres'); if (!box) return;
-    if (q.trim().length < 2) { box.innerHTML = '<p class="empty">Escribe al menos 2 letras.</p>'; return; }
+    // mientras se busca, los resultados ocupan el sitio de la lista
+    const on = q.trim().length >= 2; box.hidden = !on; $('#ver').hidden = on;
+    if (!on) { box.innerHTML = ''; return; }
     box.innerHTML = '<p class="empty"><span class="spinner"></span>Buscando…</p>';
     const rs = await Promise.all(live().map((s) => P.api(s.id, `/hubs/search?query=${encodeURIComponent(q)}&limit=30`).then((r) => ({ s, hubs: r.MediaContainer?.Hub || [] })).catch(() => ({ s, hubs: [] }))));
     if (gen !== sGen || !$('#sres')) return;
@@ -1057,15 +1023,17 @@
   }
 
   // ---------- montaje ----------
+  const marcaMenu = () => $$('#nav button').forEach((b) => { const on = b.dataset.view === S.view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   function setView(v) {
-    S.view = v; store.set('view', v === 'aaa' ? 'inicio' : v);
-    $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+    if (v === S.view) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    S.view = v; store.set('view', v);
+    marcaMenu();
     render();
     scrollTo({ top: 0 });
   }
   function render() {
     if (!SECS.length) return;
-    if (S.view === 'inicio') renderHome(); else if (S.view === 'fav') renderFav(); else if (S.view === 'seen') renderSeen(); else if (S.view === 'aaa') renderAAAll(); else renderExplore(S.view);
+    if (S.view === 'fav') renderFav(); else if (S.view === 'seen') renderSeen(); else renderVer();
   }
   function renderLogin(msg = '') {
     document.body.classList.add('out');
@@ -1098,7 +1066,7 @@
     if (cached?.length && P.servers().length) { SECS = cached; updateHead(); render(); }
     else {
       $('#sub').textContent = 'Conectando con Plex…';
-      $('#app').innerHTML = `<section class="bento"><div class="skel w4" style="min-height:300px"></div><div class="skel w2"></div><div class="skel w2"></div></section>`;
+      $('#app').innerHTML = `<div class="grid">${skGrid()}</div>`;
     }
     $('#refresh').classList.add('spin');
     try {
@@ -1128,35 +1096,15 @@
       location.href = P.appUrl(a.dataset.psid, a.dataset.prk);
     }, true);
     document.addEventListener('click', async (e) => {
-      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-plat],[data-platt],[data-popr],[data-sec],[data-genre],[data-decade],[data-year],[data-sort],[data-tog],[data-go],[data-sur],[data-svsort],[data-svg]');
+      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-vt]');
       if (!t) return;
       const d = t.dataset;
       if (d.act) return act(t, d);
       if (d.view) return setView(d.view);
       if (d.sid && d.rk) { e.preventDefault(); return openItem(d.sid, d.rk); }
-      if (d.plat) return setPlat(t, { p: d.plat });
-      if (d.platt) return setPlat(t, { t: d.platt });
-      if (d.popr) { const [ty, pa] = d.popr.split(':'); return setPop(t, ty, pa); }
+      if (d.vt) return cambia('t', d.vt);
       if (d.favtype) { S.favType = d.favtype; return renderFav(); }
       if (d.favunw) { S.favUnw = !S.favUnw; return renderFav(); }
-      if (d.sur != null) { S.sur = d.sur || null; store.set('sur', S.sur); return surprise(); }
-      if (d.svsort) { S.sv.sort = d.svsort; return paintSeenList(); }
-      if (d.svg != null) { S.sv.g = d.svg; S.sv.n = 120; return paintSeenList(); }
-      const type = S.view;
-      const refilter = () => { store.set('f', S.f); renderExplore(type); };
-      if (d.sec) { S.sec[type] = d.sec; store.set('sec', S.sec); S.f.genre = null; return refilter(); }
-      if (d.genre != null) { S.f.genre = d.genre || null; return refilter(); }
-      if (d.decade != null) { S.f.decade = d.decade ? Number(d.decade) : null; S.f.year = null; return refilter(); }
-      if (d.year != null) { S.f.year = d.year ? Number(d.year) : null; return refilter(); }
-      if (d.sort) { S.f.sort = d.sort; return refilter(); }
-      if (d.tog) { S.f[d.tog] = !S.f[d.tog]; return refilter(); }
-      if (d.go) {
-        const [v, sort, flag] = d.go.split('|');
-        Object.assign(S.f, { genre: null, decade: null, year: null, sort, unw: true, good: flag === 'good', short: false });
-        if (flag === 'new') S.f.decade = Math.floor(YEAR / 10) * 10;
-        store.set('f', S.f);
-        return setView(v);
-      }
     });
     async function act(t, d) {
       switch (d.act) {
@@ -1176,19 +1124,17 @@
           openPerson({ sid, id: d.pid, kind: d.kind, name: d.name, tk: d.tk, thumb: d.thumb, from: d.from });
           break;
         }
-        case 'sur': surprise(); break;
+        case 'elige': elige(); break;
+        case 'otra': t.classList.add('busy'); elige(); break;
+        case 'mas': abreMas = !abreMas; filtros(); $('[data-act="mas"]').focus({ preventScroll: true }); break;
+        case 'limpia': S.v = { ...VER0, t: S.v.t, lista: S.v.lista }; store.set('ver', S.v); filtros(); pintaLista(); break;
         case 'sursee': {
           if (!surPick) break;
           t.classList.add('busy');
-          try { const inPlex = await setSeen(surPick, true); toast(inPlex ? 'Marcada como vista en Plex. Ahí va otra' : 'Guardada como vista en MiVID. Ahí va otra'); surprise(); }
+          try { const inPlex = await setSeen(surPick, true); toast(inPlex ? 'Marcada como vista en Plex. Ahí va otra' : 'Guardada como vista en MiVID. Ahí va otra'); elige(); }
           catch (err) { t.classList.remove('busy'); toast(`No se pudo: ${err.message}`); }
           break;
         }
-        case 'aaaall': S.aaa = { t: d.t, sort: 'year', unw: false }; setView('aaa'); break;
-        case 'aaa':
-          if (d.k === 't') { if (S.aaa.t !== d.v) { S.aaa.t = d.v; renderAAAll(); } break; }
-          if (d.k === 'unw') S.aaa.unw = !S.aaa.unw; else S.aaa.sort = d.v;
-          paintAAA(AAAL.length > 0); break;
         case 'svmore': S.sv.n += 120; paintSeenList(); break;
         case 'mark': {
           const c = t.closest('.card'); if (!c || t.classList.contains('busy')) break;
@@ -1242,12 +1188,19 @@
         default: break;
       }
     }
-    $('#searchBtn').addEventListener('click', openSearch);
-    $('#refresh').addEventListener('click', () => { if (P.connected()) { GENRES.clear(); DECADES.clear(); connect(true); } });
+    $('#refresh').addEventListener('click', () => { if (P.connected()) { GENRES.clear(); LC.clear(); connect(true); } });
     document.addEventListener('input', (e) => { if (e.target.id === 'q') { clearTimeout(sT); sT = setTimeout(() => doSearch(e.target.value), 320); } else if (e.target.id === 'vq') { S.sv.q = e.target.value; S.sv.n = 120; paintSeenList(); } });
+    document.addEventListener('change', (e) => {
+      const d = e.target.dataset || {};
+      if (d.sel) cambia(d.sel, e.target.value);
+      else if (d.sv) { S.sv[d.sv] = e.target.value; S.sv.n = 120; paintSeenList(); }
+    });
+    // «Buscar» en el teclado del móvil: lo esconde y deja ver los resultados
+    document.addEventListener('search', (e) => { if (e.target.id === 'q') doSearch(e.target.value); });
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.id === 'q') e.target.blur();
       if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
-      else if (e.key === '/' && $('#sheet').hidden && !/input|textarea/i.test(document.activeElement?.tagName || '') && P.connected()) { e.preventDefault(); openSearch(); }
+      else if (e.key === '/' && $('#sheet').hidden && !/input|textarea/i.test(document.activeElement?.tagName || '') && P.connected()) { e.preventDefault(); if (S.view !== 'ver') setView('ver'); $('#q')?.focus(); }
     });
   }
 
@@ -1507,7 +1460,7 @@
     bind();
     sheetSwipe();
     pullToRefresh();
-    $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.view === S.view));
+    marcaMenu();
     if (await P.resumeLogin().catch(() => false)) toast('Plex conectado');
     if (!P.connected()) return renderLogin();
     connect();

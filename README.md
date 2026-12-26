@@ -6,9 +6,9 @@ Tu videoteca de Plex con el diseño de [MiHOME](https://xurxomb.github.io/casa/)
 
 ## Qué hace
 
-- **Inicio**: seguir viendo, tendencias de Plex que están en tus bibliotecas, «Para ti» (aprende de lo que has visto, tus favoritos y lo que descartas), «Porque viste…», lo más guardado para ver esta semana, estrenos, joyas y series sin ver, recién añadidas y un «Sorpréndeme» por género.
+- **Qué ver**: buscador, «Seguir viendo» con acceso directo a Plex y una sola lista de carteles con filtros: lista (para ti, estrenos, joyas, lo más popular en España y EE. UU., lo más visto en cada plataforma, AAA o todo el catálogo), tiempo, género, nota, años, orden, biblioteca y vistas o sin ver. «Elige por mí» propone una de las que cumplen los filtros.
 - **Vistas**: todas las películas que has visto, con buscador, géneros y orden. Se marcan con el ✓ del cartel o desde la ficha; se apunta en Plex (en todas las copias) y, si Plex no deja, se recuerda en el dispositivo.
-- **Películas y Series**: cada biblioteca con filtros por género, década y año, nota (★ 7 o más), duración y solo lo que no has visto; orden por nota, novedad, fecha de llegada, título o al azar.
+- **Mi lista**: tu lista «Para ver» de Plex, y cuáles aún no están en tus bibliotecas.
 - **Ficha**: sinopsis, nota de IMDb, reparto, dirección, en qué bibliotecas está (p. ej. General y 4K), parecidas, «Ver en Plex», marcar como vista y «No me interesa» (deja de salir en las recomendaciones).
 - **Buscador** en todos los servidores a la vez.
 
