@@ -5,7 +5,7 @@
      solo en este navegador (localStorage) y únicamente se envía a Plex.
    · Usa todos los servidores a los que tienes acceso (propios y compartidos)
      y todas sus bibliotecas de películas y series.
-   · Nada del catálogo se sube a GitHub: todo se pide en vivo a Plex.
+   · Nada del catálogo se sube a GitHub: va directo de Plex al dispositivo.
    ========================================================== */
 (() => {
   'use strict';

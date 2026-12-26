@@ -16,5 +16,5 @@ Tu videoteca de Plex con el diseño de [MiHOME](https://xurxomb.github.io/casa/)
 
 - Es una web estática (GitHub Pages). Inicias sesión con el flujo oficial de Plex; el token se guarda **solo en tu navegador** y únicamente se envía a Plex.
 - Usa todos los servidores a los que tienes acceso, propios y compartidos, y todas sus bibliotecas de películas y series (la de grabaciones del DVR se oculta).
-- **Nada del catálogo se sube a GitHub**: todo se pide en vivo a Plex cada vez que abres la app.
+- **Nada del catálogo se sube a GitHub**: va directo de Plex a tu dispositivo. Las últimas listas y los carteles se guardan ahí para que la app abra al momento, y se borran al desconectar Plex.
 - «Marcar como vista» cambia tu estado en Plex; «No me interesa» se guarda solo en este dispositivo.
