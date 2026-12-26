@@ -115,9 +115,18 @@
   const byId = (id) => (servers || []).find((s) => s.id === id);
 
   // petición a un servidor; si cambia la red (wifi ↔ 5G) se busca otra conexión y se reintenta una vez
+  // El navegador solo abre 6 conexiones por servidor, y los carteles van por las mismas: los cálculos (parecidas, géneros, gustos)
+  // pasan de cuatro en cuatro para que lo que se ve en pantalla no tenga que esperar cola
+  const LENTO = /\/similar|sort=random|lastViewedAt|unwatched=0/, COLA = new Map();
+  async function turno(sid, path, f) {
+    if (!LENTO.test(path)) return f();
+    const c = COLA.get(sid) || { n: 0, q: [] }; COLA.set(sid, c);
+    if (c.n >= 4) await new Promise((r) => c.q.push(r)); else c.n++;
+    try { return await f(); } finally { if (c.q.length) c.q.shift()(); else c.n--; }
+  }
   async function api(sid, path, opts = {}) {
     const s = byId(sid); if (!s || !s.uri) throw new Error('Servidor no disponible');
-    try { return await req(s.uri + path, { token: s.token, ...opts }); } catch (e) {
+    try { return await turno(sid, path, () => req(s.uri + path, { token: s.token, ...opts })); } catch (e) {
       if (e.status && e.status !== 0) throw e;
       const fresh = (await loadServers(true)).find((x) => x.id === sid);
       if (!fresh || !fresh.uri) throw e;

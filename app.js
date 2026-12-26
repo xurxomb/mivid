@@ -36,7 +36,7 @@
   ];
 
   const S = {
-    view: { fav: 'fav', seen: 'seen' }[store.get('view', 'ver')] || 'ver',
+    view: 'inicio', sub: false,           // la app se abre siempre en la portada; «sub»: una lista abierta desde ella
     nope: new Set(store.get('nope', [])), // guids marcados «no me interesa»
   };
   let SECS = [];
@@ -111,8 +111,18 @@
     return { items: (mc.Metadata || []).filter((m) => !HIDE_SECTIONS.test(m.librarySectionTitle || '')).map((m) => it(m, sid)).filter((x) => !(porNota && x.rta)), total: mc.totalSize ?? mc.size ?? 0, n: (mc.Metadata || []).length };
   }
   let fallos = 0;   // cuántas consultas han fallado: así no se cambia una lista buena guardada por otra a medias
+  // lo que dé un servidor en ese tiempo; si no contesta, se sigue sin él
+  const pide = (sid, path, size, ms = 9000) => aTiempo(fetchList(sid, path, size), ms, null).then((r) => { if (r) return r; fallos++; return { items: [] }; });
   async function across(path, size = 40, servers = live()) {
-    const rs = await Promise.all(servers.map((s) => fetchList(s.id, path, size).catch(() => { fallos++; return { items: [] }; })));
+    const rs = await Promise.all(servers.map((s) => pide(s.id, path, size)));
+    return uniq(rs.flatMap((r) => r.items));
+  }
+  // Lo mismo, pero solo en las dos bibliotecas principales de cada servidor: preguntar a todas a la vez (/library/all) le cuesta
+  // 15 s a un servidor con muchas; a la suya, menos de 1. Y a un servidor atascado no se le espera más de 7 s.
+  const APARTE = /docu|sport|deporte|ppv|cams|bollywood|internat|internac|4k|uhd|remux|concert|concierto|music|música/i;
+  async function principales(type, q, size) {
+    const secs = live().flatMap((s) => { const l = visibleSecs(type).filter((x) => x.sid === s.id).sort((a, b) => b.size - a.size), b = l.filter((x) => !APARTE.test(x.title)); return (b.length ? b : l).slice(0, 2); });
+    const rs = await Promise.all(secs.map((x) => pide(x.sid, `/library/sections/${x.key}/all?type=${type === 'show' ? 2 : 1}${q}`, size, 7000)));
     return uniq(rs.flatMap((r) => r.items));
   }
   const fresh = (list, n) => list.filter((x) => !x.seen && !S.nope.has(x.guid)).slice(0, n);
@@ -166,6 +176,7 @@
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     back: '<path d="M15 5.5L8.5 12l6.5 6.5"/>',
+    sigue: '<path d="M9 5.5l6.5 6.5L9 18.5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     plex: '<path d="M8 4h4.5l5 8-5 8H8l5-8z"/>',
     heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>',
@@ -326,7 +337,7 @@
     const out = [];
     await Promise.all(live().map(async (s) => {
       for (let st = 0; st < max; st += 300) {
-        const r = await fetchList(s.id, '/library/all?type=1&unwatched=0&sort=lastViewedAt:desc', 300, st);
+        const r = await aTiempo(fetchList(s.id, '/library/all?type=1&unwatched=0&sort=lastViewedAt:desc', 300, st), 9000, null); if (!r) { fallos++; break; }
         out.push(...r.items);
         if (!r.items.length || st + 300 >= r.total) break;
       }
@@ -347,11 +358,11 @@
     return TASTE.p;
   }
   const aTiempo = (p, ms, si) => Promise.race([p.catch(() => si), new Promise((r) => setTimeout(r, ms, si))]);
-  // Muestra de la videoteca: qué géneros y épocas son «lo normal» en ella. Plex tarda más de 10 s en sacarla y casi no cambia:
+  // Muestra de la videoteca: qué géneros y épocas son «lo normal» en ella. Casi no cambia:
   // se guarda una semana y, si aún no está, no se la espera más de 3 s
   function muestra() {
     const g = store.get('muestra', null);
-    const pide = () => across('/library/all?type=1&sort=random', 150).then((l) => {
+    const pide = () => principales('movie', '&sort=random', 100).then((l) => {
       const m = l.map((x) => ({ genres: x.genres, year: x.year }));
       if (m.length > 40) store.set('muestra', { at: Date.now(), l: m });
       return m;
@@ -420,17 +431,25 @@
     }
     return out;
   }
+  const PAREC = new Map();
+  function parecidas(b) {
+    const k = `${b.sid}|${b.rk}`;
+    if (!PAREC.has(k)) { const p = fetchList(b.sid, `/library/metadata/${b.rk}/similar`, 30); PAREC.set(k, p); p.catch(() => PAREC.delete(k)); }
+    return aTiempo(PAREC.get(k), 8000, { items: [] });
+  }
+  // los géneros que más ves para lo que hay en la videoteca
+  const gustos = (T) => [...T.g.keys()].map((g) => [lift(T, T.g, T.bg, g) * Math.sqrt(Math.max(0, T.g.get(g))), g]).sort((a, b) => b[0] - a[0]).filter((r) => r[0] > 0).slice(0, 4).map((r) => r[1]);
   async function forYou(cuantas = 30, t = 'all') {
     const ty = t === 'show' ? 'show' : 'movie', num = t === 'show' ? 2 : 1;   // con «Series», también se buscan series de tus géneros
     const [T, because] = await Promise.all([taste(), recentWatched()]);
     if (!T.seen.length && !T.shows.length) {
-      const list = await across(`/library/all?type=${num}&unwatched=1&audienceRating>>=7.5&audienceRating<<=9.3&sort=random`, t === 'all' ? 40 : 90);
+      const list = await principales(ty, '&unwatched=1&audienceRating>>=7.5&audienceRating<<=9.3&sort=random', t === 'all' ? 40 : 90);
       return { items: fresh(list, cuantas).sort(byRating), because: [] };
     }
     // de qué partir: lo último que has visto y, para no encasillarse, algunas más antiguas al azar
-    const old = T.seen.slice(10).map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).slice(0, 6).map((r) => r[1]);
-    const seeds = uniq([...because.slice(0, 10), ...old]);
-    const sims = await Promise.all(seeds.map((b) => aTiempo(fetchList(b.sid, `/library/metadata/${b.rk}/similar`, 30), 5000, { items: [] })));
+    const old = T.seen.slice(10).map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).slice(0, 4).map((r) => r[1]);
+    const seeds = uniq([...because.slice(0, 8), ...old]);
+    const sims = await Promise.all(seeds.map(parecidas));
     const pool = new Map(), sim = new Map();
     sims.forEach((r, i) => r.items.forEach((x, j) => {
       const w = (1 - Math.min(i, 10) * 0.05) * (1 - j / 45);
@@ -440,7 +459,7 @@
       if (!pool.has(x.guid)) pool.set(x.guid, x);
     }));
     // y buenas películas de tus géneros favoritos, aunque no se parezcan a nada concreto
-    const liked = [...T.g.keys()].map((g) => [lift(T, T.g, T.bg, g) * Math.sqrt(Math.max(0, T.g.get(g))), g]).sort((a, b) => b[0] - a[0]).slice(0, 4).map((r) => r[1]);
+    const liked = gustos(T);
     await Promise.all(live().map(async (s) => {
       const sec = visibleSecs(ty).filter((x) => x.sid === s.id).sort((a, b) => b.size - a.size)[0]; if (!sec) return;
       const gl = await genresOf(sec);
@@ -510,72 +529,138 @@
 
   // ---------- qué ver: una sola pantalla con lo que tienes a medias, los filtros y los carteles ----------
   const TIPOS = [['all', 'Todo'], ['movie', 'Películas'], ['show', 'Series']];
-  const LISTAS = [
-    ['Tu videoteca', [['cat', 'Todo el catálogo'], ['added', 'Recién añadidas']]],
-    ['Para elegir', [['foryou', 'Para ti'], ['new', 'Estrenos'], ['gems', 'Joyas'], ['watch', 'Las más guardadas']]],
-    ['Lo más popular', [['pop-es', 'En España'], ['pop-us', 'En EE. UU.']]],
-    ['Lo más visto en', PLATS.map(([k, n]) => [`plat-${k}`, n])],
-    ['Eróticas', [['aaa', 'AAA']]],
-  ];
+  const TIT = {
+    cat: 'Todo tu catálogo', added: 'Recién añadidas', foryou: 'Para ti', new: 'Estrenos sin ver', gems: 'Joyas sin ver', watch: 'Las más guardadas en Plex', 'pop-es': 'Lo más popular en España', 'pop-us': 'Lo más popular en EE. UU.', aaa: 'AAA',
+    ...Object.fromEntries(PLATS.map(([k, n]) => [`plat-${k}`, `Lo más visto en ${n}`])),
+  };
   const QUE = {
     cat: '', added: 'Lo último que ha llegado a tus bibliotecas', foryou: 'Según lo que has visto, tus favoritos y lo que descartas', new: `De ${YEAR - 1} y ${YEAR}, con nota de 6,3 o más`,
     gems: 'Películas con 7,8 o más y series con 8 o más, una selección distinta cada vez', watch: 'Lo que más gente ha añadido a su lista de Plex esta semana', pop: 'Lo más buscado en JustWatch estos días, si está en tus bibliotecas',
     plat: 'Ranking de JustWatch en España, si está en tus bibliotecas', aaa: 'Cine y series eróticas desde 1990',
   };
-  const VER0 = { t: 'all', lista: 'foryou', min: '', g: '', nota: '', sec: '', anio: '', sort: '', unw: '1' };
-  S.v = { ...VER0, ...store.get('ver', {}) };
-  if (!LISTAS.some(([, l]) => l.some(([k]) => k === S.v.lista))) S.v.lista = 'foryou';
-  const dos = () => (S.v.t === 'all' ? ['movie', 'show'] : [S.v.t]);
+  const VER0 = { t: 'all', lista: '', min: '', g: '', nota: '', sec: '', anio: '', sort: '', unw: '1' };
+  const INI = () => ({ ...VER0, lista: 'foryou' });
+  const VD = { ...VER0 };      // los filtros de Descubrir; en la portada no hay
+  S.v = INI();
+  const enLista = () => (S.view === 'inicio' ? S.sub : S.view === 'ver' && !!S.v.lista);
+  const conFiltros = () => !!(S.v.min || S.v.g || S.v.nota || S.v.anio || S.v.sec);
+  const dos = (t = S.v.t) => (t === 'all' ? ['movie', 'show'] : [t]);
   const mezcla = (ls) => { const o = []; for (let i = 0; ls.some((l) => i < l.length); i++) for (const l of ls) if (i < l.length) o.push(l[i]); return o; };
   const ORDEN = {
     'audienceRating:desc': (a, b) => byRating(a, b), 'addedAt:desc': (a, b) => b.added - a.added,
     'originallyAvailableAt:desc': (a, b) => String(b.oaa || b.year || '').localeCompare(String(a.oaa || a.year || '')), titleSort: (a, b) => a.ts.localeCompare(b.ts, 'es'),
   };
-  let verGen = 0, VL = null, io = null, abreMas = false;
+  let verGen = 0, VL = null, io = null;
   const LC = new Map();   // listas ya pedidas (10 min): cambiar un filtro no vuelve a preguntar a Plex
   // Las últimas listas se guardan también en el dispositivo: al abrir se ven al momento y Plex se consulta por detrás
-  const GUARDA = { listas: 8, titulos: 260, dias: 14 };
-  const clave = () => (S.v.lista === 'cat' ? `cat|${JSON.stringify(S.v)}` : `${S.v.lista}|${S.v.t}|${S.v.unw}`);
-  const alAzar = () => S.v.lista === 'foryou' || S.v.lista === 'gems' || S.v.sort === 'random';   // cada cálculo da otra selección: la nueva sale la próxima vez
-  let ULT = store.get('listas', {}) || {};
+  const GUARDA = { listas: 30, titulos: 90, dias: 14 };
+  const claveDe = (lista, t, unw) => (/^(pop|plat|watch|aaa|x-)/.test(lista) ? `${lista}|all|` : `${lista}|${t}|${unw}`);
+  const claveCat = () => `cat|${JSON.stringify({ ...S.v, lista: 'cat' })}`;
+  const clave = () => (S.v.lista === 'cat' ? claveCat() : claveDe(S.v.lista, S.v.t, S.v.unw));
+  const deAzar = (k) => /^(foryou|gems|x-porque|x-gen|x-temp)/.test(k);   // cada cálculo da otra selección: la nueva sale la próxima vez
+  const VALE = (k) => (deAzar(k) ? 3 * 36e5 : 10 * 60e3);           // y por eso basta con prepararla cada 3 horas
+  const alAzar = () => deAzar(S.v.lista) || S.v.sort === 'random';
+  let ULT = store.get('listas', {}) || {}, ultT = 0;
+  const PUESTA = new Map();    // lo que hay en pantalla en esta sesión: al volver a una fila, sale lo mismo
   const guardada = (k) => { const g = ULT[k]; return g?.l?.length && Date.now() - g.at < GUARDA.dias * 864e5 ? g : null; };
+  const escribe = () => { clearTimeout(ultT); ultT = setTimeout(() => { ultT = 0; store.set('listas', ULT); }, 400); };
+  addEventListener('pagehide', () => { if (ultT) { clearTimeout(ultT); ultT = 0; store.set('listas', ULT); } });
   function guarda(k, l, tot) {
     if (!l.length) delete ULT[k];
-    else ULT[k] = { at: Date.now(), tot: tot ?? l.length, l: l.slice(0, GUARDA.titulos).map((x) => ({ ...x, vers: (x.vers || []).map((o) => ({ sid: o.sid, rk: o.rk, sec: o.sec })) })) };
+    else ULT[k] = { at: Date.now(), tot: tot ?? l.length, n: l.n, go: l.go, l: l.slice(0, GUARDA.titulos).map((x) => ({ ...x, vers: (x.vers || []).map((o) => ({ sid: o.sid, rk: o.rk, sec: o.sec })) })) };
     ULT = Object.fromEntries(Object.entries(ULT).sort((a, b) => b[1].at - a[1].at).slice(0, GUARDA.listas));
-    store.set('listas', ULT);
+    escribe();
   }
   // lo que marcas como visto cambia también en lo guardado
   function apuntaVista(guid, on) {
     let hay = false;
-    for (const g of Object.values(ULT)) for (const x of g.l) if (x.guid === guid && x.seen !== on) { x.seen = on; hay = true; }
-    if (hay) store.set('listas', ULT);
+    for (const g of [...Object.values(ULT), ...PUESTA.values()]) for (const x of g.l) if (x.guid === guid && x.seen !== on) { x.seen = on; hay = true; }
+    if (hay) escribe();
     LC.forEach((c) => c.p.then((l) => l.forEach((x) => { if (x.guid === guid) x.seen = on; })).catch(() => {}));
   }
-  function olvida() { LC.clear(); ULT = {}; store.set('listas', null); store.set('sigue', null); store.set('muestra', null); }
-  function listaItems() {
-    const { lista, t, unw } = S.v, k = clave(), c = LC.get(k);
-    if (c && Date.now() - c.at < 10 * 60e3) return c.p;
-    const p = cargaLista(lista, t, unw).then((l) => uniq2(l).filter((x) => !S.nope.has(x.guid)));
-    const e = { at: Date.now(), p }, f0 = fallos; LC.set(k, e);
-    p.then((l) => { if (fallos > f0 && l.length < 0.7 * (guardada(k)?.tot || 0)) { e.medias = true; LC.delete(k); } else guarda(k, l); }, () => LC.delete(k));
-    return p;
+  function olvida() { clearTimeout(ultT); ultT = 0; LC.clear(); PUESTA.clear(); PAREC.clear(); PORQ = null; ULT = {}; store.set('listas', null); store.set('sigue', null); store.set('muestra', null); }
+  function listaDe(lista, t, unw) {
+    const k = claveDe(lista, t, unw), c = LC.get(k);
+    if (c && Date.now() - c.at < 10 * 60e3) return c;
+    const f0 = fallos, e = { at: Date.now() };
+    e.p = cargaLista(lista, t, unw).then((l) => {
+      const r = uniq2(l).filter((x) => !S.nope.has(x.guid)); r.n = l.n; r.go = l.go;
+      if (fallos > f0 && r.length < 0.7 * (guardada(k)?.tot || 1)) { e.medias = true; LC.delete(k); } else guarda(k, r);
+      return r;
+    });
+    LC.set(k, e); e.p.catch(() => LC.delete(k));
+    return e;
   }
   const uniq2 = (l) => { const ya = new Set(); return l.filter((x) => !ya.has(x.guid) && ya.add(x.guid)); };
   async function cargaLista(id, t, unw) {
-    const ty = dos(), u = unw ? '&unwatched=1' : '', deT = (l) => l.filter((x) => t === 'all' || x.type === t);
+    if (EXTRA[id]) return EXTRA[id]();
+    const ty = dos(t), u = unw ? '&unwatched=1' : '', deT = (l) => l.filter((x) => t === 'all' || x.type === t);
     if (id === 'foryou') return deT((await forYou(90, t)).items);
     if (id === 'watch') return deT(await trending('top_watchlisted', 80));
     if (id === 'aaa') return (await Promise.all(ty.map(aaaItems))).flat().sort((a, b) => (b.year || 0) - (a.year || 0));
     if (id.startsWith('pop-')) return mezcla(await Promise.all(ty.map(async (k) => popular(k, 60, await jwPopular(k, 60, id.slice(4))))));
     if (id.startsWith('plat-')) return mezcla(await Promise.all(ty.map(async (k) => popular(k, 60, await jwPlat(id.slice(5), k)))));
-    if (id === 'added') return (await Promise.all(ty.map((k) => across(`/library/all?type=${k === 'show' ? 2 : 1}${u}&sort=addedAt:desc`, 120)))).flat().filter((x) => x.type === 'show' || cine(x)).sort(ORDEN['addedAt:desc']);
-    if (id === 'new') return (await Promise.all(ty.map((k) => across(`/library/all?type=${k === 'show' ? 2 : 1}${u}&year>>=${YEAR - 1}&audienceRating>>=6.3&sort=originallyAvailableAt:desc`, 90)))).flat().sort(ORDEN['originallyAvailableAt:desc']);
+    if (id === 'added') return (await Promise.all(ty.map((k) => principales(k, `${u}&sort=addedAt:desc`, 90)))).flat().filter((x) => x.type === 'show' || cine(x)).sort(ORDEN['addedAt:desc']);
+    if (id === 'new') return (await Promise.all(ty.map((k) => principales(k, `${u}&year>>=${YEAR - 1}&audienceRating>>=6.3&sort=originallyAvailableAt:desc`, 90)))).flat().sort(ORDEN['originallyAvailableAt:desc']);
     if (id === 'gems') return mezcla(await Promise.all(ty.map(async (k) => (k === 'show'
-      ? (await across(`/library/all?type=2${u}&audienceRating>>=8&audienceRating<<=9.3&year>>=2008&sort=random`, 60)).filter((x) => !unw || !x.part)
-      : (await across(`/library/all?type=1${u}&audienceRating>>=7.8&audienceRating<<=9.3&year<<=${YEAR - 2}&sort=random`, 100)).filter(cine)).sort(byRating))));
+      ? (await principales('show', `${u}&audienceRating>>=8&audienceRating<<=9.3&year>>=2008&sort=random`, 60)).filter((x) => !unw || !x.part)
+      : (await principales('movie', `${u}&audienceRating>>=7.8&audienceRating<<=9.3&year<<=${YEAR - 2}&sort=random`, 100)).filter(cine)).sort(byRating))));
     return [];
   }
+  // filas hechas con tus gustos
+  let PORQ = null;
+  function porque() {
+    if (PORQ && Date.now() - PORQ.at < 10 * 60e3) return PORQ.p;
+    const p = (async () => {
+      const [T, rec] = await Promise.all([taste(), recentWatched()]);
+      const ya = new Set([...T.seen, ...T.shows].map((x) => x.guid)), sem = uniq(rec).slice(0, 8), sims = await Promise.all(sem.map(parecidas)), out = [];
+      sem.forEach((b, i) => {
+        if (out.length > 1) return;
+        const l = uniq(sims[i].items).filter((x) => !x.seen && !x.part && !ya.has(x.guid) && !S.nope.has(x.guid)).slice(0, 30);
+        if (l.length < 5) return;
+        l.forEach((x) => ya.add(x.guid));                       // lo de una fila no se repite en la otra
+        l.n = `Porque ${b.type === 'show' && !b.seen ? 'ves' : 'has visto'} «${b.title}»`; out.push(l);
+      });
+      return out;
+    })();
+    PORQ = { at: Date.now(), p }; p.catch(() => { PORQ = null; });
+    return p;
+  }
+  async function deGenero(i) {
+    const T = await taste(), g = T.n > 3 && gustos(T)[i]; if (!g) return [];
+    const ya = new Set(T.seen.map((x) => x.guid));
+    const rs = await Promise.all(live().map(async (s) => {
+      const sec = mayor('movie', s.id), f = sec && (await genresOf(sec)).find((x) => x.name === g);
+      return f ? pide(s.id, `/library/sections/${sec.key}/all?type=1&unwatched=1&audienceRating>>=6.8&audienceRating<<=9.3&genre=${f.id}&sort=random`, 60, 8000) : { items: [] };
+    }));
+    const l = uniq(rs.flatMap((r) => r.items)).filter((x) => !x.seen && !x.part && !ya.has(x.guid)).map((x) => ({ ...x, sc: affinity(T, x).v + Math.random() * 0.8 })).sort((a, b) => b.sc - a.sc).slice(0, 40);
+    l.n = `${g} para ti`; l.go = { lista: 'cat', t: 'movie', g };
+    return l;
+  }
+  const EN_ES = { 'santa’s nice list': 'La lista buena de Santa' };
+  const EXTRA = {
+    'x-porque1': async () => (await porque())[0] || [], 'x-porque2': async () => (await porque())[1] || [],
+    'x-gen1': () => deGenero(0), 'x-gen2': () => deGenero(1), 'x-gen3': () => deGenero(2),
+    'x-fav': async () => (await favorites()).avail,
+    'x-4k': async () => {
+      const rs = await Promise.all(live().map((s) => {
+        const sec = visibleSecs('movie').filter((x) => x.sid === s.id && /4k|uhd/i.test(x.title)).sort((a, b) => b.size - a.size)[0];
+        return sec ? pide(s.id, `/library/sections/${sec.key}/all?type=1&sort=addedAt:desc`, 90, 7000) : { items: [] };
+      }));
+      return uniq(rs.flatMap((r) => r.items)).sort(ORDEN['addedAt:desc']);
+    },
+    // la selección de temporada que Plex pone en su portada (Navidad, Halloween…)
+    'x-temp': async () => {
+      const rs = await Promise.all(live().map(async (s) => {
+        const sec = mayor('movie', s.id); if (!sec) return [];
+        const r = await P.api(s.id, `/hubs/promoted?count=30&contentDirectoryID=${sec.key}&pinnedContentDirectoryID=${sec.key}`).catch(() => { fallos++; return {}; });
+        return (r.MediaContainer?.Hub || []).filter((h) => /\.curated\./.test(h.hubIdentifier || '') && h.Metadata?.length).map((h) => ({ n: h.title, l: h.Metadata.map((m) => it(m, s.id)) }));
+      }));
+      const hs = rs.flat(), n = hs[0]?.n, l = uniq(hs.filter((h) => h.n === n).flatMap((h) => h.l));
+      l.n = n && (EN_ES[n.toLowerCase().replace("'", '’')] || n);
+      return l;
+    },
+  };
   const enAnio = (x, a) => !a || (a[0] === 'd' ? Math.floor((x.year || 0) / 10) * 10 === +a.slice(1) : x.year === +a.slice(1));
   function pasa(x) {
     const v = S.v, sec = v.sec && SECS.find((s) => secId(s) === v.sec);
@@ -629,10 +714,14 @@
 
   // ---------- filtros: cuatro a la vista y el resto en «Más filtros» ----------
   const opc = (l, v) => l.map(([k, t]) => (Array.isArray(t) ? `<optgroup label="${esc(k)}">${opc(t, v)}</optgroup>` : `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(t)}</option>`)).join('');
-  const selec = (id, n, l, v, on = !!v) => `<label class="sel${on ? ' on' : ''}"><span>${n}</span><select data-sel="${id}">${opc(l, v)}</select></label>`;
-  const NOTAS = [['', 'Todas'], ['6', '6 o más'], ['7', '7 o más'], ['8', '8 o más']];
-  const TIEMPOS = [['', 'Cualquiera'], ['90', 'Hasta 1 h 30'], ['105', 'Hasta 1 h 45'], ['120', 'Hasta 2 h'], ['150', 'Hasta 2 h 30']];
-  const ANIOS = [['', 'Todos'], ...Array.from({ length: Math.floor(YEAR / 10) - 191 }, (_, i) => {
+  // cada filtro es una pastilla: dice lo elegido y, encima, el desplegable del móvil
+  const selec = (id, n, l, v) => {
+    const pl = l.flatMap(([k, t]) => (Array.isArray(t) ? t : [[k, t]])), el = v ? pl.find(([k]) => String(k) === String(v))?.[1] : '';
+    return `<label class="sel${v ? ' on' : ''}"><span>${esc(el || n)}</span><select data-sel="${id}" aria-label="${n}">${opc(l, v)}</select></label>`;
+  };
+  const NOTAS = [['', 'Cualquier nota'], ['6', 'Nota 6 o más'], ['7', 'Nota 7 o más'], ['8', 'Nota 8 o más']];
+  const TIEMPOS = [['', 'Dure lo que dure'], ['90', 'Hasta 1 h 30'], ['105', 'Hasta 1 h 45'], ['120', 'Hasta 2 h'], ['150', 'Hasta 2 h 30']];
+  const ANIOS = [['', 'Todos los años'], ...Array.from({ length: Math.floor(YEAR / 10) - 191 }, (_, i) => {
     const d = Math.floor(YEAR / 10) * 10 - i * 10;
     return [`Años ${d >= 2000 ? d : String(d).slice(2)}`, [[`d${d}`, `Todos los ${d >= 2000 ? d : String(d).slice(2)}`], ...Array.from({ length: 10 }, (_, j) => d + 9 - j).filter((y) => y <= YEAR).map((y) => [`y${y}`, y])]];
   })];
@@ -640,11 +729,10 @@
     const el = $('#filt'); if (!el) return;
     const v = S.v, foco = document.activeElement?.dataset?.sel, gs = store.get('gens', {})[v.t] || [], libs = dos().flatMap((t) => visibleSecs(t));
     if (v.g && !gs.includes(v.g)) gs.unshift(v.g);
-    const rank = /^(pop|plat)-/.test(v.lista), n = [v.sec, v.anio, v.sort, !v.unw].filter(Boolean).length;
-    el.innerHTML = `<div class="sels">${selec('lista', 'Lista', LISTAS, v.lista, true)}${selec('min', 'Tiempo', TIEMPOS, v.min)}${selec('g', 'Género', [['', 'Todos'], ...gs.map((g) => [g, g])], v.g)}${selec('nota', 'Nota', NOTAS, v.nota)}
-      ${abreMas ? `${selec('anio', 'Años', ANIOS, v.anio)}${selec('sort', 'Orden', [['', v.lista === 'cat' ? 'Mejor valoradas' : rank ? 'Por puesto' : 'El de la lista'], ...SORTS.filter(([k]) => v.lista !== 'cat' || k !== 'audienceRating:desc')], v.sort)}
-        ${selec('sec', 'Biblioteca', [['', 'Principales'], ...libs.map((s) => [secId(s), `${s.title} (${num(s.size)})`])], v.sec)}${selec('unw', 'Mostrar', [['1', 'Sin ver'], ['', 'También vistas']], v.unw, !v.unw)}` : ''}</div>
-      <div class="mas"><button class="txb" data-act="mas" aria-expanded="${abreMas}">${abreMas ? 'Menos filtros' : `Más filtros${n ? ` (${n})` : ''}`}</button>${v.min || v.g || v.nota || n ? '<button class="txb" data-act="limpia">Quitar filtros</button>' : ''}</div>`;
+    const rank = /^(pop|plat)-/.test(v.lista);
+    el.innerHTML = `${conFiltros() ? '<button class="sel quita" data-act="limpia">Quitar</button>' : ''}${selec('g', 'Género', [['', 'Todos los géneros'], ...gs.map((g) => [g, g])], v.g)}${selec('nota', 'Nota', NOTAS, v.nota)}${selec('min', 'Duración', TIEMPOS, v.min)}${selec('anio', 'Años', ANIOS, v.anio)}
+      ${enLista() ? selec('sort', 'Orden', [['', v.lista === 'cat' ? 'Mejor valoradas' : rank ? 'Por puesto' : 'El de la lista'], ...SORTS.filter(([k]) => v.lista !== 'cat' || k !== 'audienceRating:desc')], v.sort) : ''}
+      ${selec('sec', 'Biblioteca', [['', 'Todas las bibliotecas'], ...libs.map((s) => [secId(s), `${s.title} (${num(s.size)})`])], v.sec)}<button class="sel${v.unw ? '' : ' on'}" data-act="vistas" aria-pressed="${!v.unw}">Incluir vistas</button>`;
     if (foco) $(`[data-sel="${foco}"]`)?.focus({ preventScroll: true });
   }
   // los géneros de las bibliotecas principales, juntos; se guardan para que el filtro esté listo al abrir
@@ -653,28 +741,131 @@
     const l = [...new Set(ls.flat().map((g) => g.name))].sort((a, b) => a.localeCompare(b, 'es'));
     if (!l.length) return;
     store.set('gens', { ...store.get('gens', {}), [t]: l });
-    if (S.view === 'ver' && S.v.t === t && !document.activeElement?.dataset?.sel) filtros();
+    if (S.v.t === t && !document.activeElement?.dataset?.sel) filtros();
   }
 
+  const tipos = () => `<div class="chips uno tipos" data-barra="vt">${TIPOS.map(([k, l]) => `<button class="chip${S.v.t === k ? ' on' : ''}" data-vt="${k}" aria-pressed="${S.v.t === k}">${l}</button>`).join('')}</div>`;
+  // una lista entera, con sus filtros
   function renderVer(nueva = false) {
-    const app = $('#app');
+    const app = $('#app'), v = S.v, x = v.lista.startsWith('x-');
     app.classList.remove('anim');
-    app.innerHTML = `<label class="busca">${ico('search')}<input id="q" type="search" placeholder="Buscar película o serie" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Buscar película o serie"></label>
-      <div id="sres" class="sres" hidden></div>
-      <div id="ver"><section id="sigue" hidden></section>
-        <div class="chips uno tipos" data-barra="vt">${TIPOS.map(([k, l]) => `<button class="chip${S.v.t === k ? ' on' : ''}" data-vt="${k}" aria-pressed="${S.v.t === k}">${l}</button>`).join('')}</div>
-        <div id="filt"></div>
-        <div class="cuenta"><div><b id="verN">Cargando…</b><small id="verQ"></small></div><button class="pill lime" data-act="elige">${ico('dice')}Elige por mí</button></div>
+    app.innerHTML = `<div id="ver"><div class="lcab"><button class="rbtn big" data-act="atras" aria-label="Volver">${ico('back')}</button><div><h2>${esc((x && (PUESTA.get(clave()) || guardada(clave()))?.n) || S.tit || TIT[v.lista] || '')}</h2><small id="verQ"></small></div></div>
+        ${x ? '' : tipos()}
+        <div id="filt" class="sels"></div>
+        <div class="cuenta"><b id="verN">Cargando…</b><button class="pill lime" data-act="elige">${ico('dice')}Elige por mí</button></div>
         <div class="grid" id="verG"></div><div class="sentinel" id="verS"></div><div class="loadmore" id="verM"></div></div>`;
-    filtros(); sigue(); pintaLista(nueva); cargaGeneros().catch(() => {});
+    filtros(); pintaLista(nueva); cargaGeneros().catch(() => {});
   }
+
+  // ---------- filas: la portada y Descubrir ----------
+  const inicio = () => [
+    ['foryou', 'Para ti', 'Según lo que ves, tus favoritos y lo que descartas'],
+    ['added', 'Películas recién añadidas', '', 'movie'],
+    ['x-porque1', 'Porque has visto…'],
+    ['added', 'Series recién añadidas', '', 'show'],
+    ['x-gen1', 'Tus géneros'],
+    ['x-fav', 'De tu lista', 'Lo que guardaste y sigue sin ver', '', { view: 'fav' }],
+    ['x-4k', 'Recién llegadas en 4K'],
+    ['x-porque2', 'Porque has visto…'],
+    ['new', TIT.new, QUE.new],
+    ['x-temp', 'De temporada', 'Selección de Plex'],
+    ['x-gen2', 'Tus géneros'],
+    ['gems', TIT.gems, QUE.gems],
+    ['x-gen3', 'Tus géneros'],
+  ];
+  const descubre = () => [
+    ...(conFiltros() ? [['cat', 'En todo tu catálogo']] : []),
+    ['pop-es', TIT['pop-es'], 'Lo más buscado estos días en JustWatch'], ['watch', TIT.watch, 'Lo que más gente se apunta esta semana'], ['pop-us', TIT['pop-us'], 'Lo más buscado allí estos días'],
+    ...PLATS.map(([k]) => [`plat-${k}`, TIT[`plat-${k}`]]),
+    ['aaa', 'AAA', QUE.aaa],
+  ];
+  let filGen = 0, ioF = null, FD = [];
+  const SITIO = {};
+  const guardaSitio = () => { if ($('#filas')) SITIO[S.view] = { y: scrollY, r: Object.fromEntries($$('#app .frail').map((e) => [e.parentElement.id, e.scrollLeft])) }; };
+  const ponSitio = () => { const p = SITIO[S.view]; if (!p) return; for (const id in p.r) { const e = document.getElementById(id)?.querySelector('.frail'); if (e && p.r[id]) e.scrollLeft = p.r[id]; } scrollTo(0, p.y); };
+  const claveF = (d) => (d.lista === 'cat' ? claveCat() : claveDe(d.lista, d.t, S.v.unw));
+  const PORTAL = { nfx: 'NETFLIX', mxx: 'HBO Max', prv: 'prime video', dnp: 'Disney+', mp9: 'Movistar Plus+', atp: 'Apple TV', sst: 'SkyShowtime', fil: 'FILMIN' };
+  function renderFilas(nueva = false) {
+    const app = $('#app'), en = app.dataset.en === S.view && !!$('#filas') && !!$('#filas .card');
+    if (en) guardaSitio();                                       // repintado de la misma pantalla: que nada se mueva
+    app.classList.remove('anim'); app.dataset.en = S.view;
+    app.innerHTML = S.view === 'inicio' ? '<section id="sigue" class="tira" hidden></section><div id="filas"></div>'
+      : `<div class="bfila"><label class="busca">${ico('search')}<input id="q" type="search" placeholder="Buscar película o serie" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Buscar película o serie"></label><button class="rbtn big dado" data-act="elige" aria-label="Elige por mí" title="Elige por mí">${ico('dice')}</button></div>
+        <div id="sres" class="sres" hidden></div>
+        <div id="ver">${tipos()}
+          <div class="portales" role="group" aria-label="Listas por portal"><button class="portal todo" data-lista="cat">Todo tu catálogo</button>${PLATS.map(([k, n]) => `<button class="portal p-${k}" data-lista="plat-${k}" aria-label="${n}">${PORTAL[k]}</button>`).join('')}</div>
+          <div id="filt" class="sels"></div><div id="filas"></div></div>`;
+    if (S.view === 'inicio') sigue(); else { filtros(); cargaGeneros().catch(() => {}); }
+    pintaFilas(nueva);
+    if (en) ponSitio();
+    if (S.view === 'inicio' && $('#filas .card')) setTimeout(() => { if (S.view === 'inicio' && !S.sub) alDia(); }, 2500);
+  }
+  function pintaFilas(nueva = false) {
+    const gen = ++filGen; ++verGen;
+    FD = (S.view === 'inicio' ? inicio() : descubre()).map(([lista, n, s, t, go]) => ({ id: `f-${lista}${t ? `-${t}` : ''}`, lista, n, s, t: t || 'all', go }));
+    if (nueva) { PORQ = null; PAREC.clear(); }
+    $('#filas').innerHTML = FD.map((d) => {
+      const k = claveF(d); if (!PUESTA.has(k) && guardada(k)) PUESTA.set(k, guardada(k));
+      const h = filaHtml(d); return h == null ? '' : `<section class="tira" id="${d.id}">${h}</section>`;
+    }).join('');
+    ioF?.disconnect();
+    ioF = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { ioF.unobserve(e.target); const d = FD.find((x) => x.id === e.target.id); if (d) cargaF(d, gen, nueva); } }), { rootMargin: '500px' });
+    // las primeras se piden ya; las demás, al acercarse a ellas
+    $$('#filas .tira').forEach((e, i) => { if (i < 3) cargaF(FD.find((x) => x.id === e.id), gen, nueva); else ioF.observe(e); });
+    sinFilas();
+  }
+  // null: ya se sabe que con estos filtros no hay nada
+  function filaHtml(d) {
+    const g = PUESTA.get(claveF(d)), l = g?.l.filter((x) => pasa(x) && !S.nope.has(x.guid));
+    if (g && !l.length) return null;
+    const puesto = /^(pop|plat)-/.test(d.lista) && S.v.t !== 'all', sub = d.lista === 'cat' && g ? `${num(g.tot)} con estos filtros` : d.s;
+    return `<div class="fh"><button data-fila="${d.id}"><h2>${esc(g?.n || d.n)}</h2>${ico('sigue')}</button>${d.lista === 'foryou' ? `<button class="pill" data-act="elige">${ico('dice')}Elige por mí</button>` : ''}${sub ? `<p>${esc(sub)}</p>` : ''}</div>
+      <div class="frail">${g ? l.slice(0, 24).map((x) => card(x, puesto ? x.rank : 0)).join('') : '<span class="skel sk-p"></span>'.repeat(8)}</div>`;
+  }
+  async function cargaF(d, gen, nueva) {
+    const k = claveF(d), g = PUESTA.get(k), vivo = () => gen === filGen && !!document.getElementById(d.id);
+    if (g && !nueva && Date.now() - g.at < VALE(k)) return;
+    if (g && !nueva) { await new Promise((r) => setTimeout(r, 1200)); if (!vivo()) return; }
+    let medias = false;
+    try {
+      if (d.lista === 'cat') {
+        const L = { gen: verGen, ya: new Set(), sort: 'audienceRating:desc', src: await fuentes('audienceRating:desc') }, l = await masCat(L, 30);
+        if (!vivo()) return; guarda(k, l, totCat(L));
+      } else { const e = listaDe(d.lista, d.t, S.v.unw); await e.p; medias = !!e.medias; }
+    } catch { medias = true; }
+    if (!vivo()) return;
+    const el = document.getElementById(d.id), n = guardada(k);
+    if (medias || !n) { if (!g || !medias) { if (!medias) PUESTA.delete(k); el.remove(); sinFilas(medias); } return; }
+    if (g && !nueva) {
+      if (deAzar(k)) return;                                     // la selección nueva, para la próxima vez
+      if (firma(n.l) === firma(g.l)) { PUESTA.set(k, n); return; }
+      if (el.querySelector('.frail').scrollLeft > 8 || Date.now() - toque < 1200) return;   // no se cambia lo que estás mirando
+    }
+    PUESTA.set(k, n);
+    const h = filaHtml(d); if (h == null) { el.remove(); sinFilas(); } else el.innerHTML = h;
+  }
+  function sinFilas(falla = false) {
+    const el = $('#filas'); if (!el || el.children.length) return;
+    el.innerHTML = falla || S.view === 'inicio' ? '<div class="nada"><p>Ahora no llego a Plex.</p><button class="pill lime" data-act="retry">Reintentar</button></div>' : '<div class="nada"><p>Nada con estos filtros. Prueba a quitar alguno.</p></div>';
+  }
+  function abre(go, tit = '') {
+    if (go.view) return setView(go.view);
+    guardaSitio(); S.tit = tit;
+    if (S.view === 'inicio') { S.sub = true; S.v = { ...VER0, ...go }; } else Object.assign(S.v, { sort: '' }, go);
+    render(); scrollTo(0, 0);
+  }
+  function atras() {
+    if (S.view === 'inicio') { S.sub = false; S.v = INI(); } else { S.v.lista = ''; S.v.sort = ''; }
+    $('#app').innerHTML = ''; render(); ponSitio();
+  }
+  const repinta = () => { filtros(); if (enLista()) pintaLista(); else pintaFilas(); };
   function cambia(k, val) {
     if (S.v[k] === val) return;
     S.v[k] = val;
     if (k === 't') { S.v.sec = ''; $$('[data-vt]').forEach((b) => { const on = b.dataset.vt === val; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); cargaGeneros().catch(() => {}); }
-    if (k === 'lista') S.v.sort = '';
-    store.set('ver', S.v); filtros(); pintaLista();
+    repinta();
   }
+  function buscar() { if (S.view !== 'ver') setView('ver'); else if (enLista()) atras(); $('#q')?.focus(); }
   const skGrid = () => '<span class="skel sk-p"></span>'.repeat(9);
   let toque = 0;   // última vez que se tocó o se movió la página: con el dedo encima, la lista no se cambia
   for (const e of ['pointerdown', 'touchmove', 'wheel', 'keydown']) addEventListener(e, () => { toque = Date.now(); }, { passive: true, capture: true });
@@ -682,8 +873,8 @@
   const firma = (l) => l.map((x) => `${x.guid}${x.seen ? '+' : ''}`).join();
   async function pintaLista(nueva = false) {
     const gen = ++verGen, v = S.v, L = VL = { gen, items: null, src: null, n: 0, busy: false, done: false, ya: new Set(), sort: v.sort || 'audienceRating:desc' };
-    const cat = v.lista === 'cat', k = clave(), g = !nueva && !(LC.has(k) && !cat) && guardada(k), vivo = () => gen === verGen && !!$('#verG');
-    $('#verQ').textContent = QUE[v.lista.split('-')[0]] || ''; $('#verM').textContent = '';
+    const cat = v.lista === 'cat', k = clave(), g = !nueva && ((alAzar() && PUESTA.get(k)) || guardada(k)), corta = g && !cat && g.tot > g.l.length, vivo = () => gen === verGen && !!$('#verG');
+    $('#verQ').textContent = v.g && v.lista === 'cat' ? '' : QUE[v.lista.split('-')[0]] || ''; $('#verM').textContent = '';
     io?.disconnect();
     const vigila = () => {
       if (!vivo() || !$('#verS')) return;
@@ -707,13 +898,17 @@
         else { const mas1 = l.filter((x) => !antes.some((y) => y.guid === x.guid)); antes.forEach((x) => L.ya.add(x.guid)); if (firma(l) !== firma(antes)) { L.n += mas1.length; pon(L, mas1, tot); } }
       } else {
         // lo guardado hace poco vale tal cual; si es de antes, se pide otra vez cuando la pantalla ya está puesta
-        if (hay && Date.now() - g.at < 10 * 60e3) return;
-        if (hay) { await new Promise((r) => setTimeout(r, 1500)); if (!vivo()) return; }
-        const pide = listaItems(), ficha = LC.get(k), todo = await pide; if (!vivo()) return;
-        if (hay && ficha?.medias) { $('#verM').textContent = 'Es lo último guardado: ahora no llego a Plex.'; return; }
+        if (hay && !corta && Date.now() - g.at < VALE(k)) return;
+        if (hay && !corta) { await new Promise((r) => setTimeout(r, 1500)); if (!vivo()) return; }
+        const ficha = listaDe(v.lista, v.t, v.unw), todo = await ficha.p; if (!vivo()) return;
+        if (hay && ficha.medias) { $('#verM').textContent = 'Es lo último guardado: ahora no llego a Plex.'; return; }
         if (hay && alAzar()) { alDia(); return; }
         const l = ordena(todo.filter(pasa));
-        if (hay && (firma(l) === firma(antes) || !libre(t0))) return;
+        if (hay && firma(l) === firma(antes)) return;
+        if (hay && (corta || !libre(t0))) {                      // lo que falta va detrás, sin tocar lo que ya está puesto
+          const ya = new Set(antes.map((x) => x.guid)); L.items = [...antes, ...l.filter((x) => !ya.has(x.guid))]; L.done = L.n >= L.items.length;
+          $('#verN').textContent = cuantos(L.items.length); vigila(); return;
+        }
         L.items = l; L.n = 0; L.done = L.busy = false; $('#verG').innerHTML = '';
         await mas(L);
       }
@@ -728,13 +923,14 @@
   const libre = (desde) => scrollY < 60 && $('#sheet').hidden && toque < desde;
   // lo que hayas visto fuera de aquí (en la tele, por ejemplo) se marca en los carteles que ya están puestos
   function alDia() {
-    taste().then((T) => { const ya = new Set(T.seen.map((x) => x.guid)); $$('#verG .card').forEach((c) => { if (ya.has(c.dataset.guid)) { paintSeen(c.dataset.guid, true); } }); }).catch(() => {});
+    across('/library/all?type=1&unwatched=0&sort=lastViewedAt:desc', 40).then((l) => { const ya = new Set(l.map((x) => x.guid)); $$('#app .card').forEach((c) => { if (ya.has(c.dataset.guid) && !c.querySelector('.qv.on')) { apuntaVista(c.dataset.guid, true); paintSeen(c.dataset.guid, true); } }); }).catch(() => {});
   }
   const totCat = (L) => (L.src.every((s) => s.done && !s.buf.length) ? L.ya.size : L.src.reduce((n, s) => n + s.total, 0));
+  function cuantos(tot) { const uno = tot === 1; return `${num(tot)} ${S.v.t === 'movie' ? (uno ? 'película' : 'películas') : S.v.t === 'show' ? (uno ? 'serie' : 'series') : uno ? 'título' : 'títulos'}${S.v.unw ? ' sin ver' : ''}`; }
   function pon(L, l, tot) {
-    const puesto = /^(pop|plat)-/.test(S.v.lista) && S.v.t !== 'all' && !S.v.sort, uno = tot === 1;
+    const puesto = /^(pop|plat)-/.test(S.v.lista) && S.v.t !== 'all' && !S.v.sort;
     $('#verG').insertAdjacentHTML('beforeend', l.map((x) => card(x, puesto ? x.rank : 0)).join(''));
-    $('#verN').textContent = `${num(tot)} ${S.v.t === 'movie' ? (uno ? 'película' : 'películas') : S.v.t === 'show' ? (uno ? 'serie' : 'series') : uno ? 'título' : 'títulos'}${S.v.unw ? ' sin ver' : ''}`;
+    $('#verN').textContent = cuantos(tot);
     $('#verM').textContent = tot ? '' : 'Nada con estos filtros. Prueba a quitar alguno o cambia de lista.';
   }
   async function mas(L) {
@@ -763,18 +959,19 @@
   async function sigue() {
     const el = $('#sigue'), g = store.get('sigue', null); sigueF = '';
     if (g?.length) pintaSigue(el, g);
-    const rs = await Promise.all(live().map((s) => fetchList(s.id, '/library/onDeck', 20).catch(() => null)));
-    if (!el.isConnected || rs.every((r) => !r)) return;
-    const l = rs.flatMap((r) => r?.items || []).sort((a, b) => b.lv - a.lv);
+    const rs = [], junta = () => rs.flatMap((r) => r.items).sort((a, b) => b.lv - a.lv);
+    await Promise.all(live().map((s) => aTiempo(fetchList(s.id, '/library/onDeck', 20), 9000, null).then((r) => { if (!r) return; rs.push(r); if (!g?.length && el.isConnected) pintaSigue(el, junta()); })));
+    if (!el.isConnected || !rs.length || (g?.length && rs.length < live().length)) return;   // si falta un servidor, se queda lo guardado
+    const l = junta();
     store.set('sigue', l); pintaSigue(el, l);
   }
   function pintaSigue(el, l) {
     const f = l.map((x) => `${x.sid}${x.rk}${x.off}${P.img(x.sid, '/')}`).join(); if (f === sigueF) return;   // sin cambios: no se repinta
     sigueF = f;
-    const sigueH = !l.length ? '' : `<h2>Seguir viendo</h2><div class="srail">${l.map((x) => {
-      const ep = x.type === 'episode', im = P.img(x.sid, ep ? x.thumb || x.art : x.art || x.thumb, 640, 360), q = x.dur && x.off ? Math.max(1, Math.round((x.dur - x.off) / 6e4)) : 0;
-      return `<article class="sg" data-guid="${esc(x.guid)}"><button class="sg-i" data-sid="${esc(x.sid)}" data-rk="${esc(ep && x.gp ? x.gp : x.rk)}" aria-label="Ficha de ${esc(ep ? x.gpTitle : x.title)}">${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="sg-t"><b>${esc(ep ? x.gpTitle : x.title)}</b><small>${esc([ep ? x.epi : x.year, q ? `quedan ${q} min` : ''].filter(Boolean).join(', '))}</small></span></button>
-        <a class="sg-p" href="${esc(P.plexUrl(x.sid, x.rk))}" data-psid="${esc(x.sid)}" data-prk="${esc(x.rk)}" data-wg="${esc(ep ? x.gg : x.guid)}" target="_blank" rel="noopener" aria-label="Ver en Plex">${ico('play')}</a>${x.prog ? `<span class="prog"><b style="width:${Math.round(x.prog * 100)}%"></b></span>` : ''}</article>`;
+    const sigueH = !l.length ? '' : `<div class="fh"><h2>Seguir viendo</h2></div><div class="frail">${l.map((x) => {
+      const ep = x.type === 'episode', q = x.dur && x.off ? Math.max(1, Math.round((x.dur - x.off) / 6e4)) : 0, n = esc(ep ? x.gpTitle : x.title), ir = `data-sid="${esc(x.sid)}" data-rk="${esc(ep && x.gp ? x.gp : x.rk)}"`;
+      return `<article class="card ccv" data-guid="${esc(x.guid)}"><div><button ${ir} aria-label="Ficha de ${n}">${poster({ ...x, part: x.prog > 0 })}</button><a class="sg-p" href="${esc(P.plexUrl(x.sid, x.rk))}" data-psid="${esc(x.sid)}" data-prk="${esc(x.rk)}" data-wg="${esc(ep ? x.gg : x.guid)}" target="_blank" rel="noopener" aria-label="Ver ${n} en Plex">${ico('play')}</a></div>
+        <button ${ir} tabindex="-1"><span class="ct">${n}</span><span class="cm"><span>${esc(ep ? x.epi : q ? `Quedan ${q} min` : x.year || '')}</span></span></button></article>`;
     }).join('')}</div>`;
     el.innerHTML = sigueH; el.hidden = !l.length;
     el.querySelectorAll('[data-wg]').forEach((a) => ponWatch(a, a.dataset.wg));
@@ -789,10 +986,10 @@
     const cierra = `<button class="rbtn close" data-act="close" aria-label="Cerrar">${ico('x')}</button>`;
     try {
       let c;
-      if (S.v.lista === 'cat') {
+      if (S.v.lista === 'cat' || !S.v.lista) {
         const src = await fuentes('random', `${S.v.nota ? '' : '&audienceRating>>=7'}&audienceRating<<=9.3${S.v.anio ? '' : '&year>>=1970'}`);
         c = (await Promise.all(src.map((s) => fetchList(s.sid, s.path, 60).catch(() => ({ items: [] }))))).flatMap((r) => r.items).filter(pasa);
-      } else c = (guardada(clave())?.l || await listaItems()).filter(pasa);
+      } else c = ((PUESTA.get(clave()) || guardada(clave()))?.l || await listaDe(S.v.lista, S.v.t, S.v.unw).p).filter(pasa);
       c = uniq2(c).filter((x) => !S.nope.has(x.guid));
       const T = await Promise.race([taste().catch(() => null), new Promise((r) => setTimeout(r, 4000, null))]);
       const nuevas = c.filter((x) => !surLast.includes(x.guid)), list = nuevas.length ? nuevas : c;
@@ -1107,15 +1304,16 @@
   // ---------- montaje ----------
   const marcaMenu = () => $$('#nav button').forEach((b) => { const on = b.dataset.view === S.view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   function setView(v) {
-    if (v === S.view) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    S.view = v; store.set('view', v);
+    if (v === S.view) { if (enLista()) atras(); else scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    S.view = v; S.sub = false; VD.lista = VD.sort = ''; S.v = v === 'ver' ? VD : INI();
     marcaMenu();
     render();
     scrollTo({ top: 0 });
   }
   function render(nueva = false) {
+    document.body.dataset.view = S.view;
     if (!SECS.length) return;
-    if (S.view === 'fav') renderFav(); else if (S.view === 'seen') renderSeen(); else renderVer(nueva);
+    if (S.view === 'fav') renderFav(); else if (S.view === 'seen') renderSeen(); else if (enLista()) renderVer(nueva); else renderFilas(nueva);
   }
   function renderLogin(msg = '') {
     document.body.classList.add('out');
@@ -1148,18 +1346,20 @@
     if (cached?.length && P.servers().length) { SECS = cached; updateHead(); render(); }
     else {
       $('#sub').textContent = 'Conectando con Plex…';
-      $('#app').innerHTML = `<div class="grid">${skGrid()}</div>`;
+      if (!force || !$('#app .card')) $('#app').innerHTML = `<section class="tira"><div class="fh"><h2>Un momento…</h2></div><div class="frail">${'<span class="skel sk-p"></span>'.repeat(8)}</div></section>`;
     }
     $('#refresh').classList.add('spin');
     const donde = () => live().map((s) => `${s.id}|${s.uri}`).sort().join(), era = donde();
     try {
       await P.loadServers(true);
       if (era && donde() !== era) { LC.clear(); if (SECS.length && !force) render(); }   // otra red (wifi o móvil): lo pedido a la dirección vieja no llegará
+      if (cached?.length && Date.now() - store.get('secsAt', 0) < 6 * 36e5) { updateHead(); loadFavs(true).catch(() => {}); return; }   // el recuento de bibliotecas, cada 6 horas
       const secs = await P.sections();
       if (!secs.length) throw new Error('No encuentro bibliotecas de películas o series en tus servidores');
+      const faltan = SECS.filter((x) => !secs.some((y) => y.sid === x.sid) && P.servers().some((v) => v.id === x.sid)); secs.push(...faltan);   // si un servidor falla un momento, conserva las suyas
       const sig = (l) => l.map((x) => `${x.sid}|${x.key}|${x.title}`).sort().join(',');
       const changed = sig(secs) !== sig(SECS);
-      SECS = secs; store.set('secs', secs);
+      SECS = secs; store.set('secs', secs); if (P.servers().every((v) => secs.some((x) => x.sid === v.id)) && !faltan.length) store.set('secsAt', Date.now());
       loadFavs(true).catch(() => {});
       updateHead();
       if (changed || force) render(force);
@@ -1180,11 +1380,17 @@
       location.href = P.appUrl(a.dataset.psid, a.dataset.prk);
     }, true);
     document.addEventListener('click', async (e) => {
-      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-vt]');
+      const t = e.target.closest('[data-act],[data-view],[data-sid],[data-favtype],[data-favunw],[data-vt],[data-fila],[data-lista]');
       if (!t) return;
       const d = t.dataset;
       if (d.act) return act(t, d);
       if (d.view) return setView(d.view);
+      if (d.lista) return abre({ lista: d.lista });
+      if (d.fila) {
+        const f = FD.find((x) => x.id === d.fila); if (!f) return;
+        const g = PUESTA.get(claveF(f));
+        return abre(f.go || g?.go || (S.view === 'inicio' ? { lista: f.lista, t: f.t } : { lista: f.lista }), S.view === 'inicio' ? g?.n || f.n : '');
+      }
       if (d.sid && d.rk) { e.preventDefault(); return openItem(d.sid, d.rk); }
       if (d.vt) return cambia('t', d.vt);
       if (d.favtype) { S.favType = d.favtype; return renderFav(); }
@@ -1210,8 +1416,10 @@
         }
         case 'elige': elige(); break;
         case 'otra': t.classList.add('busy'); elige(); break;
-        case 'mas': abreMas = !abreMas; filtros(); $('[data-act="mas"]').focus({ preventScroll: true }); break;
-        case 'limpia': S.v = { ...VER0, t: S.v.t, lista: S.v.lista }; store.set('ver', S.v); filtros(); pintaLista(); break;
+        case 'atras': atras(); break;
+        case 'buscar': buscar(); break;
+        case 'vistas': cambia('unw', S.v.unw ? '' : '1'); break;
+        case 'limpia': Object.assign(S.v, { min: '', g: '', nota: '', anio: '', sec: '' }); repinta(); break;
         case 'sursee': {
           if (!surPick) break;
           t.classList.add('busy');
@@ -1284,7 +1492,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.id === 'q') e.target.blur();
       if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
-      else if (e.key === '/' && $('#sheet').hidden && !/input|textarea/i.test(document.activeElement?.tagName || '') && P.connected()) { e.preventDefault(); if (S.view !== 'ver') setView('ver'); $('#q')?.focus(); }
+      else if (e.key === '/' && $('#sheet').hidden && !/input|textarea/i.test(document.activeElement?.tagName || '') && P.connected()) { e.preventDefault(); buscar(); }
     });
   }
 

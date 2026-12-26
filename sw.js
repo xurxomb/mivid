@@ -1,5 +1,5 @@
 /* MiVID · la aplicación se abre con lo guardado, sin esperar a la red; los carteles de Plex se guardan solo en este dispositivo */
-const V = 'mivid-5.3', CARTELES = 'mivid-carteles', TOPE = 500;
+const V = 'mivid-5.4', CARTELES = 'mivid-carteles', TOPE = 800;
 const SHELL = ['./', 'app.js', 'fondo.js', 'cristal.js', 'plex.js', 'styles.css', 'icon.svg', 'mc.png', 'tk.png', 'imdb.svg', 'manifest.webmanifest'];
 const DE_LA_APP = new Set(SHELL.map((f) => new URL(f, self.location).pathname));
 // cada versión se descarga entera y de una vez (con ?v= para no coger copias viejas); si falla algo, sigue la anterior

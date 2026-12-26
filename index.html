@@ -31,6 +31,7 @@
     </div>
     <div class="tools">
       <span class="macpill" title="Servidores de Plex"><img src="icon.svg" alt=""><span id="srvName">Plex</span><i class="dot" id="srvDot"></i></span>
+      <button id="lupa" class="rbtn big" data-act="buscar" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button id="fondoBtn" class="rbtn big" aria-label="Cambiar el fondo"><i class="cine-chip" aria-hidden="true"></i></button>
       <button id="refresh" class="rbtn big" aria-label="Actualizar" title="Actualizar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
@@ -39,7 +40,8 @@
   </header>
 
   <nav class="nav" id="nav" role="tablist" aria-label="Secciones">
-    <button role="tab" data-view="ver" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Qué ver</span></button>
+    <button role="tab" data-view="inicio" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.7 20.5v-6h4.6v6"/></svg><span>Inicio</span></button>
+    <button role="tab" data-view="ver"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6l-2 4.8-4.8 2 2-4.8z"/></svg><span>Descubrir</span></button>
     <button role="tab" data-view="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span>Mi lista</span></button>
     <button role="tab" data-view="seen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg><span>Vistas</span></button>
   </nav>
