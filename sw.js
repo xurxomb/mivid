@@ -1,5 +1,5 @@
 /* MiVid · la aplicación abre aunque no haya red; lo de Plex nunca se guarda aquí */
-const V = 'mivid-5.1';
+const V = 'mivid-5.2';
 const SHELL = ['./', 'app.js', 'fondo.js', 'cristal.js', 'plex.js', 'styles.css', 'icon.svg', 'mc.png', 'tk.png', 'imdb.svg', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('mivid-') && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

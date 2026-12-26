@@ -404,10 +404,11 @@
     }
     return out;
   }
-  async function forYou(cuantas = 30) {
+  async function forYou(cuantas = 30, t = 'all') {
+    const ty = t === 'show' ? 'show' : 'movie', num = t === 'show' ? 2 : 1;   // con «Series», también se buscan series de tus géneros
     const [T, because] = await Promise.all([taste(), recentWatched()]);
     if (!T.seen.length && !T.shows.length) {
-      const list = await across('/library/all?type=1&unwatched=1&audienceRating>>=7.5&audienceRating<<=9.3&sort=random', 40);
+      const list = await across(`/library/all?type=${num}&unwatched=1&audienceRating>>=7.5&audienceRating<<=9.3&sort=random`, t === 'all' ? 40 : 90);
       return { items: fresh(list, cuantas).sort(byRating), because: [] };
     }
     // de qué partir: lo último que has visto y, para no encasillarse, algunas más antiguas al azar
@@ -425,16 +426,16 @@
     // y buenas películas de tus géneros favoritos, aunque no se parezcan a nada concreto
     const liked = [...T.g.keys()].map((g) => [lift(T, T.g, T.bg, g) * Math.sqrt(Math.max(0, T.g.get(g))), g]).sort((a, b) => b[0] - a[0]).slice(0, 4).map((r) => r[1]);
     await Promise.all(live().map(async (s) => {
-      const sec = visibleSecs('movie').filter((x) => x.sid === s.id).sort((a, b) => b.size - a.size)[0]; if (!sec) return;
+      const sec = visibleSecs(ty).filter((x) => x.sid === s.id).sort((a, b) => b.size - a.size)[0]; if (!sec) return;
       const gl = await genresOf(sec);
       await Promise.all(liked.map(async (name) => {
         const g = gl.find((x) => x.name === name); if (!g) return;
-        const r = await fetchList(s.id, `/library/sections/${sec.key}/all?type=1&unwatched=1&audienceRating>>=6.8&audienceRating<<=9.3&genre=${g.id}&sort=random`, 40).catch(() => ({ items: [] }));
+        const r = await fetchList(s.id, `/library/sections/${sec.key}/all?type=${num}&unwatched=1&audienceRating>>=6.8&audienceRating<<=9.3&genre=${g.id}&sort=random`, 40).catch(() => ({ items: [] }));
         r.items.forEach((x) => { if (!pool.has(x.guid)) pool.set(x.guid, x); });
       }));
     }));
     const seen = new Set([...T.seen, ...T.shows].map((x) => x.guid));
-    const items = uniq([...pool.values()]).filter((x) => !x.seen && !x.part && !seen.has(x.guid) && !S.nope.has(x.guid)).map((x) => {
+    const items = uniq([...pool.values()]).filter((x) => (t === 'all' || x.type === t) && !x.seen && !x.part && !seen.has(x.guid) && !S.nope.has(x.guid)).map((x) => {
       const a = affinity(T, x), m = sim.get(x.guid);
       return { ...x, sc: a.v + (m ? 1.5 * Math.min(1.6, m.v) : 0) + (FAV.has(x.guid) ? 0.3 : 0), seed: m?.seed || '', why: m && m.top > 0.55 ? `Como «${m.seed}»` : a.why || (m ? `Como «${m.seed}»` : '') };
     }).sort((a, b) => b.sc - a.sc);
@@ -526,7 +527,7 @@
   const uniq2 = (l) => { const ya = new Set(); return l.filter((x) => !ya.has(x.guid) && ya.add(x.guid)); };
   async function cargaLista(id, t, unw) {
     const ty = dos(), u = unw ? '&unwatched=1' : '', deT = (l) => l.filter((x) => t === 'all' || x.type === t);
-    if (id === 'foryou') return deT((await forYou(90)).items);
+    if (id === 'foryou') return deT((await forYou(90, t)).items);
     if (id === 'watch') return deT(await trending('top_watchlisted', 80));
     if (id === 'aaa') return (await Promise.all(ty.map(aaaItems))).flat().sort((a, b) => (b.year || 0) - (a.year || 0));
     if (id.startsWith('pop-')) return mezcla(await Promise.all(ty.map(async (k) => popular(k, 60, await jwPopular(k, 60, id.slice(4))))));
